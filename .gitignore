@@ -36,3 +36,12 @@ projects/chvatal-sankoff/scripts/corner_automaton/export_kcert
 projects/stanley-wilf-1324/scripts/work/
 projects/stanley-wilf-1324/scripts/sw1324_solver
 projects/stanley-wilf-1324/scripts/sw1324_checker
+
+# projects/stanley-wilf-25314-31524
+projects/stanley-wilf-25314-31524/scripts/work/
+projects/stanley-wilf-25314-31524/scripts/ie25314_solver
+projects/stanley-wilf-25314-31524/scripts/ie25314_checker
+projects/stanley-wilf-25314-31524/scripts/ie31524_solver
+projects/stanley-wilf-25314-31524/scripts/ie31524_checker
+projects/stanley-wilf-25314-31524/scripts/wreath_enum
+projects/stanley-wilf-25314-31524/scripts/verify_ie_lemmas_exhaustive

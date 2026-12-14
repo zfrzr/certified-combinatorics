@@ -20,6 +20,9 @@ jobs:
           - project: stanley-wilf-1324
             targets: StanleyWilf1324 StanleyWilf1324Certs
             tests: "bash projects/stanley-wilf-1324/scripts/run_tests.sh"
+          - project: stanley-wilf-25314-31524
+            targets: Simple5
+            tests: "bash projects/stanley-wilf-25314-31524/scripts/run_tests.sh"
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:

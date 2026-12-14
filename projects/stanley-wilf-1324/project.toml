@@ -11,3 +11,4 @@ paths = ["projects/stanley-wilf-1324/paper", "projects/stanley-wilf-1324/scripts
 
 [ids]
 tag = "stanley-wilf-1324/v1"
+hexagon = "hexagon:2612.01964v1"

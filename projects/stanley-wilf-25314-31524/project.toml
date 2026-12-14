@@ -1,0 +1,13 @@
+# Generated from the release manifest. What this project consists of in this repository.
+slug = "stanley-wilf-25314-31524"
+title = "Unconditional lower bounds above 11 for the simple length-5 permutation classes"
+authors = ["Zachary Frazier"]
+year = 2026
+headline = "L(25314) ≥ 11.006302521, L(31524) ≥ 11.505368929"
+lake_targets = ["Simple5"]
+axioms = "projects/stanley-wilf-25314-31524/Axioms.lean"
+lean_modules = ["Stats.Permutations.SimpleS5", "Stats.Permutations.Pattern25314.Defs", "Stats.Permutations.Pattern25314.LowerBound", "Stats.Permutations.Pattern25314.Canon", "Stats.Permutations.Pattern25314.CertK5", "Stats.Permutations.Pattern25314.CertCanonK6", "Stats.Permutations.Pattern31524.Defs", "Stats.Permutations.Pattern31524.LowerBound", "Stats.Permutations.Pattern31524.Canon", "Stats.Permutations.Pattern31524.CertK5", "Stats.Permutations.Pattern31524.CertCanonK6"]
+paths = ["projects/stanley-wilf-25314-31524/paper", "projects/stanley-wilf-25314-31524/scripts"]
+
+[ids]
+tag = "stanley-wilf-25314-31524/v1"

@@ -1,0 +1,1523 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,textwidth=400pt,textheight=630pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Av}{\operatorname{Av}}
+\newcommand{\Si}{\operatorname{Si}}
+\newcommand{\IE}{\operatorname{IE}}
+\newcommand{\Eval}{\operatorname{Eval}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\op}[1]{\textsf{#1}}
+\setlength{\emergencystretch}{2em}
+
+\lstdefinelanguage{lean}{
+  keywords={theorem,def,structure,inductive,where,fun,let,if,then,else,by,match,with,abbrev,namespace,end},
+  sensitive=true, comment=[l]{--}, string=[b]"}
+\lstset{language=lean,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  keywordstyle=\bfseries,frame=single,framerule=0.3pt,rulecolor=\color{black!30},
+  xleftmargin=8pt,xrightmargin=8pt,breaklines=true,literate=
+  {∀}{{$\forall$}}1 {≤}{{$\le$}}1 {→}{{$\to$}}1 {∃}{{$\exists$}}1 {∧}{{$\land$}}1
+  {∨}{{$\lor$}}1 {¬}{{$\neg$}}1 {↔}{{$\leftrightarrow$}}1 {∈}{{$\in$}}1 {×}{{$\times$}}1}
+
+\title{Unconditional lower bounds above \texorpdfstring{$11$}{11}\texorpdfstring{\\}{ }for the simple length-\texorpdfstring{$5$}{5} permutation classes}
+\author{Zachary Frazier\thanks{Independent Researcher, Seattle, WA, USA. ORCID:
+\href{https://orcid.org/0009-0007-7212-9769}{0009-0007-7212-9769}.}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\Av_n(\pi)$ be the set of permutations of length $n$ that avoid a pattern $\pi$, and
+let $L(\pi)=\lim_{n\to\infty}|\Av_n(\pi)|^{1/n}$ be its Stanley--Wilf growth rate. Six
+permutations of length~$5$ are \emph{simple}: they map no block of $2$, $3$, or $4$
+adjacent positions onto a block of adjacent values. Under the symmetries of the square they
+form two Wilf-equivalence classes (families with identical avoidance counts), represented by
+$25314$ (estimated growth rate $12.5670\pm 0.0003$) and $31524$ (estimated
+$12.7344\pm 0.0003$). Because simple classes are closed under block inflation (replacing
+entries by rescaled blocks), they cannot be covered by merges of proper subclasses, so Young
+tableaux, B\'ona's sum formulas, and staircase decompositions all fail. The best
+unconditional lower bounds were the growth rates of their length-$4$ subpatterns,
+$L(25314)\ge 8$ and $L(31524)\ge 9$; stronger published numbers ($10.8809$ and $11.0042$)
+assumed an unproved Stieltjes moment (log-convexity) conjecture.
+
+We prove $L(25314)>11.0063$ and $L(31524)>11.5053$ without unproved assumptions, and give an
+independent second proof of lower bounds above~$10$ via generating-function inversion. Our main
+construction builds permutations value by value in at most $K$ contiguous gaps (\emph{open slots}),
+following the insertion encoding of Albert, Linton, and Ru\v{s}kuc, and merges dominated states
+after every step. This collapse cuts state growth from about $6.36^K$ to $4.56^K$ for $25314$, and
+from $6.21^K$ to $4.31^K$ for the value complement $35142$ ($i\mapsto 6-i$) of $31524$. At $K=11$
+the resulting positive integer sub-eigenvector certificates ($Av\ge\lambda v$) have $1.70$~million
+and $0.79$~million states and are checked in $128$-bit integer arithmetic by short standalone C++
+programs. Our second method uses Albert and Atkinson's simple-inflation equation $\phi(F(x))=x$:
+truncating $\phi$ at degree $24$ gives a strictly concave upper bound on $[0,1]$ whose maximum is
+bracketed in exact rational arithmetic, yielding $L(25314)>10.2915$ and $L(31524)>10.3462$. The
+combinatorial machinery---the six simple patterns, their symmetries, block-inflation closure, series
+inversion uniqueness, the slot-insertion automata, and the soundness of dominance collapse across
+slot widths ($K<98$ for $25314$ and all $K\ge 1$ for $31524$)---is formalized in Lean~4 using only
+its core library, and width-$6$ canonical certificates checked inside the Lean kernel already give
+$L(25314)>9.5224$ and $L(31524)>9.9110$.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+Write $S_n$ for the permutations of $[n]=\{1,\dots,n\}$, plotted in the plane as the points
+$(i,\tau(i))$ ($1\le i\le n$). A permutation $\tau\in S_n$ \emph{contains} a pattern
+$\pi\in S_k$ if some $k$ positions $1\le i_1<\dots<i_k\le n$ have values
+$\tau(i_1),\dots,\tau(i_k)$ in the same relative order as $\pi$ (for instance, $\tau$
+contains $25314$ if $\tau(i_4)<\tau(i_1)<\tau(i_3)<\tau(i_5)<\tau(i_2)$); otherwise $\tau$
+\emph{avoids} $\pi$. Let $\Av_n(\pi)$ be the set of $\pi$-avoiding permutations in $S_n$ and
+put $s_n(\pi)=|\Av_n(\pi)|$. By the Marcus--Tardos theorem~\cite{MarcusTardos2004} and
+Arratia's supermultiplicativity argument~\cite{Arratia1999}, the \emph{Stanley--Wilf growth rate}
+\begin{equation}\label{eq:sw-def}
+  L(\pi) = \lim_{n\to\infty} s_n(\pi)^{1/n}
+\end{equation}
+exists and is finite for every pattern $\pi$ of length $k\ge 2$. Two patterns with the same
+counts $s_n$ for all $n$ are \emph{Wilf-equivalent}, written $\pi\sim_W\pi'$.
+
+At length~$3$, all six patterns are counted by the Catalan numbers and have $L(\pi)=4$. At
+length~$4$, the $24$ patterns fall into three Wilf classes. The monotone class has
+$L(1234)=9$~\cite{Regev1981,Gessel1990} and comprises the symmetry orbits of
+$1234\sim_W 1243\sim_W 1432\sim_W 2143$~\cite{BackelinWestXin2001}.
+B\'ona's algebraic class~\cite{Bona1997} has $L(1342)=8$ and includes the simple pattern
+$2413$~\cite{Bloom2014}. The remaining class, $\Av(1324)$, is still open: series
+extrapolation estimates $L(1324)\approx 11.600\pm 0.003$~\cite{ConwayGuttmannZinnJustin2018};
+Albert, Elder, Rechnitzer, Westcott, and
+Zabrocki~\cite[Theorems~4 and~5]{AlbertElderRechnitzerWestcottZabrocki2006} first refuted
+Arratia's $(k-1)^2$ conjecture by proving $L(1324)=L(4231)\ge 9.47$ via slot-bounded
+insertion automata, and decomposing avoiders into staircases of two-layer ``domino''
+permutations gave $10.271012\le L(1324)\le 13.5$~\cite{Bevan2020}, since refined via domino
+lower bounds~\cite{Norton2026} and value-interleaving automata~\cite{Brignall2026} (including
+our companion paper~\cite{Frazier2026_1324}) to $10.412263\le L(1324)\le 13.080539616$.
+
+At length~$5$, the $120$ patterns of $S_5$ split into $16$ Wilf classes~\cite{Clisby2022}.
+Only two of those $16$ growth rates are known in closed form, and a third reduces to $L(1324)$:
+\begin{enumerate}[leftmargin=2em,nosep]
+\item $\Av(12345)$ and its two-layer relatives, where the Robinson--Schensted--Knuth
+correspondence and prefix-reversal equivalence~\cite{Regev1981,BackelinWestXin2001} give
+$L(12345)=(5-1)^2=16$;
+\item $\Av(54213)$ (up to symmetry, $\Av(31245)$), where B\'ona's sum theorem~\cite[Theorem~4.1]{Bona2005}
+gives $L(54213)=(1+\sqrt{L(4213)})^2=9+4\sqrt{2}\approx 14.6569$; and
+\item $\Av(12435)$ (up to symmetry, $\Av(53421)$), where B\'ona's direct-sum formula
+(proved in~\cite[Theorem~3.2]{AlbertPantoneVatter2019}; see also~\cite{Bona2005})
+gives $L(12435)=(1+\sqrt{L(1324)})^2$, placing $L(12435)$ in $[17.680,\,21.850]$ under
+the published bounds of~\cite{Bevan2020} (narrowed to $[17.865,\,21.314]$ in recent
+preprints~\cite{Norton2026,Frazier2026_1324}).
+\end{enumerate}
+
+\paragraph{Why the simple patterns of length five are stuck.}
+At the other end of $S_5$ sit the \emph{simple} permutations: those that map no contiguous
+block of $2$, $3$, or $4$ positions onto a contiguous block of values (for instance, $2413$
+is simple at length~$4$, whereas $2314$ maps positions $1..3$ onto $\{1,2,3\}$). There are six
+simple patterns in $S_5$ (\cref{prop:s5-simple}), and under the eight symmetries of the square
+$D_4$ acting on permutation plots (reversal, complementation, and matrix transposition) they
+form two symmetry orbits---and two distinct Wilf classes---namely
+\[
+  \mathcal{O}_1 = \{25314,\,41352\}, \qquad
+  \mathcal{O}_2 = \{24153,\,31524,\,35142,\,42513\},
+\]
+recorded in the OEIS as A256195 and A256196. Among all $16$ classes of length~$5$, these
+two appear to grow the most slowly: Clisby, Conway, Guttmann, and
+Inoue~\cite[Table~5 and Appendix~A]{Clisby2022} estimate
+$L(25314)\approx 12.5670\pm 0.0003$ and $L(31524)\approx 12.7344\pm 0.0003$ from exact
+counts up to $n=26$ and $n=25$.
+
+Every standard tool for bounding $L(\pi)$ fails on $\Av(25314)$ and $\Av(31524)$:
+\begin{itemize}[leftmargin=2em,nosep]
+\item \emph{No Young tableaux.} The Robinson--Schensted--Knuth correspondence controls
+monotone-type classes, whereas both $\Av(25314)$ and $\Av(31524)$ contain arbitrarily long
+monotone runs and their generating functions appear non-D-finite (satisfying no linear
+differential equation with polynomial coefficients).
+\item \emph{No sum or skew splitting.} Because a simple pattern of length~$5$ cannot split
+into a southwest/northeast \emph{direct sum} $\alpha\oplus\beta$ or northwest/southeast
+\emph{skew sum} $\alpha\ominus\beta$ (\cref{def:simple}), neither B\'ona's sum-extension
+inequality~\cite[Theorem~5.5]{Bona2005} nor the direct-sum growth formulas of Albert, Pantone,
+and Vatter~\cite[Theorems~3.2 and~3.3]{AlbertPantoneVatter2019} apply.
+\item \emph{No merge or staircase decomposition.} Replacing each entry of a skeleton
+permutation by a rescaled block is called \emph{block inflation} (\cref{def:simple}). A
+single-pattern class $\Av(\pi)$ is closed under block inflation if and only if $\pi$ is
+simple~\cite[Proposition~1]{AlbertAtkinson2005} (\cref{lem:wreath-closed}), and Jel\'inek and
+Valtr~\cite[Corollary~2.5]{JelinekValtr2015} proved that \emph{every inflation-closed class is
+unsplittable}: it cannot be covered by interleaving (merging) any two proper subclasses. That
+single fact rules out staircase and domino lower bounds~\cite{Bevan2020,Norton2026} as well as
+merge and domino-shuffle upper
+bounds~\cite{ClaessonJelinekSteingrimsson2012,Brignall2026,Frazier2026_1324}, leaving only
+huge generic F\"uredi--Hajnal upper bounds~\cite{MarcusTardos2004,CibulkaKyncl2017}.
+\item \emph{Ratio bounds need an unproved conjecture.} Clisby et
+al.~\cite[Sections~3 and~10.1.2, Table~5, and Appendix~A]{Clisby2022} checked that all
+Hankel determinants formed from the known series terms (up to $n=26$ for $25314$ and $n=25$
+for $31524$) are positive, and conjectured that $(s_n(\pi))_{n\ge 0}$ is a Stieltjes moment
+sequence (moments of a nonnegative measure on $[0,\infty)$). \emph{If} that conjecture holds,
+then $s_n$ is log-convex ($s_{n-1}s_{n+1}\ge s_n^2$), so consecutive ratios $s_n/s_{n-1}$
+are nondecreasing and give lower bounds of $10.8809$ and $11.0042$ (and continued-fraction
+monotonicity would give $12.4622$ and $12.6417$). Without the conjecture, finite ratios
+prove nothing, and the supermultiplicative roots $s_{26}(25314)^{1/26}\approx 7.2578$ and
+$s_{25}(31524)^{1/25}\approx 7.1757$ do not even reach~$8$.
+\end{itemize}
+As a result, the best explicit unconditional lower bounds were simply the largest growth rates
+among proper length-$4$ subpatterns (\cref{prop:subpatterns}):
+\begin{equation}\label{eq:trivial-barriers}
+  L(25314) \ge L(1342) = 8, \qquad
+  L(31524) \ge L(2143) = 9
+\end{equation}
+(generic strict-monotonicity results for proper subclasses give strict inequality only with
+tiny unspecified increments).
+
+\paragraph{Two ways past the barrier.}
+We attack both classes by two completely different routes.
+
+Our first method builds permutations one value at a time, $1,2,\dots,N$, tracking the
+contiguous blocks of unfilled positions---\emph{open slots}---waiting for larger values (for
+example, after revealing $1$ and $2$ in $(4,2,5,1,3)$ as $\_\,2\,\_\,1\,\_$, the three blanks
+are three open slots waiting for $\{3,4,5\}$). This is the insertion encoding of Albert,
+Linton, and Ru\v{s}kuc~\cite{AlbertLintonRuskuc2005}. By their regularity
+theorem~\cite[Corollary~10 and Proposition~13]{AlbertLintonRuskuc2005} (made algorithmic by
+Vatter~\cite{Vatter2012}), a class defined by finitely many forbidden patterns is accepted by
+a finite-state insertion automaton if and only if its permutations need a bounded number of
+open slots. Neither $\Av(25314)$ nor $\Av(31524)$ has this property: the alternating shuffle
+of two decreasing runs, $(2m,m,2m-1,m-1,\dots,m+1,1)$ (such as $(4,2,3,1)$ for $m=2$), has no
+increasing triple $123$---so it avoids both $25314$ and $31524$, each of which contains
+$123$---yet opens $m$ separate slots once $\{1,\dots,m\}$ are placed. Following the
+bounded-slot insertion-encoding approach introduced by Albert et
+al.~\cite[Theorems~4 and~5]{AlbertElderRechnitzerWestcottZabrocki2006} for $\Av(4231)$ (where
+uncompressed state growth of $\approx 5.8^k$ reached $6.59\times 10^6$ states at $k=13$), we
+instead cap the number of simultaneously open slots at a fixed width~$K$. That carves out a
+finite-state regular subset $\IE_K(\pi)\subseteq\Av(\pi)$, and any lower bound on the growth
+rate of $\IE_K(\pi)$ is a lower bound on $L(\pi)$.
+
+At length~$5$, the catch is severe state explosion. Judging from last-step growth ratios, the
+raw automaton remembering just enough to detect $25314$ grows at roughly $6.36^K$ states; for
+the value complement $35142$ ($i\mapsto 6-i$) of $31524$, which has the same avoidance counts
+$s_n(35142)=s_n(31524)$, it grows at $6.21^K$. Our key observation is that different histories
+often impose redundant (\emph{dominated}) constraints that forbid the exact same future moves.
+Applying deterministic closure rules after every step to collapse states to a canonical form
+(\cref{sec:canon-cw}) cuts empirical state growth to $4.56^K$ for $25314$ and $4.31^K$ for
+$35142$---a measured $4.2$-fold and $5.1$-fold reduction at $K=7$, extrapolating to roughly
+$39$-fold and $56$-fold by $K=11$---without losing a single digit of the certified rational
+Perron lower bound at any width $K\le 7$ where both automata can be built. On the $K=11$
+canonical transition matrix $A$, exhibiting a positive integer \emph{Collatz--Wielandt vector}
+$v$ with $Av\ge(p/q)\,v$ guarantees path growth at least $(p/q)^n$ and certifies a rational
+lower bound above~$11$ for both classes.
+
+Our second method turns simplicity from an obstacle into an equation. Because every
+permutation decomposes uniquely into direct sums, skew sums, or inflations of a simple
+skeleton, and $\Av(\pi)$ is inflation-closed when $\pi$ is simple, Albert and
+Atkinson~\cite[Proposition~2 and Theorem~11]{AlbertAtkinson2005} showed that the ordinary
+generating function $F(x)=\sum_{n\ge 1}s_n(\pi)x^n$ satisfies $\phi(F(x))=x$, where
+\[
+  \phi(y) = \frac{y-y^2}{1+y} - \sum_{m=4}^\infty |\Si_m(\pi)|\,y^m
+\]
+and $\Si_m(\pi)$ is the set of simple permutations of length~$m$ in $\Av(\pi)$. Since
+$|\Si_m(\pi)|\ge 0$ and $F(x)\in(0,1)$ before the radius of convergence $x^*=1/L(\pi)$,
+dropping terms past $M=24$ gives $x=\phi(F(x))\le\phi_{24}(F(x))$ on $(0,x^*)$. Because
+$\phi_{24}$ is \emph{strictly concave} on $[0,1]$, its maximum on $[0,1]$ bounds $x^*$ from
+above, and two rational test points bracketing $\phi_{24}'=0$ certify lower bounds above
+$10.29$ and $10.34$ in pure rational arithmetic.
+
+\subsection*{Results}
+
+\begin{theorem}[computer-assisted, standalone C++17 checker; canonical $\IE_{11}$]\label{thm:main-ie11}
+For all $n\ge 0$,
+\begin{align}
+  687{,}893{,}907{,}563^n &\le 62{,}500{,}000{,}000^n \cdot 10^{12}\cdot 11\cdot s_{n+11}(25314), \label{eq:ie11-alln-25314}\\
+  11{,}505{,}368{,}929{,}169^n &\le (10^{12})^n \cdot 10^{12}\cdot 11\cdot s_{n+11}(31524), \label{eq:ie11-alln-31524}
+\end{align}
+and therefore
+\begin{equation}\label{eq:ie11-limits}
+\begin{aligned}
+  L(25314) &\ge \frac{687{,}893{,}907{,}563}{62{,}500{,}000{,}000} > 11.006302521, \\
+  L(31524) &\ge \frac{11{,}505{,}368{,}929{,}169}{10^{12}} > 11.505368929.
+\end{aligned}
+\end{equation}
+In particular, every simple permutation $\pi\in S_5$ satisfies $L(\pi)>11.006302521$.
+\end{theorem}
+
+\begin{theorem}[computer-assisted, standalone Python/C++17 checker; simple-inflation inversion]\label{thm:main-wreath}
+Degree-$24$ truncation of the simple-inflation inverse $\phi(F(x))=x$ independently gives
+\begin{equation}\label{eq:wreath-limits}
+\begin{aligned}
+  L(25314) &\ge \frac{514{,}579{,}638{,}993}{50{,}000{,}000{,}000} > 10.291592779, \\
+  L(31524) &\ge \frac{10{,}346{,}291{,}575{,}759}{10^{12}} > 10.346291575.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Lean~4 kernel-checked, exact rational-power form]\label{thm:main-lean}
+The following statements are proved in Lean~4.36.0's trusted kernel using only its core
+library (no Mathlib, no \code{sorry}, and no \code{native\_decide}, so no compiled external
+code is trusted):
+\begin{enumerate}[leftmargin=2em,nosep]
+\item \emph{Classification, symmetries, and inflation closure:} $S_5$ has six simple
+permutations, with $s_n(41352)=s_n(25314)$ and
+$s_n(24153)=s_n(35142)=s_n(42513)=s_n(31524)$ for all $n$; both $\Av(25314)$ and
+$\Av(31524)$ are closed under arbitrary block inflations and satisfy
+$s_m(\pi)\,s_n(\pi)\le s_{m+n}(\pi)$.
+\item \emph{General soundness of raw and canonical certificates:} For every slot width
+$1\le K<98$ for $25314$ (where $99$ serves as the array sentinel $\infty$; \cref{def:raw-25314})
+and every $K\ge 1$ for $31524$, any valid Collatz--Wielandt certificate with step ratio $p/q$
+and maximum state weight $V_{\max}$ on the uncollapsed ($\IE_K^{\mathrm{RAW}}$) or
+canonicalized ($\IE_K^{\mathrm{CANON}}$) automaton implies
+$p^n\le q^n\,V_{\max}\,K\,s_{n+K}(\pi)$ for all $n\ge 0$, and hence $(a/b)^n\le s_n(\pi)$
+for every rational $a/b<p/q$ and all sufficiently large~$n$.
+\item \emph{Width-$6$ canonical bounds (and width-$5$ raw bounds):} Checking the $1{,}566$-state
+and $1{,}163$-state width-$6$ canonical certificates inside the Lean~4 kernel proves, for all
+$n\ge 0$,
+\begin{align}
+  9{,}522{,}400{,}593{,}277^n &\le (10^{12})^n \cdot 10^{12}\cdot 6\cdot s_{n+6}(25314), \label{eq:lean-alln-25314}\\
+  9{,}911{,}025{,}335{,}921^n &\le (10^{12})^n \cdot 10^{12}\cdot 6\cdot s_{n+6}(31524), \label{eq:lean-alln-31524}
+\end{align}
+so $L(25314)\ge 9{,}522{,}400{,}593{,}277/10^{12}>9.522400593>8$ and
+$L(31524)\ge 9{,}911{,}025{,}335{,}921/10^{12}>9.911025335>9$ (with width-$5$ raw
+certificates also kernel-checked at $8.843729552$ and $9.174621554$).
+\end{enumerate}
+\end{theorem}
+
+\Cref{tab:headline} places our bounds alongside the earlier unconditional and conditional
+numbers. Every decimal lower bound we report is truncated \emph{down} at the ninth decimal
+place from the exact rational $p/q$, so the decimal itself is a true strict lower bound.
+
+\begin{table}[ht]\centering\scriptsize
+\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{@{}lllrrl@{}}
+\toprule
+Class & Method & Size & Exact rational $p/q$ & Floor $\text{lb}_9$ & Verifier \\
+\midrule
+\multirow{5}{*}{$\Av(25314)$}
+  & Subpattern $1342$~\cite{Bona1997} & --- & $8$ & $8.000000000$ & exact \\
+  & $\IE_5^{\mathrm{RAW}}$ & $746$ & $8{,}843{,}729{,}552{,}209 / 10^{12}$ & $8.843729552$ & Lean~4 kernel \\
+  & $\IE_6^{\mathrm{CANON}}$ & $1{,}566$ & $9{,}522{,}400{,}593{,}277 / 10^{12}$ & $9.522400593$ & Lean~4 kernel \\
+  & Inflation ($M=24$) & $24$ & $514{,}579{,}638{,}993 / 50{,}000{,}000{,}000$ & $10.291592779$ & Python \\
+  & $\IE_{11}^{\mathrm{CANON}}$ & $1{,}702{,}838$ & $687{,}893{,}907{,}563 / 62{,}500{,}000{,}000$ & $\mathbf{11.006302521}$ & C++17 \\
+\midrule
+\multirow{5}{*}{$\Av(31524)$}
+  & Subpattern $2143$~\cite{Regev1981} & --- & $9$ & $9.000000000$ & exact \\
+  & $\IE_5^{\mathrm{RAW}}(35142)^c$ & $671$ & $2{,}293{,}655{,}388{,}521 / 250{,}000{,}000{,}000$ & $9.174621554$ & Lean~4 kernel \\
+  & $\IE_6^{\mathrm{CANON}}(35142)^c$ & $1{,}163$ & $9{,}911{,}025{,}335{,}921 / 10^{12}$ & $9.911025335$ & Lean~4 kernel \\
+  & Inflation ($M=24$) & $24$ & $10{,}346{,}291{,}575{,}759 / 10^{12}$ & $10.346291575$ & Python \\
+  & $\IE_{11}^{\mathrm{CANON}}(35142)^c$ & $785{,}377$ & $11{,}505{,}368{,}929{,}169 / 10^{12}$ & $\mathbf{11.505368929}$ & C++17 \\
+\bottomrule
+\end{tabular}
+\caption{Unconditional lower bounds on $L(25314)$ and $L(31524)$ (``Size'' is the certified
+state count $M_{\mathrm{cert}}$ or series degree $M$; ``Floor $\text{lb}_9$'' truncates $p/q$
+down to $9$ decimals; $(35142)^c$ runs the $35142$ automaton and complements values). For
+comparison, Clisby et
+al.~\cite[Table~5]{Clisby2022} obtain $10.8809$ and $11.0042$ conditionally on their
+Stieltjes moment conjecture, and estimate the true limits at $12.5670\pm 0.0003$ and
+$12.7344\pm 0.0003$.}
+\label{tab:headline}
+\end{table}
+
+\paragraph{What each bound rests on.}
+We call a bound \emph{certified} when it follows from a finite list of exact integer or
+rational inequalities stored in a certificate file and checked by a program separate from
+the solver that found it. None of our bounds depends on trusting a solver, and the
+combinatorial soundness of the insertion-encoding reduction is checked directly in Lean:
+\begin{itemize}[leftmargin=2em,nosep]
+\item \Cref{thm:main-lean} rests on the Lean~4.36.0 kernel (core library only). The kernel
+checks the definitions of permutations and pattern avoidance from scratch, the classification
+and $D_4$ symmetries of the six simple length-$5$ patterns, global injectivity of slot
+evaluation, the raw and dominance-canonicalized automaton invariants for \emph{all} widths
+$K$, supermultiplicative amplification, and every inequality of the width-$5$ raw and
+width-$6$ canonical certificates. Because Lean~4's core library has no real-number type, the exported theorems state ``for every
+rational $a/b<p/q$, eventually $(a/b)^n\le s_n(\pi)$'', which immediately implies
+$\liminf_{n\to\infty}s_n(\pi)^{1/n}\ge p/q$ (and hence $L(\pi)\ge p/q$).
+\item \Cref{thm:main-ie11} instantiates the mathematical soundness theorem proved in Lean~4 for
+all $K<98$ (resp.\ all $K\ge 1$) (\cref{thm:canon-sound,thm:cw-sound}), while delegating the
+finite $K=11$ certificate evaluation ($1.70$~million and $0.79$~million states, too large for
+in-kernel reduction) to checked $128$-bit integer arithmetic in $380$-line and $389$-line
+standalone C++17 programs (\code{ie25314\_checker.cpp} and \code{ie31524\_checker.cpp}, built on
+our verifier-only zero-float header library \code{scripts/\allowbreak cpp/\allowbreak certlib/},
+sharing zero code with the solvers, and cross-checked against the Lean kernel on the $K=5$ raw
+and $K=6$ canonical certificates).
+\item \Cref{thm:main-wreath} rests on Albert and Atkinson's simple substitution
+decomposition~\cite[Proposition~2 and Theorem~11]{AlbertAtkinson2005}, on our Lean-checked
+block-inflation closure (\cref{lem:wreath-closed}) and formal power-series inversion uniqueness (\cref{lem:aa-eq}),
+on the two-page real-analytic concavity proof of \cref{thm:wreath-tangent}, and on a
+$289$-line zero-float Python verifier (\code{wreath\_checker.py}) paired with a fresh
+uncanonicalized series computation (\code{wreath\_raw\_series\_check.cpp}).
+\end{itemize}
+
+\paragraph{Organization.}
+\Cref{sec:prelim} classifies the six simple patterns in $S_5$, records their length-$4$
+subpatterns and $D_4$ symmetries, and explains why we encode $31524$ through its value
+complement $35142$. \Cref{sec:raw-ie} introduces slot-by-slot insertion encoding and proves
+that our raw automata accept precisely the bounded-slot permutations avoiding $25314$ and
+$35142$. \Cref{sec:canon-cw} introduces the dominance-collapse rules, proves their soundness
+via simulation preorders, and derives \cref{thm:main-ie11}. \Cref{sec:wreath} inverts the
+simple-inflation equation to prove \cref{thm:main-wreath}. \Cref{sec:lean} describes the
+$23{,}884$-line Lean~4 development behind \cref{thm:main-lean}, \cref{sec:repro} explains
+how to reproduce and stress-test every check in under two minutes on a desktop machine, and
+\cref{app:data} lists the certificate parameters and SHA-256 digests.
+
+%======================================================================
+\section{The six simple patterns of length five}\label{sec:prelim}
+%======================================================================
+
+In the body of the paper we write permutations of length $n$ in $1$-indexed one-line
+notation $\tau=(\tau(1),\dots,\tau(n))$ with values in $[n]=\{1,\dots,n\}$ (with
+$s_0(\pi)=1$ for the empty permutation), while slot and block indices in the automata of
+\cref{sec:raw-ie,sec:canon-cw} are $0$-indexed ($0\le s<m$, $0\le d\le m$) to match the
+C++17 verifiers. In Lean~4
+(\cref{sec:lean}), permutations are $0$-indexed lists over $\{0,\dots,n-1\}$; shifting each
+entry by $+1$ translates between the two conventions without changing any statement.
+
+\begin{definition}[Intervals, simple permutations, sums, and inflations]\label[definition]{def:simple}
+An \emph{interval} of $\tau\in S_n$ ($n\ge 1$) is a contiguous range of positions
+$[i..j]=\{i,i+1,\dots,j\}$ ($1\le i\le j\le n$) whose values $\{\tau(r):i\le r\le j\}$ also
+form a contiguous integer range, meaning $\max_{i\le r\le j}\tau(r)-\min_{i\le r\le j}\tau(r)=j-i$.
+A permutation $\tau\in S_n$ is \emph{simple} if its only intervals have length~$1$ or
+length~$n$. (Thus $1\in S_1$ and $12,21\in S_2$ are simple, whereas no permutation in $S_3$
+is simple.)
+
+Given $\alpha\in S_m$ and $\beta\in S_n$, their \emph{direct sum} $\alpha\oplus\beta\in S_{m+n}$
+places $\beta$ shifted up by $m$ to the right of $\alpha$, and their \emph{skew sum}
+$\alpha\ominus\beta\in S_{m+n}$ places $\alpha$ shifted up by $n$ to the left of $\beta$.
+More generally, given $\sigma\in S_m$ and non-empty $\alpha_1\in S_{n_1},\dots,\alpha_m\in S_{n_m}$,
+the \emph{block inflation} $\sigma[\alpha_1,\dots,\alpha_m]\in S_{n_1+\dots+n_m}$ replaces
+each entry $\sigma(r)$ by a contiguous block of length $n_r$ order-isomorphic to $\alpha_r$,
+with all entries of block $r$ below all entries of block $s$ whenever $\sigma(r)<\sigma(s)$
+(for example, $132[1,21,1]=1432$ inflates the entry~$3$ of $132$ into the pair~$43$).
+In this notation, $\alpha\oplus\beta=12[\alpha,\beta]$ and $\alpha\ominus\beta=21[\alpha,\beta]$.
+\end{definition}
+
+The dihedral group $D_4$ acts on $S_n$ through reversal $\tau^r(i)=\tau(n+1-i)$, value
+complementation $\tau^c(i)=n+1-\tau(i)$, and matrix inversion $\tau^{-1}(\tau(i))=i$. Each
+$\psi\in D_4$ sends intervals to intervals, so it preserves simplicity and bijects
+$\Av_n(\pi)$ onto $\Av_n(\psi(\pi))$, making all members of the orbit $D_4(\pi)$
+Wilf-equivalent.
+
+\begin{proposition}[The simple permutations in $S_5$]\label[proposition]{prop:s5-simple}
+Exactly six permutations in $S_5$ are simple. Under $D_4$ they form two symmetry orbits,
+which are distinct Wilf classes:
+\begin{equation}\label{eq:two-orbits}
+  \mathcal{O}_1 = \{25314,\,41352\}, \qquad
+  \mathcal{O}_2 = \{24153,\,31524,\,35142,\,42513\}.
+\end{equation}
+In particular, value complementation $\tau\mapsto\tau^c$ bijects $\Av_n(31524)$ onto
+$\Av_n(35142)$, so $s_n(31524)=s_n(35142)$ for every $n\ge 0$.
+\end{proposition}
+
+\begin{proof}
+Suppose $\pi=(\pi_1,\pi_2,\pi_3,\pi_4,\pi_5)\in S_5$ is simple. Neither $\pi_1$ nor $\pi_5$
+can be $1$ or $5$, or else the remaining four positions would form an interval of length~$4$;
+thus $\{1,5\}\subseteq\{\pi_2,\pi_3,\pi_4\}$. Moreover, adjacent entries cannot differ by~$1$
+($|\pi_i-\pi_{i+1}|\ge 2$), or $[i..i+1]$ would be an interval of length~$2$.
+
+If $\{\pi_2,\pi_4\}=\{1,5\}$, say $\pi_2=5$ and $\pi_4=1$ (up to complementation), then
+$\pi_3\in\{2,3,4\}$ cannot be $4$ (adjacent to $5$) or $2$ (adjacent to $1$), forcing
+$\pi_3=3$; then $\pi_1\ne 4$ forces $\pi_1=2$ and $\pi_5=4$, giving $25314$ and its
+complement $41352=25314^r=25314^{-1}$.
+
+Otherwise $\pi_3\in\{1,5\}$, say $\pi_3=5$ (up to complementation) and $\pi_2=1$ (up to
+reversal). Then $\{\pi_1,\pi_4,\pi_5\}=\{2,3,4\}$ with $\pi_1\ne 2$, $\pi_4\ne 4$, and
+$|\pi_4-\pi_5|\ge 2$, which forces $\{\pi_4,\pi_5\}=\{2,4\}$, hence $\pi_4=2$, $\pi_5=4$,
+and $\pi_1=3$. That gives $31524$, and applying reversal and complementation produces
+$42513=31524^r$, $35142=31524^c$, and $24153=42513^c=31524^{-1}$. Checking the nine proper
+ranges of length $2,3,4$ in $25314$ and $31524$ confirms that both are simple, and
+$s_7(25314)=4578\ne 4579=s_7(31524)$ (\cref{tab:series}) separates the two Wilf classes.
+Finally, $x<y\iff n+1-y<n+1-x$ turns a $31524$-subsequence $(\tau(i_1),\dots,\tau(i_5))$
+into a $35142$-subsequence of $\tau^c$, so $\tau\mapsto\tau^c$ bijects $\Av_n(31524)$ onto
+$\Av_n(35142)$.
+\end{proof}
+
+\begin{proposition}[Subpattern barriers and supermultiplicativity]\label[proposition]{prop:subpatterns}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,nosep]
+\item Every proper subpattern $\sigma\prec 25314$ (i.e., $\sigma\ne 25314$ contained in
+$25314$, giving $\Av(\sigma)\subseteq\Av(25314)$) has $L(\sigma)\le 8$, with equality at each
+of the five one-entry deletions $4213,2314,2413,1423,2431$, all Wilf-equivalent to $1342$.
+\item Every proper subpattern $\sigma\prec 31524$ has $L(\sigma)\le 9$, with equality at
+$2143$: deleting one entry of $31524$ gives $1423,2413,3124,3142$ (growth rate~$8$) and
+$2143\sim_W 1234$ (growth rate~$9$).
+\item For $\pi\in\{25314,31524\}$, if $\alpha\in\Av_m(\pi)$ and $\beta\in\Av_n(\pi)$, then
+$\alpha\oplus\beta\in\Av_{m+n}(\pi)$. Hence $s_m(\pi)\,s_n(\pi)\le s_{m+n}(\pi)$ and
+$s_n(\pi)\le s_{n+1}(\pi)$ for all $m,n\ge 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), $4213,2314,1423,2431$ lie in $D_4(1342)$, while $2413\sim_W 1342$~\cite{Bloom2014},
+and $L(1342)=8$ by B\'ona~\cite{Bona1997}. For (2),
+$1423,3124\in D_4(1342)$ and $2413,3142\in D_4(2413)$ have growth rate~$8$, while
+$2143\sim_W 1234$ has $L(2143)=9$~\cite{Regev1981,BackelinWestXin2001}. Part~(3) is
+the special case $\sigma=12$ of block-inflation closure (\cref{lem:wreath-closed}), or can
+be seen directly: any copy of $\pi\in\{25314,31524\}$ in $\alpha\oplus\beta$ meeting both
+$\alpha$ ($\le m$) and $\beta$ ($>m$) would decompose $\pi=\pi'\oplus\pi''$ into two
+non-empty parts, making the longer part a proper interval of length $2,3,$ or $4$ and
+contradicting simplicity. Since $(\alpha,\beta)\mapsto\alpha\oplus\beta$
+is injective on fixed lengths $(m,n)$ and $s_1(\pi)=1$, supermultiplicativity and
+$s_n(\pi)\le s_{n+1}(\pi)$ follow.
+\end{proof}
+
+\paragraph{Why we encode $35142$ instead of $31524$.}
+Previewing \cref{sec:raw-ie}, when we reveal a permutation by inserting values $1,2,\dots,N$
+in increasing order, the placed entries ($\le t$) form closed blocks $B_0,\dots,B_m$
+separated by non-empty open slots $S_0,\dots,S_{m-1}$ still waiting for values $>t$. Any
+copy of a length-$5$ pattern with values $x_1<x_2<x_3<x_4<x_5$ is caught at the step
+$t+1=x_4$: at that moment $x_1,x_2,x_3$ already lie in closed blocks while $x_5$ is still
+waiting in an open slot (\cref{fig:slots}). In $31524=(x_3,x_1,x_5,x_2,x_4)$, both $x_3$ and
+$x_1$ sit to the left of $x_5$'s slot with no open slot required between them, so they can
+share a single closed block and we must track their relative order inside that block (just as
+$x_3$ and $x_1$ can share a block in $25314=(x_2,x_5,x_3,x_1,x_4)$). Passing to the value
+complement $31524^c=35142=(x_3,x_5,x_1,x_4,x_2)$ alternates the three placed entries
+$x_3,x_1,x_2$ with the two open slots $S_a$ (holding $x_5$) and $S_s$ (receiving $x_4$):
+$x_3$ sits left of $S_a$, $x_1$ sits between $S_a$ and $S_s$, and $x_2$ sits right of $S_s$.
+Those three placed entries therefore occupy \emph{strictly different} closed blocks
+$B_{d_3},B_{d_1},B_{d_2}$ ($d_3\le a<d_1\le s<d_2$)! Passing to $35142$ yields a cleaner
+automaton with fewer states ($785{,}377$ canonical states at $K=11$, versus $1{,}702{,}838$
+for $25314$) and makes the simulation order in \cref{sec:canon-cw} purely componentwise.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=0.90cm]
+  % Top diagram: 25314 = (x_2, x_5, x_3, x_1, x_4)
+  \node[anchor=east,font=\small\bfseries] at (-0.25,1.45) {$25314$:};
+  \draw[fill=black!10,rounded corners=1.5pt] (0.0,1.08) rectangle (1.85,1.82);
+  \node[font=\footnotesize] at (0.925,1.45) {$B_{d_2\le a}:\,x_2$};
+  \draw[thick,blue!70!black,dashed,fill=blue!6,rounded corners=1.5pt] (2.00,1.08) rectangle (3.55,1.82);
+  \node[font=\footnotesize,blue!70!black] at (2.775,1.45) {$S_a:\,x_5$};
+  \draw[fill=black!10,rounded corners=1.5pt] (3.70,1.08) rectangle (7.18,1.82);
+  \node[font=\footnotesize] at (5.44,1.45) {$B_{a+1}\dots B_{d_1}:\,x_3\cdots x_1$};
+  \draw[thick,red!70!black,dashed,fill=red!8,rounded corners=1.5pt] (7.33,1.08) rectangle (9.89,1.82);
+  \node[font=\footnotesize,red!70!black] at (8.61,1.45) {$S_s\ (s\ge d_1):\,x_4$};
+  \draw[fill=black!10,rounded corners=1.5pt] (10.04,1.08) rectangle (11.55,1.82);
+  \node[font=\footnotesize] at (10.795,1.45) {$B_{>s}$};
+
+  % Bottom diagram: 35142 = (x_3, x_5, x_1, x_4, x_2)
+  \node[anchor=east,font=\small\bfseries] at (-0.25,0.0) {$35142$:};
+  \draw[fill=black!10,rounded corners=1.5pt] (0.0,-0.37) rectangle (1.95,0.37);
+  \node[font=\footnotesize] at (0.975,0.0) {$B_{d_3\le a}:\,x_3$};
+  \draw[thick,blue!70!black,dashed,fill=blue!6,rounded corners=1.5pt] (2.15,-0.37) rectangle (3.95,0.37);
+  \node[font=\footnotesize,blue!70!black] at (3.05,0.0) {$S_a:\,x_5$};
+  \draw[fill=black!10,rounded corners=1.5pt] (4.15,-0.37) rectangle (6.15,0.37);
+  \node[font=\footnotesize] at (5.15,0.0) {$B_{d_1}:\,x_1$};
+  \draw[thick,red!70!black,dashed,fill=red!8,rounded corners=1.5pt] (6.35,-0.37) rectangle (9.15,0.37);
+  \node[font=\footnotesize,red!70!black] at (7.75,0.0) {$S_s\ (s\ge d_1):\,x_4$};
+  \draw[fill=black!10,rounded corners=1.5pt] (9.35,-0.37) rectangle (11.55,0.37);
+  \node[font=\footnotesize] at (10.45,0.0) {$B_{d_2>s}:\,x_2$};
+\end{tikzpicture}
+\caption{Detecting a forbidden pattern with values $x_1<x_2<x_3<x_4<x_5$ when the newly
+inserted value $t+1$ plays the role of $x_4$ (intervening blocks and open slots omitted).
+Shaded boxes are closed blocks of placed entries ($\le t$); dashed boxes are non-empty open
+slots waiting for entries $>t$. Inserting $x_4=t+1$ into $S_s$ completes $25314$ (top) when
+some open slot $S_a$ ($a<s$) has $x_2$ at or left of $B_a$ and $(x_3,x_1)$ between $S_a$ and
+$S_s$ ($a<d_1\le s$); it completes $35142$ (bottom) when $x_3$, $x_1$, and $x_2$ occupy three
+blocks separated by $S_a$ and $S_s$ ($d_3\le a<d_1\le s<d_2$).}\label{fig:slots}
+\end{figure}
+
+%======================================================================
+\section{Building permutations slot by slot}\label{sec:raw-ie}
+%======================================================================
+
+Imagine revealing a permutation $\tau\in S_N$ by turning over its values $1,2,\dots,N$ in
+order. After $\{1,\dots,t\}$ have been placed ($0\le t<N$), the unrevealed positions---those
+where $\tau(i)>t$---break into $m\ge 1$ maximal contiguous blocks of empty cells, which we
+call \emph{open slots} $S_0,\dots,S_{m-1}$ from left to right. Between them sit $m+1$
+\emph{closed blocks} $B_0,\dots,B_m$ of already-placed values:
+\begin{equation}\label{eq:block-weave}
+  \tau = B_0 \mathbin{+\!\!+} S_0 \mathbin{+\!\!+} B_1 \mathbin{+\!\!+} S_1 \mathbin{+\!\!+}
+  \cdots \mathbin{+\!\!+} S_{m-1} \mathbin{+\!\!+} B_m.
+\end{equation}
+The outer blocks $B_0$ and $B_m$ may be empty, while every interior block $B_1,\dots,B_{m-1}$
+is non-empty (otherwise its two flanking slots would touch and form a single slot), and
+every open slot $S_0,\dots,S_{m-1}$ is non-empty. When the next value $t+1$ arrives, it
+lands in one of the open slots $S_s$ ($0\le s<m$) in one of four ways:
+\begin{itemize}[leftmargin=2em,nosep]
+\item \op{F} (\emph{fill}): $t+1$ was the sole remaining entry of $S_s$, closing that slot
+and merging $B_s$, $[t+1]$, and $B_{s+1}$ into a single closed block ($m\mapsto m-1$, or
+finishing the permutation if $m=1$);
+\item \op{L} (\emph{left}): $t+1$ lands at the left edge of $S_s$, appending $t+1$ to $B_s$
+and leaving $S_s$ non-empty ($m\mapsto m$);
+\item \op{R} (\emph{right}): $t+1$ lands at the right edge of $S_s$, prepending $t+1$ to
+$B_{s+1}$ and leaving $S_s$ non-empty ($m\mapsto m$);
+\item \op{M} (\emph{middle}): $t+1$ lands strictly inside $S_s$, splitting $S_s$ into two
+non-empty open slots separated by the new singleton block $[t+1]$ ($m\mapsto m+1$).
+\end{itemize}
+For example, starting from a single open slot $S_0$ of length~$5$, the three moves
+$(0,\op{M})$ for~$1$, $(0,\op{L})$ for~$2$, and $(0,\op{R})$ for~$3$ produce
+$B_0=[2]$, an open slot $S_0$, $B_1=[3,1]$, an open slot $S_1$, and $B_2=[]$ (shape
+$2\,S_0\,3\,1\,S_1$). Filling $S_0$ next with~$4$ via $(0,\op{F})$ and $S_1$ with~$5$ via
+$(0,\op{F})$ yields $(2,4,3,1,5)\in\Av_5(25314)$, whereas placing~$4$ into $S_1$ via
+$(1,\op{F})$ is immediately forbidden because $S_0$ must later receive~$5$, completing
+$25314$.
+
+\subsection{Moves, evaluation, and unique decoding}
+
+Let $\Sigma=\mathbb{Z}_{\ge 0}\times\{\op{F},\op{L},\op{R},\op{M}\}$ be the alphabet of
+slot-insertion moves $(s,\mathrm{op})$. Writing the evaluation map backwards---from step
+$N$ down to step $1$, so that $\Eval_t(w)$ directly holds the $m_t$ non-empty lists of values
+$\ge t$ that will fill the open slots present just \emph{before} value~$t$ is placed---makes
+decoding completely concrete without blank placeholders.
+
+\begin{definition}[Slot-valid move sequences and evaluation $\Eval$]\label[definition]{def:eval-slots}
+A sequence $w=((s_1,\mathrm{op}_1),\dots,(s_N,\mathrm{op}_N))\in\Sigma^N$ ($N\ge 1$) is
+\emph{slot-valid} (written $w\in\mathcal{V}_N$) if, starting from $m_1=1$ and updating
+\[
+  m_{t+1} = \begin{cases}
+    m_t - 1, & \text{if }\mathrm{op}_t=\op{F}\text{ and }m_t\ge 2,\\
+    m_t,     & \text{if }\mathrm{op}_t\in\{\op{L},\op{R}\},\\
+    m_t + 1, & \text{if }\mathrm{op}_t=\op{M}
+  \end{cases}
+\]
+for $1\le t<N$, we have $0\le s_t<m_t$ at every step, $\mathrm{op}_t=\op{F}$ never occurs
+with $m_t=1$ before step $N$, and step $N$ has $m_N=1$ and $(s_N,\mathrm{op}_N)=(0,\op{F})$.
+When $\max_{1\le t\le N}m_t\le K$, we write $w\in\mathcal{V}_{N,K}$.
+
+For $w\in\mathcal{V}_N$, define an $m_t$-tuple $\Eval_t(w)=(S_0,\dots,S_{m_t-1})$ of
+non-empty lists over $\{t,\dots,N\}$ from $t=N$ down to $t=1$: set $\Eval_N(w)=([N])$, and
+for $1\le t<N$, given $\Eval_{t+1}(w)=(S'_0,\dots,S'_{m_{t+1}-1})$ and $s=s_t$, keep slots
+$<s$ unchanged and update the suffix from $s$ onward by
+\begin{align*}
+  \op{F} &: (S'_s,\dots) \mapsto ([t],\,S'_s,\dots), &
+  \op{L} &: (S'_s,\dots) \mapsto ([t]\mathbin{+\!\!+}S'_s,\dots),\\
+  \op{R} &: (S'_s,\dots) \mapsto (S'_s\mathbin{+\!\!+}[t],\dots), &
+  \op{M} &: (S'_s,S'_{s+1},\dots) \mapsto (S'_s\mathbin{+\!\!+}[t]\mathbin{+\!\!+}S'_{s+1},\dots).
+\end{align*}
+Finally, put $\Eval(w)=S_0$ where $(S_0)=\Eval_1(w)$.
+\end{definition}
+
+\begin{lemma}[Slot evaluation is a bijection; injectivity formalized as \code{evalSlots\_inj}]\label[lemma]{lem:eval-bijection}
+For every $N\ge 1$, $\Eval:\mathcal{V}_N\to S_N$ is a bijection, and along $w=\Eval^{-1}(\tau)$
+the slot count after step $t\in\{1,\dots,N-1\}$ satisfies $1\le m_{t+1}\le\min(1+t,N-t)$.
+\end{lemma}
+
+\begin{proof}
+Backward induction from $t=N$ to $1$ shows that the $m_t$ lists in $\Eval_t(w)$ are
+non-empty and concatenate to a permutation of $\{t,\dots,N\}$, so $\Eval(w)\in S_N$. To see
+that $\Eval$ is injective, suppose $\Eval(w^{(1)})=\Eval(w^{(2)})$ and induct forward on
+$t=1,\dots,N-1$: if $\Eval_t(w^{(1)})=\Eval_t(w^{(2)})=(S_0,\dots,S_{m_t-1})$, then value
+$t$ appears in a unique slot $S_s$, forcing $s_t^{(1)}=s_t^{(2)}=s$. Inside $S_s$, value $t$
+splits $S_s=L\mathbin{+\!\!+}[t]\mathbin{+\!\!+}R$ uniquely, and because every slot in
+$\Eval_{t+1}$ is non-empty, whether $L$ and $R$ are empty uniquely recovers $\mathrm{op}_t$
+(\op{F} when both are empty, \op{L} when only $L$ is empty, \op{R} when only $R$ is empty,
+\op{M} when neither is empty) together with $\Eval_{t+1}$. Surjectivity follows by reading
+off the open-interval moves of any $\tau\in S_N$ as described at the start of the section;
+$m_{t+1}\le 1+t$ since $m_1=1$ increases by at most~$1$ per step, and $m_{t+1}\le N-t$ since
+each of the remaining $N-1-t$ steps before $m_N=1$ reduces the slot count by at most~$1$.
+\end{proof}
+
+\subsection{How dividers and slots re-index across a move}
+
+When step $t+1$ applies move $(s,\mathrm{op})$ to $m$ open slots, the $m+1$ closed blocks
+$(B_0,\dots,B_m)$ become $m'+1$ closed blocks $(B'_0,\dots,B'_{m'})$: each old block $B_d$
+lands inside $B'_{\delta(d)}$, the fresh value $t+1$ lands in $B'_\nu$, and each new open
+slot $S'_k$ ($0\le k<m'$) comes from a piece of the old open slot $S_{\sigma(k)}$. A tiny
+monotone Galois connection (adjoint equivalence $\delta(d)\le k\iff d\le\sigma(k)$) between
+the divider map $\delta$ and the slot-source map $\sigma$ (\code{mapDiv} and \code{slotSrc} in
+Lean) lets us check all four operations $(\op{F},\op{L},\op{R},\op{M})$ at once instead of
+repeating four case splits in every invariant proof.
+
+\begin{lemma}[Divider--slot Galois connection]\label[lemma]{lem:galois}
+For $m\ge 1$, $0\le s<m$, and $\mathrm{op}\in\{\op{F},\op{L},\op{R},\op{M}\}$ (with
+$m\ge 2$ if $\mathrm{op}=\op{F}$), define the new slot count $m'$, the block index $\nu$
+receiving $t+1$, $\delta:\{0,\dots,m\}\to\{0,\dots,m'\}$, and
+$\sigma:\{0,\dots,m'-1\}\to\{0,\dots,m-1\}$ by:
+\begin{center}\small
+\begin{tabular}{@{}ccccl@{}}
+\toprule
+$\mathrm{op}$ & $m'$ & $\nu$ & $\delta(d)$ ($0\le d\le m$) & $\sigma(k)$ ($0\le k<m'$) \\
+\midrule
+$\op{F}$ ($m\ge 2$) & $m-1$ & $s$ & $d$ if $d\le s$, else $d-1$ & $k$ if $k<s$, else $k+1$ \\
+$\op{L}$ & $m$ & $s$ & $d$ & $k$ \\
+$\op{R}$ & $m$ & $s+1$ & $d$ & $k$ \\
+$\op{M}$ & $m+1$ & $s+1$ & $d$ if $d\le s$, else $d+1$ & $k$ if $k\le s$, else $k-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Then for all $0\le d\le m$ and $0\le k<m'$:
+\begin{enumerate}[label=\textup{(G\arabic*)},leftmargin=3em,nosep]
+\item $\delta(d)\le k \iff d\le\sigma(k)$, and hence $k<\delta(d)\iff \sigma(k)<d$.
+\item $\delta(\sigma(k))\le k < k+1\le\delta(\sigma(k)+1)$.
+\item Whenever $0\le k<\nu$, we have $\sigma(k)=k\le s$ and $\delta(k)=k$.
+\item $\delta(0)=0$, $\delta(m)=m'$, $\delta$ is nondecreasing, $d\le s\implies\delta(d)\le\nu$,
+and $d\ge s+1\implies\delta(d)\ge\nu$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Property (G1) is trivial for \op{L} and \op{R} (where $\delta$ and $\sigma$ are the
+identity) and is a two-line check on $d\le s$ versus $d\ge s+1$ for \op{F} and \op{M}.
+Setting $d=\sigma(k)$ and $d=\sigma(k)+1$ in (G1) gives (G2); inspecting $k<\nu$ across the
+four rows gives (G3); and plugging $d=0,m,s,s+1$ into $\delta$ gives (G4).
+\end{proof}
+
+\subsection{The raw automaton for \texorpdfstring{$25314$}{25314}}
+
+Look back at the top row of \cref{fig:slots}. Write $u_1<u_2<u_3$ for already-placed
+entries ($\le t$) that can play the roles of $(x_1,x_2,x_3)$. To know whether inserting
+$x_4=t+1$ into slot $S_s$ completes a copy $(x_2,x_5,x_3,x_1,x_4)$ of $25314$, we only need
+three small arrays on the current $m$ slots (encoding ``none'' by the sentinel $\infty=99$,
+which exceeds every block index when $m\le K<98$):
+\begin{itemize}[leftmargin=2em,nosep]
+\item $r_1[d]\in\{0,1\}$ ($0\le d\le m$, with $r_1[0]=r_1[m]=0$): whether interior block
+$B_d$ is non-empty (always~$1$ for $1\le d<m$ along reachable states from $s_0$, and stored
+explicitly so certificate states require no reachability check);
+\item $\mathrm{md2}[d]\in\{0,\dots,d-1\}\cup\{\infty\}$ ($0\le d\le m$, with
+$\mathrm{md2}[0]=\mathrm{md2}[m]=\infty$): the \emph{leftmost} block index $d_2<d$ already
+containing an entry $u_2$ larger than some $u_1\in B_d$ (a candidate $(x_2,x_1)$ pair);
+\item $\mathrm{md1}[a]\in\{a+1,\dots,m-1\}\cup\{\infty\}$ ($0\le a<m$): the \emph{leftmost}
+block index $d_1>a$ completing a placed triple $u_1<u_2<u_3$ with $u_2$ in $B_0,\dots,B_a$
+(left of $S_a$) and $u_3$ placed strictly between $S_a$ and $u_1\in B_{d_1}$.
+\end{itemize}
+Once $\mathrm{md1}[a]=d_1<\infty$, open slot $S_a$ can supply $x_5$, so \emph{every} future
+insertion into any slot $S_s$ with $s\ge d_1$ is forbidden!
+
+\begin{definition}[Raw automaton $\IE_K^{\mathrm{RAW}}(25314)$]\label[definition]{def:raw-25314}
+Fix $1\le K<98$. A well-formed state is a tuple $\mathrm{st}=(m,r_1,\mathrm{md2},\mathrm{md1})$
+satisfying $1\le m\le K$ and the index ranges above; the start state is
+$s_0=(1,[0,0],[\infty,\infty],[\infty])$. On move $(s,\mathrm{op})$ (returning \code{BLOCKED}
+immediately if $s\ge m$):
+\begin{enumerate}[leftmargin=2em,nosep]
+\item \emph{Guard:} If $\mathrm{md1}[a]\le s$ for some $0\le a<s$, or if $\mathrm{op}=\op{M}$
+and $m+1>K$, return \code{BLOCKED}.
+\item \emph{Finish:} If $\mathrm{op}=\op{F}$ and $m=1$, return \code{COMPLETED}.
+\item \emph{Update:} Otherwise (writing ``tighten $z$ with $y$'' for $z\leftarrow\min(z,y)$),
+take $m',\nu,\delta,\sigma$ from \cref{lem:galois}, start $\mathrm{nxt}$ with
+$r'_1=0^{m'+1}$, $\mathrm{md2}'=\infty^{m'+1}$, $\mathrm{md1}'=\infty^{m'}$, and update:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item \emph{Carry old witnesses:} For $0\le d\le m$, if $r_1[d]=1$ set $r'_1[\delta(d)]=1$,
+and if $\mathrm{md2}[d]<\infty$ with $\delta(\mathrm{md2}[d])<\delta(d)$, tighten
+$\mathrm{md2}'[\delta(d)]$ with $\delta(\mathrm{md2}[d])$. For $0\le k<m'$, if
+$\mathrm{md1}[\sigma(k)]<\infty$ with $\delta(\mathrm{md1}[\sigma(k)])>k$, tighten
+$\mathrm{md1}'[k]$ with $\delta(\mathrm{md1}[\sigma(k)])$.
+\item \emph{Pair the new entry at $B'_\nu$ with blocks to its right:} For each
+$d\in\{s+1,\dots,m\}$: if $\mathrm{md2}[d]<\infty$ and $\delta(\mathrm{md2}[d])<\nu$,
+tighten $\mathrm{md1}'[k]$ with $\delta(d)$ for every $\delta(\mathrm{md2}[d])\le k<\nu$
+(here $t+1$ acts as $u_3$ ahead of $u_1\in B_d$); and if $r_1[d]=1$ with $\nu<\delta(d)$,
+tighten $\mathrm{md2}'[\delta(d)]$ with $\nu$ (here $t+1$ acts as $u_2$ ahead of $u_1\in B_d$).
+\item \emph{Boundary cleanup:} Set $r'_1[\nu]=1$ if $1\le\nu<m'$; clear
+$r'_1[0]=r'_1[m']=0$ and $\mathrm{md2}'[0]=\mathrm{md2}'[m']=\infty$; and reset any
+out-of-range $\mathrm{md2}'[d']\ge d'$ or $\mathrm{md1}'[k]\notin[k+1,m'-1]$ to $\infty$.
+Return $(\code{OPEN},\mathrm{nxt})$.
+\end{itemize}
+\end{enumerate}
+A move sequence $w\in\Sigma^N$ is accepted from $s_0$ when steps $1,\dots,N-1$ return
+\code{OPEN} and step $N$ returns \code{COMPLETED}.
+\end{definition}
+
+\begin{theorem}[Exactness of $\IE_K^{\mathrm{RAW}}(25314)$]\label{thm:raw-25314}
+Let $1\le K<98$ and $N\ge 1$. A move sequence $w\in\Sigma^N$ is accepted from $s_0$ by
+$\IE_K^{\mathrm{RAW}}(25314)$ if and only if $w\in\mathcal{V}_{N,K}$ and
+$\Eval(w)\in\Av_N(25314)$.
+\end{theorem}
+
+\begin{proof}
+Along any unblocked prefix $w_1\dots w_t$ ($0\le t<N$) with closed blocks $(B_0,\dots,B_m)$
+in \eqref{eq:block-weave}, induction on $t$ establishes that $r_1$, $\mathrm{md2}$, and
+$\mathrm{md1}$ hold the exact three witnesses described before \cref{def:raw-25314}. At
+$t=0$, $B_0=B_1=[]$ and all three hold on $s_0$. Passing from $t$ to $t+1$, the fresh entry
+$t+1\in B'_\nu$ exceeds every entry in $B_0,\dots,B_m$:
+\begin{itemize}[leftmargin=2em,nosep]
+\item Non-emptiness of $B'_{d'}$ ($1\le d'<m'$) comes either from $t+1$ ($d'=\nu$) or from
+some non-empty $B_d$ with $\delta(d)=d'$ ($1\le d<m$ by \cref{lem:galois}(G4)).
+\item In a pair $u_1<u_2$ across $B'_{d'_2}$ and $B'_{d'_1}$ ($0\le d'_2<d'_1<m'$), we must
+have $u_1\le t$, so $u_1\in B_d$ with $\delta(d)=d'_1$. Either $u_2\le t$ already formed a
+pair with $B_d$ (carried by $\delta(\mathrm{md2}[d])$), or $u_2=t+1$ sits at $d'_2=\nu<d'_1$,
+which happens if and only if $d\ge s+1$ and $B_d\ne[]$ ($r_1[d]=1$).
+\item In a triple $u_1<u_2<u_3$ for slot $k<m'$, we have $u_1<u_2\le t$. If $u_3\le t$ was
+already placed, \cref{lem:galois}(G1)--(G2) translates the position inequalities between the
+new blocks around slot $k$ and the old blocks around slot $\sigma(k)$ (and when
+$\mathrm{op}=\op{F}$ with $k<s$, the unblocked guard $\mathrm{md1}[k]>s$ guarantees
+$\delta(\mathrm{md1}[k])=\mathrm{md1}[k]-1\ge s>k$). Otherwise $u_3=t+1$: inspecting the
+four block updates at the start of \cref{sec:raw-ie}, $t+1$ lands to the right of slot $k$
+and strictly to the left of $u_1\in B_d$ if and only if $k<\nu$ and $d\ge s+1$ (under \op{L},
+$t+1$ is placed at the right end of $B_s$, after all old entries of $B_s$, whereas under
+\op{F}, \op{R}, and \op{M} it precedes $B_{s+1..m}$). By \cref{lem:galois}(G3)--(G1), that
+matches the range $\delta(\mathrm{md2}[d])\le k<\nu$.
+\end{itemize}
+Consequently, if $\Eval(w)$ contains $25314$, taking a copy $(x_2,x_5,x_3,x_1,x_4)$ with
+$x_4$ minimal triggers $\mathrm{md1}[a]\le s$ ($a<s$) at step $x_4$; conversely, the first
+blocked guard $\mathrm{md1}[a]=d_1\le s$ ($a<s$) combines its witness $(u_2,u_3,u_1)$ with
+$x_4=t+1\in S_s$ and any $x_5\in S_a$ to form $25314$ in $\Eval(w)$.
+\end{proof}
+
+\subsection{The raw automaton for \texorpdfstring{$35142=31524^c$}{35142 = 31524\^{}c}}
+
+Now look at the bottom row of \cref{fig:slots}. Because $x_3$, $x_1$, and $x_2$ in
+$35142=(x_3,x_5,x_1,x_4,x_2)$ always occupy three distinct closed blocks
+$0\le d_3\le a<d_1\le b<d_2\le m$, the state for $35142$ is even simpler:
+\begin{itemize}[leftmargin=2em,nosep]
+\item $r_1[d]\in\{0,1\}$ ($0\le d\le m$, $r_1[0]=r_1[m]=0$): whether interior block $B_d$ is
+non-empty;
+\item $\mathrm{mx2}[d]\in\{0\}\cup\{d+1,\dots,m\}$ ($0\le d\le m$, $\mathrm{mx2}[0]=\mathrm{mx2}[m]=0$):
+the \emph{rightmost} block index $d_2>d$ (possibly $d_2=m$) containing an entry $u_2$ larger
+than some $u_1\in B_d$, or $0$ if none exists;
+\item $\mathrm{mask54}[b,a]\in\{0,1\}$ ($0\le a<b<m$, packed as a $b$-bit integer
+$\mathrm{mask54}[b]$ in C++ and a boolean list in Lean): whether there already exist placed
+values $u_1<u_2<u_3$ with $u_3\in B_{d_3}$, $u_1\in B_{d_1}$, and $u_2\in B_{d_2}$ for some
+$d_3\le a<d_1\le b<d_2\le m$, indexing the open-slot pair $(S_b,S_a)$ that would complete
+$35142$ upon receiving $(x_4,x_5)$ (hence ``$\mathrm{mask54}$'').
+\end{itemize}
+
+\begin{definition}[Raw automaton $\IE_K^{\mathrm{RAW}}(35142)$]\label[definition]{def:raw-35142}
+Fix $K\ge 1$. A well-formed state is a tuple $\mathrm{st}=(m,r_1,\mathrm{mx2},\mathrm{mask54})$
+in the ranges above, with start state $s_0=(1,[0,0],[0,0],[0])$. On move $(s,\mathrm{op})$
+(returning \code{BLOCKED} immediately if $s\ge m$):
+\begin{enumerate}[leftmargin=2em,nosep]
+\item \emph{Guard:} If $\mathrm{mask54}[s,a]=1$ for some $0\le a<s$, or if
+$\mathrm{op}=\op{M}$ and $m+1>K$, return \code{BLOCKED}.
+\item \emph{Finish:} If $\mathrm{op}=\op{F}$ and $m=1$, return \code{COMPLETED}.
+\item \emph{Update:} Otherwise (writing ``raise $z$ to at least $y$'' for
+$z\leftarrow\max(z,y)$), take $m',\nu,\delta,\sigma$ from \cref{lem:galois}, start
+$\mathrm{nxt}$ at all zeros with slot count $m'$, and update:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item \emph{Carry old witnesses:} For $0\le d\le m$, if $r_1[d]=1$ set $r'_1[\delta(d)]=1$,
+and if $\mathrm{mx2}[d]>0$ with $\delta(\mathrm{mx2}[d])>\delta(d)$, raise
+$\mathrm{mx2}'[\delta(d)]$ to at least $\delta(\mathrm{mx2}[d])$. For $0\le a'<b'<m'$, set
+$\mathrm{mask54}'[b',a']=1$ whenever $\mathrm{mask54}[\sigma(b'),\sigma(a')]=1$.
+\item \emph{Use $t+1\in B'_\nu$ as $x_3$ or $x_2$:} For $d\in\{s+1,\dots,m\}$ with
+$\mathrm{mx2}[d]>0$, if $\nu<\delta(d)<\delta(\mathrm{mx2}[d])$, set
+$\mathrm{mask54}'[b',a']=1$ for all $\nu\le a'<\delta(d)\le b'<\delta(\mathrm{mx2}[d])$.
+For $d\in\{0,\dots,s\}$ with $r_1[d]=1$ and $\delta(d)<\nu$, raise $\mathrm{mx2}'[\delta(d)]$
+to at least $\nu$.
+\item \emph{Boundary cleanup:} Set $r'_1[\nu]=1$ if $1\le\nu<m'$; clear $r'_1[0]$,
+$r'_1[m']$, $\mathrm{mx2}'[0]$, $\mathrm{mx2}'[m']$, and any
+$\mathrm{mx2}'[d']\notin[d'+1,m']$; and return $(\code{OPEN},\mathrm{nxt})$.
+\end{itemize}
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Exactness of $\IE_K^{\mathrm{RAW}}(35142)$]\label{thm:raw-35142}
+Let $K\ge 1$ and $N\ge 1$. A move sequence $w\in\Sigma^N$ is accepted from $s_0$ by
+$\IE_K^{\mathrm{RAW}}(35142)$ if and only if $w\in\mathcal{V}_{N,K}$ and
+$\Eval(w)\in\Av_N(35142)$.
+\end{theorem}
+
+\begin{proof}
+The induction along unblocked prefixes is completely parallel to \cref{thm:raw-25314}, and
+even cleaner: for $\mathrm{mask54}'[b',a']$ ($0\le a'<b'<m'$), four applications of
+\cref{lem:galois}(G1) translate $\delta(d_3)\le a'<\delta(d_1)\le b'<\delta(d_2)$ directly
+to $d_3\le\sigma(a')<d_1\le\sigma(b')<d_2$ whenever $u_3\le t$ (noting that
+$\sigma(a')=\sigma(b')=s$ can only happen under $\op{M}$, where the unblocked guard already
+ensures $\mathrm{mask54}[s,a]=0$), while $u_3=t+1$ at $B'_\nu$ matches
+$\nu\le a'<\delta(d)\le b'<\delta(\mathrm{mx2}[d])$ with $d\ge s+1$. At the guard, a minimal
+$35142$-copy $(x_3,x_5,x_1,x_4,x_2)$ triggers $\mathrm{mask54}[s,a]=1$ at step $x_4$, and
+conversely $\mathrm{mask54}[s,a]=1$ combines with $x_4=t+1\in S_s$ and any $x_5\in S_a$ to
+form $35142$.
+\end{proof}
+
+%======================================================================
+\section{Collapsing dominated states}\label{sec:canon-cw}
+%======================================================================
+
+The raw automata remember how constraints arose, even when two different histories forbid the
+exact same future completions. In $\IE_K^{\mathrm{RAW}}(25314)$, suppose for $a<b<d$ that
+$\mathrm{md2}[d]\le a$ (some entry left of $S_a$ exceeds an entry of $B_d$) and
+$\mathrm{md1}[b]=d$ (moves in slots $\ge d$ are forbidden while $S_b$ stays open). Lowering
+$\mathrm{md1}[a]$ to $d$ changes nothing: slots $s\ge d$ are already blocked while $S_b$ is
+open, and closing $S_b$ first places a value above the $(u_2,u_1)$ pair across
+$B_{\mathrm{md2}[d]}$ and $B_d$, tightening $\mathrm{md1}[a]$ to $d$ anyway. Similarly, if
+$\mathrm{md2}[d]=c<d$ with $\mathrm{md1}[c]\le d$, no move at or past $B_d$ can occur while
+$S_c$ is open, so advancing $\mathrm{md2}[d]$ past $c$ discards only blocked futures. In
+$\IE_K^{\mathrm{RAW}}(35142)$, three analogous closures hold: (1)~when $d<e\le\mathrm{mx2}[d]$,
+$(B_d,B_{\mathrm{mx2}[d]})$ and $(B_e,B_{\mathrm{mx2}[e]})$ cover overlapping intervals up to
+$\mathrm{mx2}[e]$ for any new entry left of $B_d$; (2)~when
+$\mathrm{mask54}[b,a]=\mathrm{mask54}[a,c]=1$ ($c<a<b$), $S_a$ cannot close while $S_c$ is
+open, so $S_b$ cannot be touched while $S_c$ is open; and (3)~when
+$c<a<d\le b<\mathrm{mx2}[d]$ with $\mathrm{mask54}[a,c]=\mathrm{mask54}[b,c]=1$, closing
+$S_c$ first places a value left of $S_a$ that pairs with $(B_d,B_{\mathrm{mx2}[d]})$ to set
+$\mathrm{mask54}[b,a]=1$.
+
+Applying these deterministic closure rules online after every \code{OPEN} step merges states
+before they enter the hash table. To certify a \emph{lower} bound on $L(\pi)$ we only need
+one-way inclusion (\cref{thm:canon-sound}): every word accepted in \code{CANON} mode is
+accepted in \code{RAW} mode (empirically with zero eigenvalue loss across $K\le 7$).
+
+\begin{definition}[Online dominance canonicalization]\label[definition]{def:canon-ops}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,nosep]
+\item \emph{For $25314$ (\code{canon25314} in Lean, \code{apply\_dominance\_canon} in C++):}
+On a well-formed state $\mathrm{st}=(m,r_1,\mathrm{md2},\mathrm{md1})$:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item \emph{Rule~1 (push $\mathrm{md1}$ left):} Repeat until fixed point: whenever
+$0\le a<b<m$, $d=\mathrm{md1}[b]<\infty$, $\mathrm{md2}[d]\le a$, and $d<\mathrm{md1}[a]$,
+set $\mathrm{md1}[a]\leftarrow d$.
+\item \emph{Rule~2 (advance $\mathrm{md2}$ past blocked prefixes):} For each $1\le d<m$,
+start $c\leftarrow\mathrm{md2}[d]$, increment $c$ while $c<d$ and $\mathrm{md1}[c]\le d$,
+and set $\mathrm{md2}[d]\leftarrow c$ if $c<d$, else $\infty$.
+\end{itemize}
+\item \emph{For $35142$ (\code{canon35142} in Lean, \code{canonicalize\_35142} in C++):}
+On a well-formed state $\mathrm{st}=(m,r_1,\mathrm{mx2},\mathrm{mask54})$, repeat until fixed
+point:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item \emph{Rule~1 ($\mathrm{mx2}$ transitivity):} Whenever $1\le d<e\le\min(\mathrm{mx2}[d],m-1)$
+and $\mathrm{mx2}[e]>\mathrm{mx2}[d]$, set $\mathrm{mx2}[d]\leftarrow\mathrm{mx2}[e]$.
+\item \emph{Rule~2 ($\mathrm{mask54}$ transitivity):} Whenever $0\le c<a<b<m$ with
+$\mathrm{mask54}[b,a]=1$ and $\mathrm{mask54}[a,c]=1$, set $\mathrm{mask54}[b,c]\leftarrow 1$.
+\item \emph{Rule~3 ($\mathrm{mx2}$--$\mathrm{mask54}$ bridge):} Whenever $1\le d<m$,
+$0\le c<a<d\le b<\mathrm{mx2}[d]$, $\mathrm{mask54}[a,c]=1$, and $\mathrm{mask54}[b,c]=1$,
+set $\mathrm{mask54}[b,a]\leftarrow 1$.
+\end{itemize}
+\end{enumerate}
+The canonical automata $\IE_K^{\mathrm{CANON}}(25314)$ and $\IE_K^{\mathrm{CANON}}(35142)$
+apply the corresponding canonicalizer to $\mathrm{nxt}$ at the end of each \code{OPEN} step.
+\end{definition}
+
+There is a neat twist in proving soundness for $25314$: Rule~1 \emph{tightens} $\mathrm{md1}$
+(making entries smaller and blocking more), whereas Rule~2 \emph{loosens} $\mathrm{md2}$
+(making entries larger). A naive componentwise inequality therefore goes the wrong way on
+Rule~2. The right simulation preorder couples the two arrays disjunctively: $\mathrm{md2}[d]$
+is allowed to step past slot $c$ precisely when $\mathrm{md1}[c]\le d$ already covers it.
+
+\begin{theorem}[Soundness of dominance collapse]\label{thm:canon-sound}
+Write $\mathcal{L}(\mathcal{A},\mathrm{st})$ for the set of move sequences accepted by
+$\mathcal{A}$ starting from state $\mathrm{st}$. For every $1\le K<98$ for $25314$ (resp.\
+$K\ge 1$ for $35142$) and every well-formed state $\mathrm{st}$,
+\begin{align}
+  \mathcal{L}\bigl(\IE_K^{\mathrm{CANON}}(25314),\,\mathrm{st}\bigr)
+  &\subseteq \mathcal{L}\bigl(\IE_K^{\mathrm{RAW}}(25314),\,\mathrm{st}\bigr), \label{eq:canon-inclusion-25314}\\
+  \mathcal{L}\bigl(\IE_K^{\mathrm{CANON}}(35142),\,\mathrm{st}\bigr)
+  &\subseteq \mathcal{L}\bigl(\IE_K^{\mathrm{RAW}}(35142),\,\mathrm{st}\bigr). \label{eq:canon-inclusion}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+In each case we order states by $\mathrm{st}\preceq\mathrm{st}'$ (``$\mathrm{st}$ is at least
+as constrained as $\mathrm{st}'$'') and verify transitivity, canonicalization $\mathrm{canon}(\mathrm{st}')\preceq\mathrm{st}'$,
+and preservation of $\preceq$ across unblocked raw steps.
+
+\emph{For $25314$.} Write $\mathrm{st}\preceq_{25314}\mathrm{st}'$ on well-formed states with
+the same slot count $m$ when:
+(1) $\mathrm{st}.r_1[d]\ge\mathrm{st}'.r_1[d]$ for all $0\le d\le m$;
+(2) $\mathrm{st.md1}[a]\le\mathrm{st}'.\mathrm{md1}[a]$ for all $0\le a<m$; and
+(3) for every $1\le d<m$ and $0\le c<d$ with $c\ge\mathrm{st}'.\mathrm{md2}[d]$,
+\emph{either} $c\ge\mathrm{st.md2}[d]$ \emph{or} $\mathrm{st.md1}[c]\le d$.
+
+This relation is transitive: if $\mathrm{st}^{(1)}\preceq_{25314}\mathrm{st}^{(2)}\preceq_{25314}\mathrm{st}^{(3)}$
+and $c\ge\mathrm{st}^{(3)}.\mathrm{md2}[d]$, then in $\mathrm{st}^{(2)}$ either
+$\mathrm{md1}[c]\le d$ (which persists to $\mathrm{st}^{(1)}$ by~(2)) or
+$c\ge\mathrm{md2}[d]$ (which unfolds in $\mathrm{st}^{(1)}$ by~(3)). Moreover,
+$u=\mathrm{canon25314}(\mathrm{st}')$ is well-formed and satisfies $u\preceq_{25314}\mathrm{st}'$,
+because Rule~1 only lowers $\mathrm{md1}[a]$ to values $d\in[b+1,m-1]\subseteq[a+2,m-1]$ and
+Rule~2 only advances $\mathrm{md2}[d]$ across indices $c$ where $u.\mathrm{md1}[c]\le d$.
+
+Now suppose $\mathrm{st}\preceq_{25314}\mathrm{st}'$ and move $(s,\mathrm{op})$ is not
+blocked from $\mathrm{st}$. By~(2), $\mathrm{st}'.\mathrm{md1}[a]\ge\mathrm{st.md1}[a]>s$ for
+all $a<s$, so $(s,\mathrm{op})$ is not blocked from $\mathrm{st}'$ either. When both take an
+\code{OPEN} step to raw successors $\mathrm{nx}$ and $\mathrm{nx}'$, Condition~(1) on $r'_1$
+is immediate, and the Galois connection (\cref{lem:galois}) preserves Conditions~(2) and~(3):
+\begin{itemize}[leftmargin=2em,nosep]
+\item \emph{Condition~(2) at slot $k<m'$:} An old $\mathrm{md1}[\sigma(k)]$ carried from
+$\mathrm{st}'$ is matched or beaten by $\mathrm{st}$ via~(2) and monotonicity of $\delta$
+(since $\sigma(k)<\mathrm{st.md1}[\sigma(k)]\implies k<\delta(\mathrm{st.md1}[\sigma(k)])$
+by (G1)). If instead $\mathrm{nx}'.\mathrm{md1}[k]$ received $\delta(d)$ ($s+1\le d<m$)
+because $\delta(\mathrm{st}'.\mathrm{md2}[d])\le k<\nu$, then (G3) and (G1) give
+$\sigma(k)=k\le s<d$ and $\mathrm{st}'.\mathrm{md2}[d]\le k$. By~(3) at $(d,k)$, either
+$\mathrm{st.md2}[d]\le k$ (so $\mathrm{st}$ writes the same $\delta(d)$ via its new entry)
+or $\mathrm{st.md1}[k]\le d<m$ (so $\mathrm{st}$ carries $\delta(\mathrm{st.md1}[k])\le\delta(d)$).
+\item \emph{Condition~(3) at $1\le d'<m'$ and $0\le c'<d'$ with $c'\ge\mathrm{nx}'.\mathrm{md2}[d']$:}
+If $\mathrm{nx}'.\mathrm{md2}[d']=\nu$ came from $\mathrm{st}'.r_1[d]=1$, then
+$\mathrm{st}.r_1[d]=1$ writes $\nu\le c'$ as well. If it came from carrying
+$\delta(\mathrm{st}'.\mathrm{md2}[d])\le c'<d'=\delta(d)$, put $c=\sigma(c')$; by (G1),
+$\mathrm{st}'.\mathrm{md2}[d]\le c<d$. Applying~(3) at $(d,c)$, either
+$\mathrm{st.md2}[d]\le c$ (giving $\mathrm{nx.md2}[d']\le\delta(\mathrm{st.md2}[d])\le c'$)
+or $\mathrm{st.md1}[c]\le d<m$ (giving $\mathrm{nx.md1}[c']\le\delta(\mathrm{st.md1}[c])\le\delta(d)=d'$).
+\end{itemize}
+
+\emph{For $35142$.} Order well-formed states with slot count $m$ componentwise:
+$\mathrm{st}\preceq_{35142}\mathrm{st}'$ when $\mathrm{st}$ is $\ge\mathrm{st}'$ on every
+entry of $r_1$, $\mathrm{mx2}$, and $\mathrm{mask54}$ (here larger entries mean \emph{more}
+constraints). Rules~1--3 of \code{canon35142} only raise $\mathrm{mx2}[d]$ within $[d+1,m]$
+and set bits in $\mathrm{mask54}$, so
+$\mathrm{canon35142}(\mathrm{st}')\preceq_{35142}\mathrm{st}'$; and the guard and update in
+\cref{def:raw-35142} are monotone in $(r_1,\mathrm{mx2},\mathrm{mask54})$. Induction over
+the move sequence gives \eqref{eq:canon-inclusion-25314} and \eqref{eq:canon-inclusion}.
+\end{proof}
+
+\subsection{Collatz--Wielandt certificates and proof of \texorpdfstring{\cref{thm:main-ie11}}{Theorem 1.1}}
+
+Once we have a finite subset $\mathcal{C}=\{\mathrm{st}_0,\dots,\mathrm{st}_{M-1}\}$ of
+states containing the $1$-slot start state $s_0$, how do we turn it into a rigorous lower
+bound on $L(\pi)$ without trusting floating-point eigenvalue routines? By the
+Collatz--Wielandt principle for a nonnegative $M\times M$ transition-count matrix $A$, any
+positive vector $v>0$ satisfying $Av\ge(p/q)\,v$ forces $A^n v\ge(p/q)^n v$. Assigning a
+positive integer weight $v_u\ge 1$ to each $\mathrm{st}_u\in\mathcal{C}$ (found offline by
+floating-point power iteration on the active core and scaled to integers, though soundness
+uses only the verified exact inequalities) so that the weight sum $(Av)_u$ of $\mathrm{st}_u$'s
+\code{OPEN} successors in $\mathcal{C}$ is at least $(p/q)\,v_u$, iterating $n$ steps from
+$s_0$ yields at least $(p/q)^n/V_{\max}$ distinct length-$n$ move prefixes, and closing the
+remaining $r\le K$ open slots by $r$ leftmost-fill moves $(0,\op{F})$ injects those prefixes
+into $\bigcup_{r=1}^K \Av_{n+r}(\pi)$.
+
+\begin{theorem}[Certificate soundness]\label{thm:cw-sound}
+{\sloppy
+Suppose a certificate $(\mathrm{mode},K,M,p,q,\{(\mathrm{st}_u,v_u)\}_{u=0}^{M-1})$ for
+$\pi\in\{25314,31524\}$ passes \code{ie25314\_checker.cpp} or \code{ie31524\_checker.cpp}
+(without $128$-bit integer overflow), or satisfies the Lean~4 kernel check
+\code{cert.check = true} ($1\le K<98$ for $25314$; $K\ge 1$ for $31524$). Then with
+$V_{\max}=\max_{0\le u<M}v_u\ge 1$, every $n\ge 0$ satisfies\par}
+\begin{equation}\label{eq:cw-alln}
+  p^n \le q^n \cdot V_{\max} \cdot K \cdot s_{n+K}(\pi),
+\end{equation}
+so $L(\pi)\ge p/q$.
+\end{theorem}
+
+\begin{proof}
+In the C++17 verifiers, ASCII integer tokens are parsed with explicit range bounds
+($1\le K\le 14$ for $25314$ or $1\le K\le 12$ for $31524$, $1\le M\le 10^7$,
+$1\le p,q\le 10^{15}$, $1\le v_u\le 10^{12}$): each state tests at most $4m\le 56$ moves,
+so the successor weight sum $\mathrm{av}_u$ is at most $5.6\times 10^{13}$, and both sides
+of $q\cdot\mathrm{av}_u\ge p\cdot v_u$ are at most $5.6\times 10^{28}<2^{128}-1$.
+
+The C++17 verifiers confirm that the $M$ states are well-formed (and fixed by canonicalization
+when $\mathrm{mode}=\code{CANON}$), pairwise distinct, and contain $s_0=\mathrm{st}_{u_0}$;
+that from each $\mathrm{st}_u$ with $r=\mathrm{st}_u.m\in\{1,\dots,K\}$, applying $r$
+consecutive $(0,\op{F})$ moves stays \code{OPEN} for $r-1$ steps and finishes on step $r$ (in
+Lean~4, \code{cert.check} checks $1\le\mathrm{st}_u.m\le K$ and per-node \code{distinctMoves}
+on witnessed tree edges, and proves $(0,\op{F})^r$ termination unconditionally as a theorem);
+and that $q(Av)_u\ge p\,v_u$ for every $0\le u<M$, where $A_{u,w}$ counts distinct moves from
+$\mathrm{st}_u$ returning $(\code{OPEN},\mathrm{st}_w)$ in $\mathcal{C}$.
+Inducting on $n$ gives $q^n(A^n v)_{u_0}\ge p^n v_{u_0}\ge p^n$, so the number
+$P_n=\sum_{w=0}^{M-1}(A^n)_{u_0,w}$ of length-$n$ move prefixes from $s_0$ inside
+$\mathcal{C}$ satisfies $p^n\le q^n V_{\max}P_n$.
+
+Appending $(0,\op{F})^r$ ($r=\mathrm{st}_w.m$) to each such prefix $w_{\mathrm{pref}}$ gives
+an accepted word $\overline{w}$ of length $n+r$ in the certificate's mode, hence also in
+\code{RAW} mode by \cref{thm:canon-sound}. Evaluating $\tau=\Eval(\overline{w})$ (for
+$25314$) or $\tau=\Eval(\overline{w})^c$ (for $31524$) lands in $\Av_{n+r}(\pi)$ by
+\cref{thm:raw-25314,thm:raw-35142,prop:s5-simple}. Because $\Eval$ and $(\cdot)^c$ are
+bijections (\cref{lem:eval-bijection}), the pair $(r,\tau)$ uniquely determines $\overline{w}$
+and hence its length-$n$ prefix $w_{\mathrm{pref}}$. Using $s_{n+r}(\pi)\le s_{n+K}(\pi)$
+(\cref{prop:subpatterns}(3)), we obtain $P_n\le\sum_{r=1}^K s_{n+r}(\pi)\le K\,s_{n+K}(\pi)$,
+which proves \eqref{eq:cw-alln} and $L(\pi)\ge p/q$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main-ie11}]
+{\sloppy
+Running \code{ie25314\_checker} on \code{ie25314\_canon\_K11.cert} ($K=11$,
+$M=1{,}702{,}838$, $V_{\max}=10^{12}$) exits with \code{PASS} at
+$p_{\mathrm{cert}}=\allowbreak 11{,}006{,}302{,}521{,}008$ and $q_{\mathrm{cert}}=10^{12}$;
+reducing by $\gcd=16$ gives $p/q=687{,}893{,}907{,}563/\allowbreak 62{,}500{,}000{,}000>11.006302521$.
+Running \code{ie31524\_checker} on \code{ie31524\_canon\_K11.cert} ($K=11$, $M=785{,}377$,
+$V_{\max}=10^{12}$) exits with \code{PASS} at
+$p/q=11{,}505{,}368{,}929{,}169/\allowbreak 10^{12}>11.505368929$.
+\Cref{thm:cw-sound} gives \eqref{eq:ie11-alln-25314}--\eqref{eq:ie11-limits}, and $D_4$
+symmetry (\cref{prop:s5-simple}) extends $L(\pi)>11.006302521$ to all six simple patterns in
+$S_5$.\par}
+\end{proof}
+
+\Cref{tab:ie-25314,tab:ie-31524} show the progression of \code{RAW} ($K=4\dots 7$) and
+\code{CANON} ($K=4\dots 11$) certificates. Notice two things. First, at every width
+$K\in\{4,5,6,7\}$ where both modes can be run, \code{CANON} achieves the \emph{exact same}
+rational lower bound $p/q$ (at denominator $10^{12}$) as \code{RAW} while cutting per-$K$
+state growth from $\approx 6.36^K$ to $4.56^K$ for $25314$ ($(6.36/4.56)^K\approx 1.39^K$)
+and from $\approx 6.21^K$ to $4.31^K$ for $35142$ ($(6.21/4.31)^K\approx 1.44^K$). Second,
+at $K=11$ both bounds ($11.006302521$ and $11.505368929$) unconditionally surpass Clisby et
+al.'s~\cite[Table~5]{Clisby2022} conditional log-convexity bounds ($10.8809$ and $11.0042$).
+
+\begin{remark}[Why finite truncation slows down]\label[remark]{rem:limitations}
+Increasing $K$ from $10$ to $11$ adds $+0.1665$ to our bound on $L(25314)$ and $+0.1756$ on
+$L(31524)$, at the cost of multiplying the state count by about $4.5$; similarly, each extra
+series term near $M=24$ in \cref{tab:wreath} adds about $+0.066$ while costing exponential
+time in $M/2$. Because neither class has bounded slot width, finite-$K$ or finite-$M$
+certificates can push the lower bounds a step or two higher on larger hardware, but closing
+the remaining gap of roughly $1.2$--$1.6$ to the series estimates $12.5670$ and $12.7344$
+will need a genuinely infinite-width construction.
+\end{remark}
+
+\begin{table}[ht]\centering\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Mode & $K$ & $M_{\mathrm{total}}$ & $M_{\mathrm{cert}}$ & Open edges & Reduced exact $p/q$ & Floor $\text{lb}_9$ \\
+\midrule
+\code{RAW} & $4$ & $119$ & $119$ & $851$ & $491{,}189{,}545{,}997 / 62{,}500{,}000{,}000$ & $7.859032735$ \\
+\code{RAW} & $5$ & $746$ & $746$ & $5{,}949$ & $8{,}843{,}729{,}552{,}209 / 1{,}000{,}000{,}000{,}000$ & $8.843729552$ \\
+\code{RAW} & $6$ & $4{,}728$ & $4{,}609$ & $41{,}186$ & $9{,}522{,}400{,}593{,}277 / 1{,}000{,}000{,}000{,}000$ & $9.522400593$ \\
+\code{RAW} & $7$ & $30{,}045$ & $27{,}971$ & $282{,}680$ & $1{,}250{,}481{,}609{,}401 / 125{,}000{,}000{,}000$ & $10.003852875$ \\
+\midrule
+\code{CANON} & $4$ & $76$ & $76$ & $625$ & $491{,}189{,}545{,}997 / 62{,}500{,}000{,}000$ & $7.859032735$ \\
+\code{CANON} & $5$ & $345$ & $345$ & $3{,}409$ & $8{,}843{,}729{,}552{,}209 / 1{,}000{,}000{,}000{,}000$ & $8.843729552$ \\
+\code{CANON} & $6$ & $1{,}572$ & $1{,}566$ & $18{,}086$ & $9{,}522{,}400{,}593{,}277 / 1{,}000{,}000{,}000{,}000$ & $9.522400593$ \\
+\code{CANON} & $7$ & $7{,}169$ & $7{,}096$ & $94{,}048$ & $1{,}250{,}481{,}609{,}401 / 125{,}000{,}000{,}000$ & $10.003852875$ \\
+\code{CANON} & $8$ & $32{,}700$ & $32{,}165$ & $481{,}651$ & $5{,}179{,}337{,}038{,}507 / 500{,}000{,}000{,}000$ & $10.358674077$ \\
+\code{CANON} & $9$ & $149{,}161$ & $125{,}107$ & $2{,}437{,}183$ & $1{,}062{,}953{,}007{,}693 / 100{,}000{,}000{,}000$ & $10.629530076$ \\
+\code{CANON} & $10$ & $680{,}404$ & $359{,}537$ & $12{,}212{,}544$ & $5{,}419{,}922{,}879{,}177 / 500{,}000{,}000{,}000$ & $10.839845758$ \\
+\code{CANON} & $11$ & $3{,}103{,}697$ & $1{,}702{,}838$ & $60{,}703{,}934$ & $687{,}893{,}907{,}563 / 62{,}500{,}000{,}000$ & $\mathbf{11.006302521}$ \\
+\bottomrule
+\end{tabular}
+\caption{Verified $\IE_K(25314)$ certificates (\code{ie25314\_checker.cpp} checks all $12$
+rows; $K=5$ \code{RAW} and $K=6$ \code{CANON} are also checked inside the Lean~4 kernel).
+$M_{\mathrm{total}}$ and ``Open edges'' count the full reachable graph; $M_{\mathrm{cert}}$
+is the positive-weight active core stored in the certificate.}
+\label{tab:ie-25314}
+\end{table}
+
+\begin{table}[ht]\centering\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Mode & $K$ & $M_{\mathrm{total}}$ & $M_{\mathrm{cert}}$ & Open edges & Reduced exact $p/q$ & Floor $\text{lb}_9$ \\
+\midrule
+\code{RAW} & $4$ & $110$ & $110$ & $776$ & $8{,}109{,}779{,}782{,}751 / 1{,}000{,}000{,}000{,}000$ & $8.109779782$ \\
+\code{RAW} & $5$ & $671$ & $671$ & $5{,}401$ & $2{,}293{,}655{,}388{,}521 / 250{,}000{,}000{,}000$ & $9.174621554$ \\
+\code{RAW} & $6$ & $4{,}146$ & $3{,}876$ & $37{,}368$ & $9{,}911{,}025{,}335{,}921 / 1{,}000{,}000{,}000{,}000$ & $9.911025335$ \\
+\code{RAW} & $7$ & $25{,}758$ & $22{,}181$ & $256{,}556$ & $5{,}217{,}136{,}860{,}243 / 500{,}000{,}000{,}000$ & $10.434273720$ \\
+\midrule
+\code{CANON} & $4$ & $66$ & $66$ & $523$ & $8{,}109{,}779{,}782{,}751 / 1{,}000{,}000{,}000{,}000$ & $8.109779782$ \\
+\code{CANON} & $5$ & $277$ & $277$ & $2{,}614$ & $2{,}293{,}655{,}388{,}521 / 250{,}000{,}000{,}000$ & $9.174621554$ \\
+\code{CANON} & $6$ & $1{,}174$ & $1{,}163$ & $12{,}783$ & $9{,}911{,}025{,}335{,}921 / 1{,}000{,}000{,}000{,}000$ & $9.911025335$ \\
+\code{CANON} & $7$ & $5{,}006$ & $4{,}889$ & $61{,}576$ & $5{,}217{,}136{,}860{,}243 / 500{,}000{,}000{,}000$ & $10.434273720$ \\
+\code{CANON} & $8$ & $21{,}432$ & $18{,}199$ & $293{,}311$ & $10{,}817{,}753{,}533{,}349 / 1{,}000{,}000{,}000{,}000$ & $10.817753533$ \\
+\code{CANON} & $9$ & $92{,}014$ & $59{,}958$ & $1{,}384{,}980$ & $11{,}106{,}636{,}274{,}051 / 1{,}000{,}000{,}000{,}000$ & $11.106636274$ \\
+\code{CANON} & $10$ & $395{,}846$ & $260{,}667$ & $6{,}493{,}428$ & $11{,}329{,}801{,}579{,}657 / 1{,}000{,}000{,}000{,}000$ & $11.329801579$ \\
+\code{CANON} & $11$ & $1{,}705{,}506$ & $785{,}377$ & $30{,}264{,}556$ & $11{,}505{,}368{,}929{,}169 / 1{,}000{,}000{,}000{,}000$ & $\mathbf{11.505368929}$ \\
+\bottomrule
+\end{tabular}
+\caption{Verified $\IE_K(35142)$ certificates for $\Av(31524)=\Av(35142)^c$ (files named
+\code{ie31524\_*} store $\IE_K(35142)$ states; \code{ie31524\_checker.cpp} checks all $12$
+rows, and $K=5$ \code{RAW} and $K=6$ \code{CANON} are also checked inside the Lean~4 kernel).}
+\label{tab:ie-31524}
+\end{table}
+
+%======================================================================
+\section{Inverting the simple-inflation equation}\label{sec:wreath}
+%======================================================================
+
+Our second method (labelled \code{wreath} in our scripts after Albert and Atkinson's
+wreath-product terminology~\cite{AlbertAtkinson2005}) gives an independent proof of lower
+bounds above~$10$ that uses neither dominance canonicalization nor eigenvector certificates:
+from exact avoidance counts up to $n=24$---matching Clisby et al.~\cite[Table~2]{Clisby2022}---it
+certifies $L(25314)>10.2915$ and $L(31524)>10.3462$. It rests on the fact that inflating blocks
+inside a $\pi$-avoiding skeleton $\sigma$ cannot create a simple pattern~$\pi$.
+
+\begin{lemma}[Block-inflation closure]\label[lemma]{lem:wreath-closed}
+Let $\pi\in S_k$ ($k\ge 4$) be simple. For every $\sigma\in\Av_m(\pi)$ ($m\ge 1$) and
+non-empty $\alpha_1,\dots,\alpha_m\in\Av(\pi)$, the inflation $\tau=\sigma[\alpha_1,\dots,\alpha_m]$
+belongs to $\Av(\pi)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\tau$ contained a copy of $\pi$ at positions $p_1<\dots<p_k$, and let $B_1,\dots,B_m$
+be the inflation blocks of $\tau$. They cannot all lie in a single block $B_r$ (since
+$\alpha_r$ avoids $\pi$), nor can every block hold at most one $p_j$ (since that would form a
+copy of $\pi$ in $\sigma$). Thus at least two blocks are hit, and some block $B_r$ holds
+$s\in\{2,\dots,k-1\}$ contiguous pattern positions $p_u,\dots,p_{u+s-1}$. Every entry of
+$\tau$ outside $B_r$ lies either below all of $B_r$ or above all of $B_r$, so $[u..u+s-1]$
+maps to a contiguous range of ranks inside $\pi$---a proper interval of $\pi$, contradicting
+simplicity.
+\end{proof}
+
+\begin{lemma}[Simple-inflation equation and formal inversion]\label[lemma]{lem:aa-eq}
+Let $\pi\in\{25314,31524\}$, write $\Si_m(\pi)=\{\sigma\in\Av_m(\pi):\sigma\text{ is simple}\}$
+($m\ge 4$), and set $F(x)=\sum_{n=1}^\infty s_n(\pi)x^n\in\mathbb{Z}[[x]]$. Then in
+$\mathbb{Q}[[x]]$,
+\begin{equation}\label{eq:aa-formal}
+  F(x) = x + \frac{2F(x)^2}{1+F(x)} + \sum_{m=4}^\infty |\Si_m(\pi)|\,F(x)^m,
+  \qquad\text{or}\qquad
+  \phi(F(x)) = x,
+\end{equation}
+where
+$\phi(y)=\dfrac{y-y^2}{1+y}-\displaystyle\sum_{m=4}^\infty |\Si_m(\pi)|\,y^m
+= y - 2y^2 + 2y^3 + \sum_{m=4}^\infty\bigl(2(-1)^{m-1}-|\Si_m(\pi)|\bigr)y^m$.
+Moreover, for any $M\ge 4$ and candidate integers $\mathrm{sim}_4,\dots,\mathrm{sim}_M$, if
+$F_M(x)=\sum_{n=1}^M s_n(\pi)x^n$ and
+$g_M(y)=y-2y^2+2y^3+\sum_{m=4}^M(2(-1)^{m-1}-\mathrm{sim}_m)y^m$ satisfy
+$[y^k]F_M(g_M(y))=\mathbf{1}_{k=1}$ for $1\le k\le M$, then $\mathrm{sim}_m=|\Si_m(\pi)|$ for
+all $4\le m\le M$.
+\end{lemma}
+
+\begin{proof}
+By Albert and Atkinson~\cite[Proposition~2 and Lemma~10]{AlbertAtkinson2005}, every permutation
+of length $n\ge 2$ is \emph{uniquely} either (1) a direct sum $12[\alpha_1,\alpha_2]$ with $\alpha_1$
+sum-indecomposable (not itself a direct sum), (2) a skew sum $21[\beta_1,\beta_2]$ with
+$\beta_1$ skew-indecomposable, or (3) an inflation $\sigma[\alpha_1,\dots,\alpha_m]$ of a
+unique simple permutation $\sigma$ of length $m\ge 4$. Because $12,21\in\Av(\pi)$ and
+$\Av(\pi)$ is hereditary (closed under subpatterns) and inflation-closed
+(\cref{lem:wreath-closed}), a permutation in any of the three cases avoids
+$\pi$ if and only if its skeleton and blocks all avoid $\pi$. Writing $F_\oplus$ for the
+generating function of non-empty sum-indecomposable permutations in $\Av(\pi)$, splitting
+$\Av(\pi)$ into sum-indecomposable versus sum-decomposable gives $F=F_\oplus+F_\oplus F$, so
+$F_\oplus=F/(1+F)$, and symmetrically $F_\ominus=F/(1+F)$. Adding $x$ (for $n=1$), the two
+sum/skew terms $2F^2/(1+F)$, and $\sum_{m\ge 4}|\Si_m(\pi)|F^m$ gives \eqref{eq:aa-formal}.
+
+Finally, $[x^0]F=0$ and $[x^1]F=1$, so for $1\le k\le M$ the coefficient $[y^k]F_M(h(y))$ of
+any series $h(y)=\sum_{m\ge 1}h_m y^m$ equals $h_k$ plus a polynomial in $h_1,\dots,h_{k-1}$.
+Matching $[y^k]F_M(g_M(y))=\mathbf{1}_{k=1}=[y^k]F_M(\phi(y))$ for $k=1,\dots,M$ therefore
+pins down $g_M(y)\equiv\phi(y)\pmod{y^{M+1}}$ uniquely.
+\end{proof}
+
+\begin{theorem}[Concave tangent bound on the growth rate]\label{thm:wreath-tangent}
+Let $\pi\in\{25314,31524\}$, let $x^*=1/L(\pi)$ be the radius of convergence of
+$F(x)=\sum_{n=1}^\infty s_n(\pi)x^n$, and for $M\ge 4$ define
+\begin{equation}\label{eq:phi-M}
+  \phi_M(y) = \frac{y-y^2}{1+y} - \sum_{m=4}^M |\Si_m(\pi)|\,y^m \qquad (y>-1).
+\end{equation}
+If rationals $0<y_L<y_R<1$ satisfy $\phi_M(y_L)>0$, $\phi_M'(y_L)\ge 0$, and
+$\phi_M'(y_R)\le 0$, then $X_{\mathrm{ub}}=\phi_M(y_L)+\phi_M'(y_L)(y_R-y_L)>0$ satisfies
+$x^*\le X_{\mathrm{ub}}$, and hence $L(\pi)\ge 1/X_{\mathrm{ub}}$.
+\end{theorem}
+
+\begin{proof}
+By supermultiplicativity ($s_2(\pi)=2$, giving $L(\pi)\ge\sqrt{2}>1$) and the Marcus--Tardos
+theorem~\cite{MarcusTardos2004} ($L(\pi)<\infty$), we have $x^*=1/L(\pi)\in(0,1)$. On $[0,x^*)$,
+$F(x)$ and $F_\oplus(x)$ are continuous, nonnegative, and strictly increasing from $0$. For any
+$x\in(0,x^*)$ with $y=F(x)>0$, Tonelli's theorem applied to the nonnegative decompositions
+$F(x)=F_\oplus(x)+F_\oplus(x)F(x)$ and $F(x)=x+2F_\oplus(x)F(x)+\sum_{m\ge 4}|\Si_m(\pi)|F(x)^m$
+shows that $F_\oplus(x)=y/(1+y)$, $\sum_{m\ge 4}|\Si_m(\pi)|y^m\le y<\infty$, and $x=\phi(F(x))$
+holds as an equality of real numbers on $[0,x^*)$. Notice next that
+$F(x)<1$ for every $x\in(0,x^*)$: if $F(x_1)\ge 1$, the Intermediate Value Theorem would give
+$x_0\in(0,x_1]$ with $F(x_0)=1$ (so $\sum_{m\ge 4}|\Si_m(\pi)|\le F(x_0)=1<\infty$), yielding
+$x_0=\phi(1)=0-\sum_{m\ge 4}|\Si_m(\pi)|\le 0$, a contradiction.
+
+Because $|\Si_m(\pi)|\ge 0$ for $m>M$, every $x\in(0,x^*)$ satisfies
+$x=\phi(F(x))\le\phi_M(F(x))\le\max_{u\in[0,1]}\phi_M(u)$. Writing
+$\frac{u-u^2}{1+u}=3-(1+u)-\frac{2}{1+u}$ and differentiating twice on $[0,1]$,
+\begin{align*}
+  \phi_M'(u) &= \frac{1-2u-u^2}{(1+u)^2} - \sum_{m=4}^M m\,|\Si_m(\pi)|\,u^{m-1}, \\
+  \phi_M''(u) &= \frac{-4}{(1+u)^3} - \sum_{m=4}^M m(m-1)\,|\Si_m(\pi)|\,u^{m-2} < 0.
+\end{align*}
+Thus $\phi_M$ is strictly concave on $[0,1]$ and $\phi_M'$ is strictly decreasing. The signs
+$\phi_M'(y_L)\ge 0\ge\phi_M'(y_R)$ place the unique maximizer $y^*$ of $\phi_M$ inside
+$[y_L,y_R]$, and the tangent line at $y_L$ bounds the peak:
+\[
+  x \le \phi_M(y^*) \le \phi_M(y_L) + \phi_M'(y_L)(y^*-y_L)
+    \le \phi_M(y_L) + \phi_M'(y_L)(y_R-y_L) = X_{\mathrm{ub}}.
+\]
+Letting $x\uparrow x^*$ gives $x^*\le X_{\mathrm{ub}}$ and $L(\pi)=1/x^*\ge 1/X_{\mathrm{ub}}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main-wreath}]
+{\sloppy
+On \code{wreath\_25314\_M24.json} and \code{wreath\_31524\_M24.json}, the standalone Python
+verifier \code{wreath\_checker.py}: (1) checks $s_1,\dots,s_8$ and
+$\mathrm{sim}_4,\dots,\mathrm{sim}_8$ by brute force; (2) checks the SHA-256 digest of the
+C++17 enumerator \code{wreath\_raw\_series\_check.cpp}, compiles it fresh, and recomputes
+$s_1(\pi),\dots,s_{24}(\pi)$ via \emph{uncanonicalized} $\IE^{\mathrm{RAW}}$, discarding only
+states with $m>24-t$ open slots after step~$t$ (for every $1\le n\le 24$ and $w\in\mathcal{V}_n$,
+\cref{lem:eval-bijection} gives $m_{t+1}\le\min(1+t,n-t)\le\min(1+t,24-t)\le 12$, so this
+accepts the exact same words of lengths $n\le 24$ as $\IE_{12}^{\mathrm{RAW}}$, is exact by
+\cref{thm:raw-25314,thm:raw-35142}, and agrees to all $21$ digits with Clisby et
+al.~\cite[Table~2]{Clisby2022}); (3) verifies $\mathrm{sim}_m\ge 0$ and
+$[y^k]F_{24}(g_{24}(y))=\mathbf{1}_{k=1}$ for $1\le k\le 24$ in exact Python \code{int}
+arithmetic (\cref{lem:aa-eq}); and (4) checks all hypotheses of \cref{thm:wreath-tangent} in
+\code{fractions.Fraction} arithmetic. Using the $10^{-20}$-wide rational brackets in
+\cref{app:data}, \code{wreath\_checker.py} verifies all ten rows of \cref{tab:wreath} and
+proves \eqref{eq:wreath-limits}.\par}
+\end{proof}
+
+\Cref{tab:series} records the exact counts $s_n(\pi)$ and $|\Si_n(\pi)|$ for $1\le n\le 24$,
+and \cref{tab:wreath} shows the resulting bounds for $M\in\{12,16,20,22,24\}$.
+
+\begin{table}[ht]\centering\scriptsize
+\setlength{\tabcolsep}{1.0pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $s_n(25314)$ & $|\Si_n(25314)|$ & $s_n(31524)$ & $|\Si_n(31524)|$ \\
+\midrule
+$1$ & $1$ & --- & $1$ & --- \\
+$2$ & $2$ & --- & $2$ & --- \\
+$3$ & $6$ & --- & $6$ & --- \\
+$4$ & $24$ & $2$ & $24$ & $2$ \\
+$5$ & $119$ & $5$ & $119$ & $5$ \\
+$6$ & $694$ & $34$ & $694$ & $34$ \\
+$7$ & $4{,}578$ & $196$ & $4{,}579$ & $197$ \\
+$8$ & $33{,}184$ & $1{,}286$ & $33{,}216$ & $1{,}300$ \\
+$9$ & $258{,}757$ & $8{,}838$ & $259{,}401$ & $9{,}002$ \\
+$10$ & $2{,}136{,}978$ & $63{,}608$ & $2{,}147{,}525$ & $65{,}355$ \\
+$11$ & $18{,}478{,}134$ & $474{,}276$ & $18{,}632{,}512$ & $492{,}090$ \\
+$12$ & $165{,}857{,}600$ & $3{,}641{,}414$ & $167{,}969{,}934$ & $3{,}818{,}776$ \\
+$13$ & $1{,}535{,}336{,}290$ & $28{,}649{,}127$ & $1{,}563{,}027{,}614$ & $30{,}391{,}556$ \\
+$14$ & $14{,}584{,}260{,}700$ & $230{,}112{,}090$ & $14{,}937{,}175{,}825$ & $247{,}100{,}696$ \\
+$15$ & $141{,}603{,}589{,}300$ & $1{,}881{,}388{,}422$ & $146{,}016{,}423{,}713$ & $2{,}046{,}336{,}763$ \\
+$16$ & $1{,}400{,}942{,}032{,}152$ & $15{,}620{,}901{,}390$ & $1{,}455{,}402{,}205{,}257$ & $17{,}219{,}097{,}152$ \\
+$17$ & $14{,}087{,}464{,}765{,}300$ & $131{,}458{,}950{,}599$ & $14{,}753{,}501{,}614{,}541$ & $146{,}931{,}866{,}821$ \\
+$18$ & $143{,}689{,}133{,}196{,}008$ & $1{,}119{,}552{,}482{,}806$ & $151{,}783{,}381{,}341{,}695$ & $1{,}269{,}361{,}565{,}319$ \\
+$19$ & $1{,}484{,}090{,}443{,}264{,}936$ & $9{,}635{,}993{,}455{,}396$ & $1{,}582{,}029{,}822{,}426{,}003$ & $11{,}087{,}311{,}285{,}847$ \\
+$20$ & $15{,}499{,}968{,}503{,}875{,}136$ & $83{,}726{,}656{,}114{,}930$ & $16{,}681{,}492{,}660{,}789{,}425$ & $97{,}799{,}978{,}325{,}537$ \\
+$21$ & $163{,}501{,}005{,}435{,}759{,}505$ & $733{,}729{,}100{,}590{,}706$ & $177{,}726{,}496{,}203{,}056{,}670$ & $870{,}356{,}166{,}426{,}550$ \\
+$22$ & $1{,}740{,}170{,}514{,}634{,}463{,}426$ & $6{,}479{,}782{,}612{,}991{,}642$ & $1{,}911{,}230{,}701{,}872{,}865{,}231$ & $7{,}807{,}917{,}776{,}446{,}468$ \\
+$23$ & $18{,}671{,}118{,}911{,}254{,}798{,}454$ & $57{,}628{,}008{,}546{,}911{,}036$ & $20{,}726{,}637{,}978{,}574{,}528{,}119$ & $70{,}556{,}492{,}669{,}050{,}095$ \\
+$24$ & $201{,}805{,}434{,}191{,}401{,}310{,}152$ & $515{,}811{,}020{,}192{,}772{,}750$ & $226{,}497{,}541{,}235{,}099{,}049{,}284$ & $641{,}839{,}870{,}609{,}089{,}502$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact counts $s_n(\pi)=|\Av_n(\pi)|$ (OEIS A256195 and A256196; cf.\
+\cite[Table~2]{Clisby2022}) and simple counts $|\Si_n(\pi)|$ for $1\le n\le 24$, recomputed
+from scratch by \code{wreath\_raw\_series\_check.cpp} and inverted in \code{wreath\_checker.py}.}
+\label{tab:series}
+\end{table}
+
+\begin{table}[ht]\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Pattern & $M$ & $|\Si_M(\pi)|$ & Reduced exact $\mathrm{lb\_num}/\mathrm{lb\_den}$ & Floor $\text{lb}_9$ \\
+\midrule
+$25314$ & $12$ & $3{,}641{,}414$ & $9{,}110{,}951{,}272{,}677 / 1{,}000{,}000{,}000{,}000$ & $9.110951272$ \\
+$25314$ & $16$ & $15{,}620{,}901{,}390$ & $9{,}637{,}811{,}256{,}381 / 1{,}000{,}000{,}000{,}000$ & $9.637811256$ \\
+$25314$ & $20$ & $83{,}726{,}656{,}114{,}930$ & $500{,}553{,}235{,}583 / 50{,}000{,}000{,}000$ & $10.011064711$ \\
+$25314$ & $22$ & $6{,}479{,}782{,}612{,}991{,}642$ & $10{,}160{,}497{,}971{,}353 / 1{,}000{,}000{,}000{,}000$ & $10.160497971$ \\
+$25314$ & $24$ & $515{,}811{,}020{,}192{,}772{,}750$ & $514{,}579{,}638{,}993 / 50{,}000{,}000{,}000$ & $\mathbf{10.291592779}$ \\
+\midrule
+$31524$ & $12$ & $3{,}818{,}776$ & $2{,}281{,}613{,}101{,}757 / 250{,}000{,}000{,}000$ & $9.126452407$ \\
+$31524$ & $16$ & $17{,}219{,}097{,}152$ & $483{,}362{,}977{,}281 / 50{,}000{,}000{,}000$ & $9.667259545$ \\
+$31524$ & $20$ & $97{,}799{,}978{,}325{,}537$ & $5{,}026{,}895{,}255{,}383 / 500{,}000{,}000{,}000$ & $10.053790510$ \\
+$31524$ & $22$ & $7{,}807{,}917{,}776{,}446{,}468$ & $10{,}209{,}384{,}719{,}921 / 1{,}000{,}000{,}000{,}000$ & $10.209384719$ \\
+$31524$ & $24$ & $641{,}839{,}870{,}609{,}089{,}502$ & $10{,}346{,}291{,}575{,}759 / 1{,}000{,}000{,}000{,}000$ & $\mathbf{10.346291575}$ \\
+\bottomrule
+\end{tabular}
+\caption{Lower bounds from truncating the simple-inflation inverse $\phi(F(x))=x$
+(\code{wreath\_checker.py} verifies all $10$ rows in exact integer and rational arithmetic).}
+\label{tab:wreath}
+\end{table}
+
+%======================================================================
+\section{Formalization in Lean 4}\label{sec:lean}
+%======================================================================
+
+With subtle state-update rules and dominance preorders like $\preceq_{25314}$, the easiest
+place for a mistake to hide is in an off-by-one boundary case between the written proof and
+the verifier code. To rule out specification bugs in the discrete reduction and small-width
+certificates, we formalized the discrete soundness theory in Lean~4.36.0~\cite{Lean4} using
+only its core library (\code{Init} and \code{Std}, with no Mathlib, no \code{sorry}, no
+\code{native\_decide}, and no axioms beyond Lean's three standard ones). The development lives
+in the \code{Stats/\allowbreak Permutations/} library in~\cite{Repo} alongside our companion
+$\Av(1324)$ formalization~\cite{Frazier2026_1324}, sharing only \code{Basic.lean} ($453$ lines:
+list permutations and supermultiplicative amplification, deducing eventual $(a/b)^n\le s_n$
+for every $a/b<p/q$ from $p^n\le q^n C\,s_{n+K}$ and $s_a s_b\le s_{a+b}$) and the binary-tree
+certificate layout below. Here Lean's kernel verifies the full combinatorial chain across slot
+widths ($1\le K<98$ for $25314$; all $K\ge 1$ for $31524$) together with the finite $K=5$ raw
+and $K=6$ canonical certificates (cf.~\cite{Brignall2026} for an earlier Lean~4 certificate
+check of shuffle inequalities for $\Av(1324)$), while the much larger $K=11$ certificates of
+\cref{thm:main-ie11} are checked by the standalone C++17 verifiers.
+
+\Cref{tab:lean-modules} summarizes the eleven Lean modules ($23{,}884$ lines under
+\code{Stats/\allowbreak Permutations/}, built on \code{Basic.lean}).
+
+\begin{table}[ht]\centering\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Module & Lines & Main definitions and kernel-checked theorems \\
+\midrule
+\code{SimpleS5.lean} & $1{,}089$ & \code{IsSimplePerm}, \code{isSimplePerm5\_iff} (\cref{prop:s5-simple}), $D_4$ Wilf-equivalences, \code{avoids25314\_inflate}, \code{avoids31524\_inflate} (\cref{lem:wreath-closed}), \code{polyCompCoeff\_unique} (\cref{lem:aa-eq}) \\
+\code{Pattern25314/Defs.lean} & $294$ & \code{Avoids25314}, \code{countAv25314}, $n=0\dots 6$ counts, \code{countAv25314\_mul\_le} (\cref{prop:subpatterns}(3)) \\
+\code{Pattern25314/LowerBound.lean} & $3{,}473$ & \code{evalSlots\_inj} (\cref{lem:eval-bijection}), all-$K,N$ \code{avoids25314\_of\_rawAccepts} (\cref{thm:raw-25314}), \code{ie25314Cert\_sound} \\
+\code{Pattern25314/Canon.lean} & $2{,}142$ & \code{canon25314}, \code{SimPreorder25314}, all-$K,N$ \code{canonAccepts25314\_imp\_rawAccepts} (\cref{thm:canon-sound}), \code{ie25314CanonCert\_sound} (\cref{thm:cw-sound}) \\
+\code{Pattern25314/CertK5.lean} & $2{,}360$ & $746$-state raw certificate tree, \code{stanleyWilf\_25314\_ge\_8\_843729552} \\
+\code{Pattern25314/CertCanonK6.lean} & $4{,}885$ & $1{,}566$-state canonical certificate tree, \code{stanleyWilf\_25314\_ge\_9\_522400593} (\cref{thm:main-lean}(3)) \\
+\code{Pattern31524/Defs.lean} & $467$ & \code{Avoids31524}, \code{Avoids35142}, \code{compPerm}, \code{countAv35142\_eq\_countAv31524} (\cref{prop:s5-simple}) \\
+\code{Pattern31524/LowerBound.lean} & $2{,}044$ & \code{mapDiv\_le\_iff\_le\_slotSrc} (\cref{lem:galois}), all-$K,N$ \code{avoids35142\_of\_rawAccepts} (\cref{thm:raw-35142}), \code{ie35142Cert\_sound} \\
+\code{Pattern31524/Canon.lean} & $1{,}318$ & \code{canon35142}, \code{SimLe35142}, all-$K,N$ \code{canonAccepts35142\_imp\_rawAccepts} (\cref{thm:canon-sound}), \code{ie35142CanonCert\_sound} (\cref{thm:cw-sound}) \\
+\code{Pattern31524/CertK5.lean} & $2{,}136$ & $671$-state raw certificate tree, \code{stanleyWilf\_31524\_ge\_9\_174621554} \\
+\code{Pattern31524/CertCanonK6.lean} & $3{,}676$ & $1{,}163$-state canonical certificate tree, \code{stanleyWilf\_31524\_ge\_9\_911025335} (\cref{thm:main-lean}(3)) \\
+\midrule
+Total & $23{,}884$ & $0$ \code{sorry}, $0$ \code{native\_decide}; standard Lean~4 axioms only \\
+\bottomrule
+\end{tabular}
+\caption{Lean~4.36.0 modules formalizing \cref{thm:main-lean} (core library only).}
+\label{tab:lean-modules}
+\end{table}
+
+\paragraph{Making \code{decide +kernel} scale to width-$6$ canonical certificates.}
+The tactic \code{decide +kernel} asks Lean's small trusted kernel to evaluate a boolean check
+directly by symbolic reduction (unlike \code{native\_decide}, which delegates to compiled C
+code). Three small representation choices keep memory under $4$~GB on the width-$6$
+certificates:
+\begin{enumerate}[leftmargin=2em,nosep]
+\item \emph{Binary trees instead of integer-indexed arrays (\code{PTree} / \code{BIdx}):}
+Rather than looking up states in a flat list by integer index (which forces arithmetic
+decoding inside the kernel), states sit in a balanced binary tree addressed by bit-path
+constructors \code{BIdx.here | b0 | b1}, and each state stores explicit target paths
+\code{List (Move25314 × BIdx)} for its \code{OPEN} transitions. Every lookup takes $\le 11$
+constructor matches with zero arithmetic, and splitting the tree check at depth~$5$ into $32$
+subtree lemmas keeps each reduction term small.
+\item \emph{Eagerly normalizing states inside fixed-point loops:} In \code{canon25314} and
+\code{canon35142}, naive lazy evaluation would duplicate unevaluated list-update expressions
+across every loop iteration, and generic \code{DecidableEq} comparisons would build proof
+objects at each step. Passing each iterate through a four-line normalizer \code{forceState}
+that fully evaluates the state lists before comparing with primitive \code{Nat.beq}/\code{Nat.ble}
+booleans eliminates expression buildup: \code{CertCanonK6.lean} ($1{,}566$ certified states
+and $18{,}008$ internal transitions for $25314$; $1{,}163$ states and $12{,}437$ internal
+transitions for $31524$) checks in $196\,\text{s}$ and $165\,\text{s}$ on two threads at
+under $3.8$~GB of RAM.
+\item \emph{Declarative boolean-list masks via the Galois connection:} Representing
+\code{mask54} on \code{RawState35142} as \code{List (List Bool)} over \code{List.range} and
+using \code{mapDiv\_le\_iff\_le\_slotSrc} (\cref{lem:galois}) avoids imperative accumulator
+invariants and bit-shift arithmetic, making the raw and canonical Lean engines for $35142$
+about $60\%$ the length of those for $25314$.
+\end{enumerate}
+
+Writing \code{countAv25314 n} and \code{countAv31524 n} for $s_n(25314)$ and $s_n(31524)$,
+the main kernel-checked theorems in \code{Pattern25314/CertCanonK6.lean} and
+\code{Pattern31524/CertCanonK6.lean} read:
+
+\begin{lstlisting}
+theorem countAv25314_all_n_canon_K6 (n : Nat) :
+    9522400593277 ^ n ≤ 1000000000000 ^ n * (1000000000000 * 6 * countAv25314 (n + 6))
+
+theorem stanleyWilf_25314_lower_canon_K6 {num den : Nat} (hden : 0 < den)
+    (hlt : num * 1000000000000 < 9522400593277 * den) :
+    ∃ N : Nat, ∀ n : Nat, N ≤ n → num ^ n ≤ den ^ n * countAv25314 n
+
+theorem stanleyWilf_25314_ge_9_522400593 :
+    ∃ N : Nat, ∀ n : Nat, N ≤ n → 9522400593 ^ n ≤ 1000000000 ^ n * countAv25314 n
+
+theorem countAv31524_all_n_canon_K6 (n : Nat) :
+    9911025335921 ^ n ≤ 1000000000000 ^ n * (1000000000000 * 6 * countAv31524 (n + 6))
+
+theorem stanleyWilf_31524_lower_canon_K6 {num den : Nat} (hden : 0 < den)
+    (hlt : num * 1000000000000 < 9911025335921 * den) :
+    ∃ N : Nat, ∀ n : Nat, N ≤ n → num ^ n ≤ den ^ n * countAv31524 n
+
+theorem stanleyWilf_31524_ge_9_911025335 :
+    ∃ N : Nat, ∀ n : Nat, N ≤ n → 9911025335 ^ n ≤ 1000000000 ^ n * countAv31524 n
+\end{lstlisting}
+
+%======================================================================
+\section{Computations and checks}\label{sec:repro}
+%======================================================================
+
+All Lean~4 modules, C++17 and Python solvers and verifiers, simple-inflation certificates for
+$M\in\{12,16,20,22,24\}$, and test scripts are in the public repository~\cite{Repo}. Everything runs on
+an ordinary desktop machine without cluster hardware:
+\begin{enumerate}[leftmargin=2em,nosep]
+\item \emph{Lean~4 build and axiom check.} From the root of~\cite{Repo}, running
+\begin{lstlisting}[language={}]
+export LEAN_NUM_THREADS=2
+lake build Simple5
+lake env lean projects/stanley-wilf-25314-31524/Axioms.lean
+\end{lstlisting}
+compiles all eleven Lean modules (about $7$~minutes total on two threads, dominated by the two
+\code{CertCanonK6} kernel reductions) and confirms that every exported theorem depends only on
+Lean~4's standard axioms \code{[propext, Classical.choice, Quot.sound]}.
+\item \emph{Fast regeneration and standalone verification.} In \code{projects/\allowbreak stanley-\allowbreak wilf-\allowbreak 25314-\allowbreak 31524/\allowbreak scripts/},
+running \code{./run\_tests.sh} compiles all C++17 binaries with \code{-O3 -std=c++17 -Wall -Wextra -Werror}
+(passing \code{-I"\$REPO\_ROOT/\allowbreak scripts/cpp"} to the two standalone verifiers),
+cross-checks small-$n$ counts and brute-forces every move on all $1{,}804{,}417$ ordered state
+pairs with $1\le m\le 4$ to confirm simulation preservation of $\preceq_{25314}$ and
+$\preceq_{35142}$ (\code{verify\_ie\_lemmas\_exhaustive.cpp}), verifies all ten
+simple-inflation certificates in \code{certs/}, solves and verifies canonical certificates up
+to $K=8$, and runs negative mutation tests. At $K=11$, the solvers generate both flagship
+certificates from scratch in about one minute, and \code{ie25314\_checker} and
+\code{ie31524\_checker} verify them in $15\,\text{s}$ and $8\,\text{s}$ on a single core.
+\item \emph{Mutation controls.} We tested all three standalone verifiers against $14$
+deliberately corrupted certificates: incrementing $p$ or $\mathrm{lb\_num}$ by~$1$ ($10^{-12}$
+perturbations), deleting $s_0$, duplicating a state row, injecting an uncanonicalized state
+into a \code{CANON} certificate, feeding $64$- and $128$-bit overflow tokens or trailing
+tokens, perturbing $\mathrm{sim}_{24}$ (caught by $F_{24}(g_{24}(y))\equiv y\pmod{y^{25}}$)
+or $s_8$, replacing JSON integers by floats, and shifting $[y_L,y_R]$ so $\phi_M'$ no longer
+changes sign. Every mutant is rejected with \code{FAIL}.
+\end{enumerate}
+
+\paragraph{AI disclosure.}
+Large language model assistants (Anthropic Claude and Google Gemini) were used to explore
+dominance-collapse rules, draft and refactor Lean~4 proofs and C++17/Python solver and
+verifier code, and edit the text. Every theorem in \cref{thm:main-lean} is checked by the
+Lean~4.36.0 kernel, every computational bound in \cref{thm:main-ie11,thm:main-wreath} is
+checked by standalone exact-arithmetic verifiers, and the proofs, numbers, and primary
+references were audited and reviewed by the author, who takes full responsibility for the
+paper.
+
+\appendix
+
+%======================================================================
+\section{Certificate files and digests}\label[appendix]{app:data}
+%======================================================================
+
+An insertion-encoding certificate (\code{IE25314\_CERT\_V1} or \code{IE31524\_CERT\_V1}) is a
+plain-text ASCII file with the format tag on line~$1$, the five header fields
+$\mathrm{mode}\in\{\code{RAW},\code{CANON}\}$, $K$, $M_{\mathrm{cert}}$, $p_{\mathrm{cert}}$,
+and $q_{\mathrm{cert}}$ on line~$2$, and $M_{\mathrm{cert}}$ state rows listing
+$(m,r_1,\mathrm{md2},\mathrm{md1},v_u)$ (for $25314$) or
+$(m,r_1,\mathrm{mx2},\mathrm{mask54},v_u)$ (for $35142$) with integer weights
+$1\le v_u\le 10^{12}$. \Cref{tab:cert-data} gives the parameters and byte sizes of the
+width-$11$ canonical certificates and the width-$6$ canonical certificates translated into
+\code{CertCanonK6.lean} by \code{gen\_lean\_cert.py} (the width-$5$ raw certificates
+for \code{CertK5.lean} are also listed below).
+
+\begin{table}[ht]\centering\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & $\IE_{11}^{\mathrm{CANON}}(25314)$ & $\IE_{11}^{\mathrm{CANON}}(35142)$ & $\IE_6^{\mathrm{CANON}}(25314)$ & $\IE_6^{\mathrm{CANON}}(35142)$ \\
+\midrule
+tag & \code{IE25314\_CERT\_V1} & \code{IE31524\_CERT\_V1} & \code{IE25314\_CERT\_V1} & \code{IE31524\_CERT\_V1} \\
+mode, $K$ & \code{CANON}, $11$ & \code{CANON}, $11$ & \code{CANON}, $6$ & \code{CANON}, $6$ \\
+$M_{\mathrm{cert}}$ & $1{,}702{,}838$ & $785{,}377$ & $1{,}566$ & $1{,}163$ \\
+$p_{\mathrm{cert}}$ & $11{,}006{,}302{,}521{,}008$ & $11{,}505{,}368{,}929{,}169$ & $9{,}522{,}400{,}593{,}277$ & $9{,}911{,}025{,}335{,}921$ \\
+$q_{\mathrm{cert}}$ & $10^{12}$ & $10^{12}$ & $10^{12}$ & $10^{12}$ \\
+$V_{\max}$ & $10^{12}$ & $10^{12}$ & $10^{12}$ & $10^{12}$ \\
+floor $\text{lb}_9$ & $11.006302521$ & $11.505368929$ & $9.522400593$ & $9.911025335$ \\
+bytes & $151{,}550{,}761$ & $67{,}190{,}904$ & $89{,}601$ & $59{,}571$ \\
+SHA-256 & \code{5716f849}\ldots\code{79905c60} & \code{a022c6b8}\ldots\code{35f50ec} & \code{93337fe2}\ldots\code{8341e0} & \code{460fdb38}\ldots\code{650858} \\
+\bottomrule
+\end{tabular}
+\caption{Parameters of the $K=11$ and $K=6$ canonical certificates.}
+\label{tab:cert-data}
+\end{table}
+
+Full SHA-256 digests of the insertion-encoding certificates:
+\begin{itemize}[leftmargin=2em,nosep]
+\item \code{ie25314\_canon\_K11.cert} ($151{,}550{,}761$ bytes):\\
+{\footnotesize\texttt{5716f849a3509c4f8019b3fb1ad4aaa1895a36ab22645b1a044c118b79905c60}}
+\item \code{ie31524\_canon\_K11.cert} ($67{,}190{,}904$ bytes):\\
+{\footnotesize\texttt{a022c6b88f80ae75af069ad7f2804c8d8759cdbd4603d96ff1eb0035135f50ec}}
+\item \code{ie25314\_canon\_K6.cert} ($89{,}601$ bytes):\\
+{\footnotesize\texttt{93337fe2d20ee567eb4f8369e9cb39ddc43c0733acfec3099fbc8898ce8341e0}}
+\item \code{ie31524\_canon\_K6.cert} ($59{,}571$ bytes):\\
+{\footnotesize\texttt{460fdb38f5b9f65191b8601f1e437689e1ff8323a4cd57b32111da97c8650858}}
+\item \code{ie25314\_raw\_K5.cert} ($37{,}558$ bytes):\\
+{\footnotesize\texttt{04bcf9aee29f7ff20be95db845c792150a5856a99ff75152b7e53ac7de24726a}}
+\item \code{ie31524\_raw\_K5.cert} ($30{,}602$ bytes):\\
+{\footnotesize\texttt{bd4fd422c53a1d2e9abec1a3b86245228f599624ba437f2e742293e9b5eecae3}}
+\end{itemize}
+
+Each simple-inflation certificate (\code{WREATH\_CERT\_V1}) is a JSON file storing the
+integer arrays $s_1,\dots,s_M$ and $\mathrm{sim}_4,\dots,\mathrm{sim}_M$, the rational
+bracket $(y_L,y_R)$ with $y_R-y_L=10^{-20}$, and $(\mathrm{lb\_num},\mathrm{lb\_den})$. All
+ten files ($M\in\{12,16,20,22,24\}$) live in \code{projects/\allowbreak stanley-\allowbreak wilf-\allowbreak 25314-\allowbreak 31524/\allowbreak scripts/\allowbreak certs/} in~\cite{Repo}. At
+$M=24$:
+\begin{itemize}[leftmargin=2em,nosep]
+\item \code{wreath\_25314\_M24.json} ($1{,}014$ bytes):
+$y_L = 13{,}351{,}660{,}368{,}595{,}283{,}004 / 10^{20}$, $y_R = y_L + 10^{-20}$,
+$\mathrm{lb\_num}/\mathrm{lb\_den} = 514{,}579{,}638{,}993 / 50{,}000{,}000{,}000$,\\
+{\footnotesize\texttt{8b74a866235dba50e18087f64a5e441348fce91d42f8877c9737ed912a038df9}}
+\item \code{wreath\_31524\_M24.json} ($1{,}019$ bytes):
+$y_L = 13{,}247{,}185{,}038{,}995{,}071{,}225 / 10^{20}$, $y_R = y_L + 10^{-20}$,
+$\mathrm{lb\_num}/\mathrm{lb\_den} = 10{,}346{,}291{,}575{,}759 / 10^{12}$,\\
+{\footnotesize\texttt{bed070aca36697bb4a1ef5331f9fdf3592bbb4b23557b709df20174908b3e6aa}}
+\end{itemize}
+
+SHA-256 digests of the three standalone verifiers and the raw series enumerator in \code{projects/\allowbreak stanley-\allowbreak wilf-\allowbreak 25314-\allowbreak 31524/\allowbreak scripts/} (the two C++17 verifiers include only headers from the $1{,}863$-line verifier-only zero-float library \code{scripts/\allowbreak cpp/\allowbreak certlib/}):
+\begin{itemize}[leftmargin=2em,nosep]
+\item \code{ie25314\_checker.cpp} ($11{,}930$ bytes):\\
+{\footnotesize\texttt{f31dd189198a67f830971a97c3a083fa70d9420f03d478f516165111851f6ee4}}
+\item \code{ie31524\_checker.cpp} ($12{,}176$ bytes):\\
+{\footnotesize\texttt{c5cc525aed6d499e18ebab0c52f76ea75c36cd7cf658dacadb43db09d7111de1}}
+\item \code{wreath\_checker.py} ($10{,}654$ bytes):\\
+{\footnotesize\texttt{3b3c7b0d486f972916dde63fdef23bdc9d47cf23ea5c6d798c9a1a2a1660b7ff}}
+\item \code{wreath\_raw\_series\_check.cpp} ($10{,}608$ bytes):\\
+{\footnotesize\texttt{1702f4e14a0bf1287bfb5d9ab83a50719fa56c16c6a2fe8f62d503f0eb14a0a8}}
+\end{itemize}
+
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+
+\end{document}
