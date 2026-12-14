@@ -3,15 +3,15 @@ slug = "chvatal-sankoff"
 title = "Certified lower bounds above 0.8 for the Chvátal–Sankoff constant via a symmetric dynamic-programming automaton"
 authors = ["Zachary Frazier"]
 year = 2026
-status = "public"
 headline = "γ₂ ≥ 0.800198854, γ₃ ≥ 0.695551819, γ₄ ≥ 0.625620068"
 lake_targets = ["ChvatalSankoff", "ChvatalSankoffCerts"]
 axioms = "projects/chvatal-sankoff/Axioms.lean"
 lean_modules = ["Stats.Sequences.LCS.Defs", "Stats.Sequences.LCS.Basic", "Stats.Sequences.Sum", "Stats.Sequences.Expected", "Stats.Sequences.RowAutomaton.Sound", "Stats.Sequences.RowAutomaton.DiagLimit", "Stats.Sequences.RowAutomaton.Check", "Stats.Sequences.RowAutomaton.Fast", "Stats.Sequences.CornerAutomaton.Sound", "Stats.Sequences.CornerAutomaton.Fast", "Stats.Sequences.CornerAutomaton.Eager", "Stats.Sequences.CornerAutomaton.EagerFast", "Stats.Sequences.CornerAutomaton.KaryDiagLimit", "Stats.Sequences.CornerAutomaton.KarySound", "Stats.Sequences.CornerAutomaton.KaryFast", "Stats.Sequences.CornerAutomaton.C8", "Stats.Sequences.CornerAutomaton.E8", "Stats.Sequences.CornerAutomaton.K3W6", "Stats.Sequences.CornerAutomaton.K4W6", "Stats.Sequences.CornerAutomaton.C12", "Stats.Sequences.CornerAutomaton.E12"]
-paths = ["projects/chvatal-sankoff/paper", "scripts/corner_automaton"]
+paths = ["projects/chvatal-sankoff/paper", "projects/chvatal-sankoff/scripts/corner_automaton"]
 
 [ids]
+tag = "chvatal-sankoff/v1"
 hexagon = "hexagon:2612.00653v1"
 optimizationproblems = "teorth/optimizationproblems#597"
 zenodo = "10.5281/zenodo.24492459"
-legacy_repo = "github.com/zfrzr/chvatal-sankoff (tag corner-automata-2026)"
+legacy_repo = "zfrzr/chvatal-sankoff@corner-automata-2026"

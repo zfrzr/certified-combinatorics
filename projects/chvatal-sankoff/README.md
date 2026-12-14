@@ -61,24 +61,24 @@ Every theorem printed by `projects/chvatal-sankoff/Axioms.lean` depends only on 
 
 ## Independent C++17 Verification of Large Certificates
 
-The solvers (`corner-mem`, `corner-kary`, `single_step_solver.cpp`), Lean exporters/generators (`export_ecert.cpp`, `export_kcert.cpp`, `gen_lean*.py`), sanitizer regression suites (`checker/test_checker.sh`, `checker/test_kary_checker.sh`), and standalone 128-bit exact verifiers (`checker/corner_checker.cpp`, `checker/corner_kary_checker.cpp`) live under [`scripts/corner_automaton/`](../../scripts/corner_automaton/README.md).
+The solvers (`corner-mem`, `corner-kary`, `single_step_solver.cpp`), Lean exporters/generators (`export_ecert.cpp`, `export_kcert.cpp`, `gen_lean*.py`), sanitizer regression suites (`checker/test_checker.sh`, `checker/test_kary_checker.sh`), and standalone 128-bit exact verifiers (`checker/corner_checker.cpp`, `checker/corner_kary_checker.cpp`) live under [`scripts/corner_automaton/`](scripts/corner_automaton/README.md). On `main`, both verifiers share our zero-float verifier-only C++17 header library [`scripts/cpp/certlib/`](../../scripts/cpp/certlib/) (preserving identical verified bounds), while tag `chvatal-sankoff/v1` preserves the frozen single-file snapshot cited by `hexagon:2612.00653v1`.
 
 To run the UBSan/ASan verifier regression suites and check downloaded Zenodo certificates directly without rerunning the solvers:
 
 ```bash
-cd scripts/corner_automaton/checker
+cd projects/chvatal-sankoff/scripts/corner_automaton/checker
 ./test_checker.sh
 ./test_kary_checker.sh
 
-g++ -O3 -march=native -fopenmp -std=c++17 -o corner_checker corner_checker.cpp
-g++ -O3 -march=native -fopenmp -std=c++17 -o corner_kary_checker corner_kary_checker.cpp
+g++ -O3 -march=native -fopenmp -std=c++17 -I../../../../../scripts/cpp -o corner_checker corner_checker.cpp
+g++ -O3 -march=native -fopenmp -std=c++17 -I../../../../../scripts/cpp -o corner_kary_checker corner_kary_checker.cpp
 
 ./corner_checker /path/to/w24.ecert         # Verifies gamma_2 >= 0.800198854 (~266 s)
 ./corner_kary_checker /path/to/k3w8.kcert   # Verifies gamma_3 >= 0.695551819 (~8.7 s)
 ./corner_kary_checker /path/to/k4w7.kcert   # Verifies gamma_4 >= 0.625620068 (~15.3 s)
 ```
 
-See [`scripts/corner_automaton/README.md`](../../scripts/corner_automaton/README.md) for full reproduction commands (including regenerating `C16` and `E16` in Lean 4, running `corner-mem`/`corner-kary`, and SHA-256 digests).
+See [`scripts/corner_automaton/README.md`](scripts/corner_automaton/README.md) for full reproduction commands (including regenerating `C16` and `E16` in Lean 4, running `corner-mem`/`corner-kary`, and SHA-256 digests).
 
 ---
 
@@ -90,18 +90,18 @@ Paths from the root of the repository. Run every command below from there.
 ├── projects/chvatal-sankoff/
 │   ├── README.md                       # This file
 │   ├── Axioms.lean                     # Axiom audit for all exported theorems
-│   └── paper/                          # Manuscript (paper.tex, paper.pdf, paper.bbl, references.bib)
+│   ├── paper/                          # Manuscript (paper.tex, paper.pdf, paper.bbl, references.bib)
+│   └── scripts/corner_automaton/       # Rust solvers, standalone C++ verifiers, Lean generators
 ├── lakefile.toml                       # Lake targets ChvatalSankoff, ChvatalSankoffCerts
-├── Stats/Sequences/
-│   ├── LCS/, Sum.lean, Expected.lean   # Pure-Nat LCS specification and string sums
-│   ├── LowerBound/, RowAutomaton/      # Shared trie helpers & binary fourth-moment DiagLimit
-│   └── CornerAutomaton/                # Sound, Fast, Eager, EagerFast, Kary{DiagLimit,Sound,Fast}
-│                                       # + kernel-checked instances C8, C12, E8, E12, K3W6, K4W6
-└── scripts/corner_automaton/           # Rust solvers, standalone C++ verifiers, Lean generators
+└── Stats/Sequences/
+    ├── LCS/, Sum.lean, Expected.lean   # Pure-Nat LCS specification and string sums
+    ├── LowerBound/, RowAutomaton/      # Shared trie helpers & binary fourth-moment DiagLimit
+    └── CornerAutomaton/                # Sound, Fast, Eager, EagerFast, Kary{DiagLimit,Sound,Fast}
+                                        # + kernel-checked instances C8, C12, E8, E12, K3W6, K4W6
 ```
 
 ---
 
 ## License
 
-Copyright 2026 Zachary Frazier. Released under the [Apache License 2.0](../../LICENSE).
+Copyright 2026 Zachary Frazier. Code, Lean 4 formalizations, verifiers, and certificates are released under the [Apache License 2.0](../../LICENSE); the manuscript (`paper/`) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for consistency with its Hexagon preprint deposit.

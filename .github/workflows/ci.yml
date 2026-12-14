@@ -2,6 +2,13 @@
 name: CI
 on: [push, pull_request, workflow_dispatch]
 jobs:
+  certlib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Certlib unit, sanitizer, and Python differential fuzz tests
+        run: bash scripts/cpp/tests/run_tests.sh
   project:
     strategy:
       fail-fast: false
@@ -9,9 +16,11 @@ jobs:
         include:
           - project: chvatal-sankoff
             targets: ChvatalSankoff ChvatalSankoffCerts
-            tests: "cd scripts/corner_automaton/checker && ./test_checker.sh && ./test_kary_checker.sh"
+            tests: "cd projects/chvatal-sankoff/scripts/corner_automaton/checker && ./test_checker.sh && ./test_kary_checker.sh"
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    env:
+      LEAN_NUM_THREADS: "2"
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

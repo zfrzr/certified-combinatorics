@@ -10,21 +10,21 @@
 /projects/*/paper/*.fls
 /projects/*/paper/*.fdb_latexmk
 /projects/*/paper/*.synctex.gz
+/projects/*/scripts/**/work/
 *.cert
+!/projects/*/scripts/**/certs/*.cert
 *.ckpt
 *.pyc
 __pycache__/
 
 # projects/chvatal-sankoff
-scripts/corner_automaton/corner-mem/target/
-scripts/corner_automaton/corner-kary/target/
-scripts/corner_automaton/checker/corner_checker
-scripts/corner_automaton/checker/corner_kary_checker
-scripts/corner_automaton/single_step_solver
-scripts/corner_automaton/export_ecert
-scripts/corner_automaton/export_kcert
-scripts/corner_automaton/aws/.run
-scripts/corner_automaton/aws/runs/
+projects/chvatal-sankoff/scripts/corner_automaton/corner-mem/target/
+projects/chvatal-sankoff/scripts/corner_automaton/corner-kary/target/
+projects/chvatal-sankoff/scripts/corner_automaton/checker/corner_checker
+projects/chvatal-sankoff/scripts/corner_automaton/checker/corner_kary_checker
+projects/chvatal-sankoff/scripts/corner_automaton/single_step_solver
+projects/chvatal-sankoff/scripts/corner_automaton/export_ecert
+projects/chvatal-sankoff/scripts/corner_automaton/export_kcert
 /Stats/Sequences/CornerAutomaton/C16*
 /Stats/Sequences/CornerAutomaton/E16*
 /Stats/Sequences/CornerAutomaton/E18*

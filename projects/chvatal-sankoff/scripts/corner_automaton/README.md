@@ -23,8 +23,9 @@ the Chvátal–Sankoff constants $\gamma_k$ ($k = 2, 3, 4$).
    bit-parallel tricks), checks start-state completeness and strict canonicality, and verifies the
    exact Bellman inequality for every state in 128-bit integer arithmetic (`test_checker.sh`,
    `test_kary_checker.sh`).
-4. **`single_step_solver.cpp`, `export_ecert.cpp`, `export_kcert.cpp`, `gen_lean{,_eager,_kary}.py`**:
-   Lean 4 kernel certificate pipeline emitting chunked Lean 4 modules verified by `decide +kernel`
+4. **`single_step_solver.cpp`, `export_ecert.cpp`, `export_kcert.cpp`, `gen_lean.py`**:
+   Unified Lean 4 kernel certificate pipeline (`gen_lean.py --mode {single,eager,kary}`, defaulting
+   to `single`) emitting chunked Lean 4 modules verified by `decide +kernel`
    in Lean 4.36.0 (core library only, no Mathlib, no `sorry`, no `native_decide`, standard axioms
    `[propext, Classical.choice, Quot.sound]`).
 
@@ -73,12 +74,12 @@ Archived certificate SHA-256 checksums (`https://doi.org/10.5281/zenodo.24492459
 ### Build and run `corner-mem` + `corner_checker`
 
 ```bash
-cd scripts/corner_automaton/corner-mem
+cd projects/chvatal-sankoff/scripts/corner_automaton/corner-mem
 RUSTFLAGS="-C target-cpu=native" cargo build --release
 SELFTEST=1 ./target/release/corner-mem
 
 cd ../checker
-g++ -O3 -march=native -fopenmp -std=c++17 -o corner_checker corner_checker.cpp
+g++ -O3 -march=native -fopenmp -std=c++17 -I../../../../../scripts/cpp -o corner_checker corner_checker.cpp
 ./test_checker.sh
 
 # Example: W = 24 (w = 12) -> 2R/S = 0.800198854 (~29 GB peak RAM, ~4.2h on 32 cores)
@@ -91,10 +92,22 @@ PARTS=256 INDEX=/tmp/w24.efidx CKPT=/tmp/w24.ckpt CERT=/tmp/w24.ecert WORK_DIR=/
 ### Build and kernel-check a Lean 4 certificate
 
 ```bash
-cd scripts/corner_automaton
+# Single-step track (default --mode single)
+cd projects/chvatal-sankoff/scripts/corner_automaton
 g++ -O3 -march=native -fopenmp -std=c++17 -o single_step_solver single_step_solver.cpp
 ./single_step_solver 8 24 /tmp/c16
-cd ../..
-python3 scripts/corner_automaton/gen_lean.py /tmp/c16,8,24,6662927 C16 2048 5 40
+cd ../../../..
+python3 projects/chvatal-sankoff/scripts/corner_automaton/gen_lean.py \
+  /tmp/c16,8,24,6662927 C16 2048 5 40
 lake build Stats.Sequences.CornerAutomaton.C16
+
+# Eager-contraction track (--mode eager, exported via export_ecert)
+python3 projects/chvatal-sankoff/scripts/corner_automaton/gen_lean.py \
+  --mode eager /tmp/e16_bin,8,24,6662926 E16 512 4 32
+lake build Stats.Sequences.CornerAutomaton.E16
+
+# k-ary track (--mode kary, exported via export_kcert)
+python3 projects/chvatal-sankoff/scripts/corner_automaton/gen_lean.py \
+  --mode kary /tmp/k3w3_bin,3,3,1048576,692788 K3W6
+lake build Stats.Sequences.CornerAutomaton.K3W6
 ```

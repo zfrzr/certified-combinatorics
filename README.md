@@ -2,26 +2,25 @@
 
 Lean 4 proofs, solvers, standalone exact checkers and papers for certified results in
 combinatorics, by Zachary Frazier. Each project has its own folder under
-[`projects/`](projects/) with its README, paper and axiom audit. The Lean code is one
-library, [`Stats/`](Stats/), shared by all projects; the solvers and checkers are under
-[`scripts/`](scripts/).
+[`projects/`](projects/) with its README, paper, solvers/checkers (`scripts/`) and axiom audit.
+The Lean code is one library, [`Stats/`](Stats/), shared by all projects, with shared verifier-only
+C++17 exact-arithmetic headers under [`scripts/cpp/certlib/`](scripts/cpp/certlib/) and shared Python
+build/tree helpers under [`scripts/lib/`](scripts/lib/).
 
 ## Projects
 
-| Project | Paper | Headline | Status | Lake targets | Code |
+| Project | Paper | Headline | References | Lake targets | Code |
 |---|---|---|---|---|---|
-| [`chvatal-sankoff`](projects/chvatal-sankoff/README.md) | Certified lower bounds above 0.8 for the Chvátal–Sankoff constant via a symmetric dynamic-programming automaton (2026) | γ₂ ≥ 0.800198854, γ₃ ≥ 0.695551819, γ₄ ≥ 0.625620068 | public (hexagon:2612.00653v1, teorth/optimizationproblems#597, 10.5281/zenodo.24492459) | `ChvatalSankoff`, `ChvatalSankoffCerts` | [`scripts/corner_automaton`](scripts/corner_automaton/) |
-
-**Status:** *public* means the paper is out (identifiers given); *submitted* means it is with
-a preprint server or journal. A project appears here when its paper is submitted.
+| [`chvatal-sankoff`](projects/chvatal-sankoff/README.md) | Certified lower bounds above 0.8 for the Chvátal–Sankoff constant via a symmetric dynamic-programming automaton (2026) | γ₂ ≥ 0.800198854, γ₃ ≥ 0.695551819, γ₄ ≥ 0.625620068 | The [Hexagon preprint (`hexagon:2612.00653v1`)](https://hexagonmath.org/2612.00653v1) of this paper.<br>The [PR (`teorth/optimizationproblems#597`)](https://github.com/teorth/optimizationproblems/pull/597) adding these bounds to the optimization problems tracker.<br>The [Zenodo archive (`10.5281/zenodo.24492459`)](https://doi.org/10.5281/zenodo.24492459) of the large external certificate files.<br>The [frozen repository snapshot (`chvatal-sankoff/v1`)](https://github.com/zfrzr/certified-combinatorics/tree/chvatal-sankoff/v1/projects/chvatal-sankoff) (originally archived at [`zfrzr/chvatal-sankoff@corner-automata-2026`](https://github.com/zfrzr/chvatal-sankoff/tree/corner-automata-2026)) referenced by the paper and tracker submission. | `ChvatalSankoff`, `ChvatalSankoffCerts` | [`projects/chvatal-sankoff/scripts/corner_automaton`](projects/chvatal-sankoff/scripts/corner_automaton/) |
 
 ## Snapshots
 
-Each release of a project is a git tag `<project>/v<n>` (`git tag -l 'chvatal-sankoff/*'`).
-A paper cites the tree of its tag,
-`https://github.com/zfrzr/certified-combinatorics/tree/<project>/v<n>/projects/<project>`, which stays fixed when
-the repository moves on. Certificates too large for git are archived separately (the
-project README gives where, and their SHA-256).
+Each release of a project is an immutable git tag `<project>/v<n>` (`git tag -l 'stanley-wilf-1324/*'`).
+A paper and tracker submission cite the tree of its tag,
+`https://github.com/zfrzr/certified-combinatorics/tree/<project>/v<n>/projects/<project>`, linked directly in the table
+above. Later shared-library refactorings on `main` keep CI green across all projects without
+moving earlier release tags. Certificates too large for git are archived separately (the project
+README gives where, and their SHA-256).
 
 ## Build
 
@@ -38,4 +37,7 @@ change to the shared library cannot silently break an earlier paper.
 
 ## License
 
-Copyright 2026 Zachary Frazier. Released under the [Apache License 2.0](LICENSE).
+Copyright 2026 Zachary Frazier. Code, Lean 4 formalizations, verifiers, and certificates are
+released under the [Apache License 2.0](LICENSE); manuscripts (`projects/*/paper/`) are licensed
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for consistency with their Hexagon
+preprint deposits.

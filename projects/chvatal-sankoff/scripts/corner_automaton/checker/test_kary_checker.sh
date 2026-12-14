@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$DIR/../../../../.." && pwd)"
 SOLVER="$DIR/../corner-kary/target/release/corner-kary"
 if [[ ! -x "$SOLVER" ]]; then
     (cd "$DIR/../corner-kary" && cargo build --release)
@@ -10,7 +11,7 @@ mkdir -p "$TMP"
 trap 'rm -rf "$TMP"' EXIT
 
 CHECKER="$TMP/corner_kary_checker"
-g++ -O2 -fopenmp -fsanitize=undefined,address -std=c++17 -o "$CHECKER" "$DIR/corner_kary_checker.cpp"
+g++ -O2 -fopenmp -fsanitize=undefined,address -std=c++17 -Wall -Wextra -Werror -I"$REPO_ROOT/scripts/cpp" -o "$CHECKER" "$DIR/corner_kary_checker.cpp"
 
 for K in 3 4; do
   CERT="$TMP/k${K}w4.kcert"

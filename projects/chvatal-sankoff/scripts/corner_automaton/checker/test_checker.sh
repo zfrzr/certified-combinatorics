@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$DIR/../../../../.." && pwd)"
 SOLVER="$DIR/../corner-mem/target/release/corner-mem"
 if [[ ! -x "$SOLVER" ]]; then
     (cd "$DIR/../corner-mem" && cargo build --release)
@@ -10,7 +11,7 @@ mkdir -p "$TMP"
 trap 'rm -rf "$TMP"' EXIT
 
 CHECKER="$TMP/corner_checker"
-g++ -O2 -fopenmp -fsanitize=undefined,address -std=c++17 -o "$CHECKER" "$DIR/corner_checker.cpp"
+g++ -O2 -fopenmp -fsanitize=undefined,address -std=c++17 -Wall -Wextra -Werror -I"$REPO_ROOT/scripts/cpp" -o "$CHECKER" "$DIR/corner_checker.cpp"
 
 expect_fail() {
     local label="$1"
