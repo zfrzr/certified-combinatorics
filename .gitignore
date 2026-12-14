@@ -31,3 +31,8 @@ projects/chvatal-sankoff/scripts/corner_automaton/export_kcert
 *.ecert
 *.kcert
 *.efidx
+
+# projects/stanley-wilf-1324
+projects/stanley-wilf-1324/scripts/work/
+projects/stanley-wilf-1324/scripts/sw1324_solver
+projects/stanley-wilf-1324/scripts/sw1324_checker

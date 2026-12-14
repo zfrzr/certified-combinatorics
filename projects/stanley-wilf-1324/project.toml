@@ -1,0 +1,13 @@
+# Generated from the release manifest. What this project consists of in this repository.
+slug = "stanley-wilf-1324"
+title = "Budgeted-extrema shuffle automata and an upper bound below 13.0806 on the growth rate of 1324-avoiding permutations"
+authors = ["Zachary Frazier"]
+year = 2026
+headline = "L(1324) ≤ 13.080539616, L(12435) ≤ 21.313945347"
+lake_targets = ["StanleyWilf1324", "StanleyWilf1324Certs"]
+axioms = "projects/stanley-wilf-1324/Axioms.lean"
+lean_modules = ["Stats.Permutations.Pattern1324.Defs", "Stats.Permutations.Pattern1324.Staircase", "Stats.Permutations.Pattern1324.DominoInjection", "Stats.Permutations.Pattern1324.ShuffleAutomaton", "Stats.Permutations.Pattern1324.CertTrack1K4", "Stats.Permutations.Pattern1324.CertBudgetM2K3"]
+paths = ["projects/stanley-wilf-1324/paper", "projects/stanley-wilf-1324/scripts"]
+
+[ids]
+tag = "stanley-wilf-1324/v1"

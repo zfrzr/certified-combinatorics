@@ -1,0 +1,167 @@
+\begin{thebibliography}{21}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Albert et~al.(2019)Albert, Pantone, and
+  Vatter]{AlbertPantoneVatter2019}
+M.~Albert, J.~Pantone, and V.~Vatter.
+\newblock On the growth of merges and staircases of permutation classes.
+\newblock \emph{Rocky Mountain Journal of Mathematics}, 49\penalty0
+  (2):\penalty0 355--367, 2019.
+\newblock URL \url{https://doi.org/10.1216/RMJ-2019-49-2-355}.
+\newblock Preprint: arXiv:1608.06969.
+
+\bibitem[Arratia(1999)]{Arratia1999}
+R.~Arratia.
+\newblock On the {Stanley--Wilf} conjecture for the number of permutations
+  avoiding a given pattern.
+\newblock \emph{The Electronic Journal of Combinatorics}, 6:\penalty0 N1, 1999.
+\newblock URL \url{https://doi.org/10.37236/1477}.
+
+\bibitem[Backelin et~al.(2001)Backelin, West, and Xin]{BackelinWestXin2001}
+J.~Backelin, J.~West, and G.~Xin.
+\newblock {Wilf}-equivalence for singleton classes.
+\newblock In \emph{Proceedings of the 13th International Conference on Formal
+  Power Series and Algebraic Combinatorics (FPSAC 2001)}, pages 29--38, Tempe,
+  AZ, 2001.
+\newblock URL \url{https://fpsac-archive.github.io/FPSAC01/articles.html}.
+
+\bibitem[Bevan et~al.(2020)Bevan, Brignall, Elvey~Price, and
+  Pantone]{Bevan2020}
+D.~Bevan, R.~Brignall, A.~Elvey~Price, and J.~Pantone.
+\newblock A structural characterisation of {$\operatorname{Av}(1324)$} and new
+  bounds on its growth rate.
+\newblock \emph{European Journal of Combinatorics}, 88:\penalty0 103115, 2020.
+\newblock URL \url{https://doi.org/10.1016/j.ejc.2020.103115}.
+\newblock Preprint: arXiv:1711.10325.
+
+\bibitem[B{\'o}na(1997)]{Bona1997}
+M.~B{\'o}na.
+\newblock Exact enumeration of {$1342$}-avoiding permutations: a close link
+  with labeled trees and planar maps.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 80\penalty0
+  (2):\penalty0 257--272, 1997.
+\newblock URL \url{https://doi.org/10.1006/jcta.1997.2800}.
+
+\bibitem[B{\'o}na(2005)]{Bona2005}
+M.~B{\'o}na.
+\newblock The limit of a {Stanley--Wilf} sequence is not always rational, and
+  layered patterns beat monotone patterns.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 110\penalty0
+  (2):\penalty0 223--235, 2005.
+\newblock URL \url{https://doi.org/10.1016/j.jcta.2004.07.014}.
+
+\bibitem[B{\'o}na(2014)]{Bona2014}
+M.~B{\'o}na.
+\newblock A new upper bound for {$1324$}-avoiding permutations.
+\newblock \emph{Combinatorics, Probability and Computing}, 23\penalty0
+  (5):\penalty0 717--724, 2014.
+\newblock URL \url{https://doi.org/10.1017/S0963548314000091}.
+
+\bibitem[B{\'o}na(2015)]{Bona2015}
+M.~B{\'o}na.
+\newblock A new record for {$1324$}-avoiding permutations.
+\newblock \emph{European Journal of Mathematics}, 1\penalty0 (1):\penalty0
+  198--206, 2015.
+\newblock URL \url{https://doi.org/10.1007/s40879-014-0020-6}.
+
+\bibitem[Bousquet-M{\'e}lou and Jehanne(2006)]{BousquetMelouJehanne2006}
+M.~Bousquet-M{\'e}lou and A.~Jehanne.
+\newblock Polynomial equations with one catalytic variable, algebraic series
+  and map enumeration.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 96\penalty0
+  (5):\penalty0 623--672, 2006.
+\newblock URL \url{https://doi.org/10.1016/j.jctb.2005.12.003}.
+
+\bibitem[Brignall(2026)]{Brignall2026}
+R.~Brignall.
+\newblock Shuffle automata and the growth of {$1324$}-avoiding permutations.
+\newblock Preprint, arXiv:2610.02535, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.02535}.
+
+\bibitem[Claesson et~al.(2012)Claesson, Jel{\'i}nek, and
+  Steingr{\'i}msson]{ClaessonJelinekSteingrimsson2012}
+A.~Claesson, V.~Jel{\'i}nek, and E.~Steingr{\'i}msson.
+\newblock Upper bounds for the {Stanley--Wilf} limit of {$1324$} and other
+  layered patterns.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 119\penalty0
+  (8):\penalty0 1680--1691, 2012.
+\newblock URL \url{https://doi.org/10.1016/j.jcta.2012.05.006}.
+
+\bibitem[Clisby et~al.(2022)Clisby, Conway, Guttmann, and Inoue]{Clisby2022}
+N.~Clisby, A.~R. Conway, A.~J. Guttmann, and Y.~Inoue.
+\newblock Classical length-{$5$} pattern-avoiding permutations.
+\newblock \emph{The Electronic Journal of Combinatorics}, 29\penalty0
+  (3):\penalty0 P3.14, 2022.
+\newblock URL \url{https://doi.org/10.37236/10805}.
+\newblock Preprint: arXiv:2109.13485.
+
+\bibitem[Conway et~al.(2018)Conway, Guttmann, and
+  Zinn-Justin]{ConwayGuttmannZinnJustin2018}
+A.~R. Conway, A.~J. Guttmann, and P.~Zinn-Justin.
+\newblock {$1324$}-avoiding permutations revisited.
+\newblock \emph{Advances in Applied Mathematics}, 96:\penalty0 312--333, 2018.
+\newblock URL \url{https://doi.org/10.1016/j.aam.2018.01.002}.
+\newblock Preprint: arXiv:1709.01248.
+
+\bibitem[de~Moura and Ullrich(2021)]{Lean4}
+L.~de~Moura and S.~Ullrich.
+\newblock The {Lean~4} theorem prover and programming language.
+\newblock In A.~Platzer and G.~Sutcliffe, editors, \emph{Automated Deduction --
+  CADE 28}, volume 12699 of \emph{Lecture Notes in Computer Science}, pages
+  625--635. Springer, 2021.
+\newblock URL \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem[Flajolet and Sedgewick(2009)]{FlajoletSedgewick2009}
+P.~Flajolet and R.~Sedgewick.
+\newblock \emph{Analytic Combinatorics}.
+\newblock Cambridge University Press, Cambridge, 2009.
+\newblock URL \url{https://doi.org/10.1017/CBO9780511801655}.
+
+\bibitem[Frazier(2026)]{Repo1324}
+Z.~Frazier.
+\newblock Lean~4 formalization, solvers, and standalone verifiers for
+  budgeted-extrema shuffle bounds on {$\operatorname{Av}(1324)$}.
+\newblock GitHub repository, 2026.
+\newblock URL
+  \url{https://github.com/zfrzr/certified-combinatorics/tree/stanley-wilf-1324/v1/projects/stanley-wilf-1324}.
+
+\bibitem[Gessel(1990)]{Gessel1990}
+I.~M. Gessel.
+\newblock Symmetric functions and {P}-recursiveness.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 53\penalty0
+  (2):\penalty0 257--285, 1990.
+\newblock URL \url{https://doi.org/10.1016/0097-3165(90)90060-A}.
+
+\bibitem[Linusson and Verkama(2025)]{LinussonVerkama2025}
+S.~Linusson and E.~Verkama.
+\newblock Enumerating {$1324$}-avoiders with few inversions.
+\newblock \emph{The Electronic Journal of Combinatorics}, 32\penalty0
+  (3):\penalty0 P3.44, 2025.
+\newblock URL \url{https://doi.org/10.37236/13387}.
+
+\bibitem[Marcus and Tardos(2004)]{MarcusTardos2004}
+A.~Marcus and G.~Tardos.
+\newblock Excluded permutation matrices and the {Stanley--Wilf} conjecture.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 107\penalty0
+  (1):\penalty0 153--160, 2004.
+\newblock URL \url{https://doi.org/10.1016/j.jcta.2004.04.002}.
+
+\bibitem[Norton(2026)]{Norton2026}
+C.~C. Norton.
+\newblock A new lower bound for the growth rate of {$\operatorname{Av}(1324)$}.
+\newblock Preprint, arXiv:2608.20292v3, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.20292v3}.
+
+\bibitem[Regev(1981)]{Regev1981}
+A.~Regev.
+\newblock Asymptotic values for degrees associated with strips of {Young}
+  diagrams.
+\newblock \emph{Advances in Mathematics}, 41\penalty0 (2):\penalty0 115--136,
+  1981.
+\newblock URL \url{https://doi.org/10.1016/0001-8708(81)90012-8}.
+
+\end{thebibliography}

@@ -17,6 +17,9 @@ jobs:
           - project: chvatal-sankoff
             targets: ChvatalSankoff ChvatalSankoffCerts
             tests: "cd projects/chvatal-sankoff/scripts/corner_automaton/checker && ./test_checker.sh && ./test_kary_checker.sh"
+          - project: stanley-wilf-1324
+            targets: StanleyWilf1324 StanleyWilf1324Certs
+            tests: "bash projects/stanley-wilf-1324/scripts/run_tests.sh"
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:

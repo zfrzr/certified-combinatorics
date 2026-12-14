@@ -1,0 +1,1766 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,textwidth=400pt,textheight=630pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Av}{\operatorname{Av}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Bzero}{\mathsf{B}_0}
+\newcommand{\Bone}{\mathsf{B}_1}
+\newcommand{\Btwo}{\mathsf{B}_2}
+\newcommand{\Bint}{\mathsf{B}}
+\newcommand{\Rzero}{\mathsf{R}_0}
+\newcommand{\Rone}{\mathsf{R}_1}
+\newcommand{\Rtwo}{\mathsf{R}_2}
+\newcommand{\Rint}{\mathsf{R}}
+\setlength{\emergencystretch}{2em}
+
+\lstdefinelanguage{lean}{
+  keywords={theorem,def,structure,inductive,where,fun,let,if,then,else,by,match,with,abbrev,namespace,end},
+  sensitive=true, comment=[l]{--}, string=[b]"}
+\lstset{language=lean,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  keywordstyle=\bfseries,frame=single,framerule=0.3pt,rulecolor=\color{black!30},
+  xleftmargin=8pt,xrightmargin=8pt,breaklines=true,literate=
+  {∀}{{$\forall$}}1 {≤}{{$\le$}}1 {→}{{$\to$}}1 {∃}{{$\exists$}}1 {∧}{{$\land$}}1
+  {∨}{{$\lor$}}1 {¬}{{$\neg$}}1 {↔}{{$\leftrightarrow$}}1 {∈}{{$\in$}}1 {×}{{$\times$}}1}
+
+\title{Budgeted-extrema shuffle automata and an upper bound\texorpdfstring{\\}{ }below \texorpdfstring{$13.0806$}{13.0806} on the growth rate of \texorpdfstring{$1324$}{1324}-avoiding permutations}
+\author{Zachary Frazier\thanks{Independent Researcher, Seattle, WA, USA. ORCID:
+\href{https://orcid.org/0009-0007-7212-9769}{0009-0007-7212-9769}.}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\Av_n(1324)$ be the set of length-$n$ permutations with no four entries in relative order
+$1324$, and let $L(1324)=\lim_{n\to\infty}|\Av_n(1324)|^{1/n}$ be its Stanley--Wilf growth
+rate---the unique unsolved growth rate at length~$4$ (estimated near $11.600\pm 0.003$, with prior
+rigorous bounds $10.412263\le L(1324)\le 13.167248$). Existing upper bounds split each
+$1324$-avoider along a descending staircase into a $213$-avoiding top-right half and a
+$132$-avoiding bottom-left half, slide the halves vertically apart into a two-layer permutation (a
+\emph{domino}), and bound how their values interleave (\emph{shuffle}) using a $4$-letter alphabet
+that distinguishes only extremal points from internal points.
+
+We first prove via three periodic domino families that \emph{no} domino-shuffle bound over this
+$4$-letter alphabet---for any positive internal-point and internal-run weights $x^{i(\delta)}y^{r(\delta)}$
+and any finite-state lookahead---can reach
+below $13.135$ (equal-weight limit $13.136016\dots$). Two ideas break this barrier: (1)~counting up
+to two northeast blue maxima or southwest red minima per point yields a $6$-letter alphabet whose
+non-local value-interleaving rule is tracked in one pass by a $6$-state automaton; and (2)~separating
+pure budget-$1$ internal domino runs from runs containing a budget-$2$ point (weighted equal to one
+internal point) collapses the noncrossing arch recursion to a single auxiliary open-arch variable and
+eliminates to a degree-$6$ algebraic equation over a quadratic extension. Pairing exact
+singularity exclusion on this curve with a $3$-lookahead integer-potential certificate on $5{,}199$
+states proves
+\[
+  L(1324) \;\le\; \frac{1460692777947265625000}{111669152869122162309}
+  \;\le\; 13.080539616
+\]
+(within $3.20\times 10^{-10}$ in shuffle factor of the periodic-domino floor) and
+$L(12435)=(1+\sqrt{L(1324)})^2\le 21.313945347$. The reduction from $\Av_n(1324)$ to weighted domino
+sums and the $5{,}199$-state automaton bound are kernel-checked in Lean~4, while the arch functional
+equations, characteristic-$0$ algebraic elimination, and singularity exclusion are proved on paper and
+verified in zero-float exact arithmetic in C++17.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+Write $S_n$ for the set of permutations of $\{0,1,\dots,n-1\}$ in one-line notation, plotted in the
+plane as the $n$ points $(i,\pi(i))$ for $0\le i<n$ (with position~$i$ running west to east and
+value $\pi(i)$ running south to north).\footnote{We index positions and values from $0$ rather than
+$1$ throughout so that every formula and example matches our Lean~4 formalization without index
+shifts (adding $1$ to every entry recovers traditional $1$-indexed one-line notation), while
+pattern names such as $1324$, $213$, and $12435$ retain traditional $1$-indexed digits.} Given a
+pattern $\tau$ of length~$k$, a permutation $\pi\in S_n$ \emph{contains} $\tau$ if some $k$
+positions $0\le i_1<\cdots<i_k<n$ have values $\pi(i_1),\dots,\pi(i_k)$ in the same relative order
+as $\tau$, and \emph{avoids} $\tau$ otherwise; in particular, $\pi$ contains $1324$ if some
+$0\le i_1<i_2<i_3<i_4<n$ satisfy $\pi(i_1)<\pi(i_3)<\pi(i_2)<\pi(i_4)$. Write $\Av_n(\tau)$ for the
+set of $\tau$-avoiding permutations in $S_n$ and $s_n(\tau):=|\Av_n(\tau)|$ for its cardinality.
+Placing the plot of $\alpha\in S_m$ completely northwest of $\beta\in S_n$ forms their \emph{skew
+sum} $\alpha\ominus\beta\in S_{m+n}$ (placing $\alpha$ southwest of $\beta$ forms their \emph{direct
+sum} $\alpha\oplus\beta$). Because $1324$ is skew-indecomposable, no copy of $1324$ can straddle a
+northwest block and a southeast block, so $\alpha,\beta\in\Av(1324)$ implies
+$\alpha\ominus\beta\in\Av(1324)$ and $s_m(1324)\,s_n(1324)\le s_{m+n}(1324)$. More generally, every
+pattern $\tau$ is indecomposable under $\oplus$ or $\ominus$, so by the Marcus--Tardos
+theorem~\cite{MarcusTardos2004} ($s_n(\tau)\le C_\tau^n$) and Fekete's lemma~\cite{Arratia1999}, the
+\emph{Stanley--Wilf growth rate}
+\begin{equation}\label{eq:sw-limit}
+  L(\tau) \;=\; \lim_{n\to\infty} s_n(\tau)^{1/n}
+\end{equation}
+exists and is finite for every pattern $\tau$ (save $\tau=1$ where $s_n=0$ for $n\ge 1$).
+
+Up to symmetries of the square and other bijections preserving the sequence $s_n(\tau)$
+(\emph{Wilf-equivalences}), there are three pattern classes of length~$4$. Two were solved decades
+ago: $L(1234)=9$~\cite{Regev1981,Gessel1990} and $L(1342)=8$~\cite{Bona1997}. The
+remaining class $\Av(1324)$ (OEIS~A061552) has resisted exact enumeration; series analysis up to
+$n=50$ by Conway, Guttmann, and Zinn-Justin~\cite{ConwayGuttmannZinnJustin2018} estimates
+$L(1324)\approx 11.600\pm 0.003$ with a conjectured stretched-exponential factor $\mu_1^{\sqrt{n}}$
+(ruling out D-finiteness, i.e.\ any linear differential equation with polynomial coefficients for
+$\sum_{n\ge 0}s_n(1324)z^n$), while an open inversion-monotonicity conjecture of Claesson,
+Jel\'inek, and Steingr\'imsson~\cite{ClaessonJelinekSteingrimsson2012} (proved for at most $2n-7$
+inversions by Linusson and Verkama~\cite{LinussonVerkama2025}) would yield
+$L(1324)\le e^{\pi\sqrt{2/3}}\approx 13.002$.
+
+\paragraph{How staircase, domino, and shuffle upper bounds work.}
+Every rigorous upper bound on $L(1324)$ over the last fifteen years refines a single geometric
+decomposition by recording progressively sharper constraints on how two simpler halves interleave:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Two-colour staircase split ($16$).} Claesson, Jel\'inek, and
+Steingr\'imsson~\cite{ClaessonJelinekSteingrimsson2012} showed that every $\pi\in\Av_n(1324)$ can
+be partitioned along a descending staircase into a lower-left red subsequence avoiding $132$ and an
+upper-right blue subsequence avoiding $213$ (no red point lies northeast of any blue point). Since
+$s_k(132)=s_k(213)=\frac{1}{k+1}\binom{2k}{k}\le 4^k$ (the Catalan numbers), at most $4^n$ pairs of
+halves merged across $2^n$ position choices and $2^n$ value choices give $4^n\cdot 2^n\cdot
+2^n=16^n$, hence $L(1324)\le 16$.
+\item \emph{Extremal vs.\ internal points ($13.9282$, then $13.73718$).}
+B\'ona~\cite{Bona2014,Bona2015} split the blue $\Av(213)$ points into \emph{right-to-left maxima}
+($\Bzero$, having no blue point to their northeast) and \emph{internal} points ($\Bint$, having at
+least one northeast blue point), and symmetrically split the red $\Av(132)$ points into
+\emph{left-to-right minima} ($\Rzero$, having no southwest red point) and \emph{internal} points
+($\Rint$). Reading the $n$ points from smallest value to largest, an internal $\Bint$ can
+\emph{never} immediately precede an internal $\Rint$: because no red point lies northeast of a blue
+point, the red point would lie northwest of the blue point, and its southwest red minimum together
+with the blue point's northeast blue maximum would form a $1324$. Forbidding $\Bint\Rint$ in value
+order lowered the bound to $7+4\sqrt{3}\approx 13.9282$ and $13.73718$.
+\item \emph{Compressing staircases onto dominoes ($13.5$).} Bevan, Brignall, Elvey~Price, and
+Pantone~\cite{Bevan2020} eliminated the horizontal position choice: taking a canonical greedy
+staircase colouring of $\pi$ and sliding all red values down to $\{0,\dots,n_{\mathrm{red}}-1\}$ and
+all blue values up to $\{n_{\mathrm{red}},\dots,n-1\}$ yields a two-layer $1324$-avoider (a
+\emph{domino}; write $\mathcal{D}_n$ for the set of size-$n$ dominoes) of growth rate $27/4=6.75$.
+Reconstructing $\pi$ from its domino requires only the $2^n$ choices of binary value-colour string
+$\chi\in\{\mathrm{B},\mathrm{R}\}^n$, giving $L(1324)\le 2\cdot\frac{27}{4}=13.5$ (alongside
+$L(1324)\ge 10.271012$, improved to $10.412263$ by Norton~\cite{Norton2026}).
+\item \emph{Weighted dominoes and shuffle automata ($13.167248$).} Brignall~\cite{Brignall2026}
+observed that vertical sliding preserves relative heights within each colour, so a domino
+$\delta\in\mathcal{D}_n$ already determines the ordered sequence (\emph{tape}; \cref{ex:running-domino})
+of $\{\Bzero,\Bint\}$ labels on its blue values and $\{\Rzero,\Rint\}$ labels on its red values, and
+valid strings $\chi$ correspond to $\Bint\Rint$-free tape interleavings (\emph{shuffles}). Dominoes
+with many internal points admit far fewer $\Bint\Rint$-free shuffles, whereas dominoes with few
+internal points are rare: if for weights $x,y>0$ every $\delta\in\mathcal{D}_n$ admits at most
+$C\lambda^n x^{i(\delta)}y^{r(\delta)}$ valid shuffles (where $i(\delta)$ counts internal points and
+$r(\delta)$ counts maximal contiguous internal runs on the two tapes) and $\sum_{\delta\in\mathcal{D}_n}
+x^{i(\delta)}y^{r(\delta)}$ grows at rate $\mu_1(x,y)$, then summing over $\mathcal{D}_n$ directly
+bounds the unweighted count, $s_n(1324)\le\sum_{\delta\in\mathcal{D}_n}(\text{valid shuffles of
+}\delta)\le C\lambda^n\sum_{\delta\in\mathcal{D}_n}x^{i(\delta)}y^{r(\delta)}$, giving
+$L(1324)\le\lambda\cdot\mu_1(x,y)$. Bounding $\lambda$ with a finite-state automaton inspecting the
+next $k=3$ upcoming letters on each tape at $x=y\approx 0.86324$ gave $L(1324)\le 13.167248$.
+\end{itemize}
+
+\paragraph{Why $4$-letter shuffle automata stall above $13.135$.}
+Decoupling $(x,y)$ and increasing the $4$-letter lookahead $k$ hits rapid diminishing returns
+(\cref{tab:certs}): $k=4$ ($960$ canonical states) gives $L(1324)\le 13.151893689$, and $k=6$
+($15{,}360$ canonical states) gives $13.149208548$---a $16\times$ state blow-up for less than
+$0.0027$. The obstruction is structural. Because one $\Bzero$ or $\Rzero$ clears an internal
+$\Bint$ in the $4$-letter rule, any valid per-step shuffle factor $\lambda$ is pinched across three
+explicit periodic test families (\cref{sec:floor}): a single rising blue chain $\Bint^{n_B-1}\Bzero$
+against $\Rzero^{n_R}$ accepts all $\binom{n}{n_B}$ shuffles at weight $\approx x^{n_B}$ (forcing
+$\lambda\ge 1+1/x$), a zigzag blue chain $(\Bint\Bzero)^m\Bzero$ against $\Rzero^{n_R}$ forces
+$\lambda\ge 1+1/\sqrt{xy}$, and alternating tapes $(\Bint\Bzero)^m$ against $(\Rzero\Rint)^m$ admit
+$\approx(\sqrt{2+\sqrt{2}})^{4m}$ $\Bint\Rint$-free shuffles (\cref{lem:periodic-gf}) at weight
+$(xy)^{2m}$ (forcing $\lambda\ge\sqrt{2+\sqrt{2}}/\sqrt{xy}$). Pairing this floor on $\lambda$ with
+the exact degree-$3$ algebraic domino growth rate $\mu_1(x,y)$ (\cref{sec:floor}) proves
+unconditionally (\cref{thm:structural-sep}\ref{it:sep-m1}) that $\lambda\cdot\mu_1(x,y)>13.135$ for
+every $(x,y)\in(0,\infty)^2$ and every lookahead $k\to\infty$.
+
+\paragraph{Breaking the barrier: budgeted extrema and split runs.}
+Clearing an internal point after a single extremum discards geometric information whenever that
+point is dominated by \emph{two or more} same-colour extrema. Suppose a blue point $i_b$ has at
+least $p\in\{1,2\}$ northeast blue right-to-left maxima (letter $\mathsf{B}_p$) and smaller value
+than a red point $i_r$ having at least $q\in\{1,2\}$ southwest red left-to-right minima (letter
+$\mathsf{R}_q$); we call $p$ and $q$ their capped \emph{extremal budgets} (cap $M=1$ is the
+$4$-letter alphabet; cap $M=2$ is our $6$-letter alphabet). Because no red point lies northeast of a
+blue point, $i_r<i_b$ (\cref{fig:budget-rect}); if fewer than $p$ blue maxima $\Bzero$ \emph{and}
+fewer than $q$ red minima $\Rzero$ had values in $(\pi(i_b),\pi(i_r))$, one northeast blue maximum
+would lie above $\pi(i_r)$ and one southwest red minimum below $\pi(i_b)$, forming a $1324$.
+Whereas~\cite[Section~6]{Brignall2026} briefly tested forbidding only short adjacent factors
+$\Btwo\Rtwo$ and $\Btwo\tau\Rtwo$ for a single letter~$\tau$ (noting an unverified $k=3$ estimate
+near $13.143$ on $>13{,}000$ states), our rectangle rule (\cref{thm:budget-extrema}) constrains
+$(\mathsf{B}_p,\mathsf{R}_q)$ pairs at \emph{arbitrary} value separation and is tracked losslessly
+in one pass by a $6$-state automaton (\cref{prop:threat-tracker}).
+
+A second observation unlocks the full gain of this $6$-letter alphabet. In the alternating skew-sum
+domino $12^{\ominus m}\ominus 12^{\ominus m}$ (tapes $(\Bone\Bzero)^m$ and $(\Rzero\Rone)^m$), every
+internal point has budget~$1$, forcing its run weight up near $\frac{(2+\sqrt{2})x}{(1+x)^2}\approx
+0.8330$, whereas most internal runs in large dominoes enclose extra same-colour points and reach
+budget~$2$ (\cref{lem:clean-chain}), where periodic dominoes only require run weight $\ge x\approx
+0.7313$. Across the two tapes of $\delta\in\mathcal{D}_n$, we therefore split maximal internal runs
+into \emph{pure budget-$1$ runs} ($r_1(\delta)$, weight $y_1$) and \emph{budget-$2+$ runs}
+($r_{2+}(\delta)$, containing at least one budget-$2$ entry, weight $y_2$), defining
+\[
+  D_2(z;x,y_1,y_2) \;=\; \sum_{n\ge 0} d_n^{(2)}(x,y_1,y_2)\, z^n, \qquad
+  d_n^{(2)}(x,y_1,y_2) \;=\; \sum_{\delta\in\mathcal{D}_n} x^{i(\delta)} y_1^{r_1(\delta)} y_2^{r_{2+}(\delta)}.
+\]
+Because $213$- and $132$-avoiding layers correspond to noncrossing arc diagrams along
+$\{0,\dots,n-1\}$, setting $y_2=x$ makes the left-to-right arch recursion collapse to a
+\emph{single} auxiliary (``catalytic'') variable tracking open lower arcs: only the innermost open
+lower arc chain can still avoid enclosing another red point, while outer chains are already
+budget-$2+$ and pay~$x$ on closing. Eliminating this variable yields a degree-$6$ algebraic equation
+$R_K(D_2(z),U_+(z),z)=0$ over a quadratic extension $Q_U(U,z)=0$ (\cref{sec:catalytic}).
+
+\subsection*{Main results}
+
+\begin{theorem}[Main upper bound]\label{thm:main-ub}
+The Stanley--Wilf growth rate of $1324$-avoiding permutations satisfies
+\begin{equation}\label{eq:main-ub}
+  L(1324) \;\le\; \frac{1460692777947265625000}{111669152869122162309}
+  \;\le\; 13.080539616 \;\le\; 13.08054.
+\end{equation}
+\end{theorem}
+
+Because the length-$5$ pattern $12435=1\oplus 1\oplus 213$ extends $1324=1\oplus 213$ by one
+southwest point, B\'ona's direct-sum growth formula
+$L(\alpha\oplus 1\oplus\gamma)=(\sqrt{L(\alpha\oplus 1)}+\sqrt{L(1\oplus\gamma)})^2$ at
+$\alpha=1$, $\gamma=213$ (proved in~\cite[Theorem~3.2]{AlbertPantoneVatter2019}; see
+also~\cite{Arratia1999,Bona2005}) immediately transfers \cref{thm:main-ub}
+to length~$5$:
+
+\begin{corollary}[Dependent length-$5$ upper bound]\label[corollary]{cor:12435-ub}
+The Stanley--Wilf growth rate of $12435$-avoiding permutations satisfies
+\begin{equation}\label{eq:12435-ub}
+  L(12435) \;=\; \bigl(1+\sqrt{L(1324)}\bigr)^2 \;\le\; 21.313945347 \;\le\; 21.31395.
+\end{equation}
+\end{corollary}
+
+Combined with Norton's lower bound $L(1324)\ge 10.412263$~\cite{Norton2026},
+\cref{cor:12435-ub} brackets $L(12435)\in[17.865,\,21.314]$ (improving the upper endpoint by more
+than $0.1106$). Among the $16$ Wilf-equivalence classes of length-$5$ patterns~\cite{Clisby2022},
+$\Av(12435)$---alongside $\Av(12345)$ ($L=16$) and $\Av(54213)$ ($L=9+4\sqrt{2}$)---is one of only
+three classes whose growth rate is known or reduced exactly to a length-$4$ class via monotone or
+direct-sum decompositions~\cite{Regev1981,BackelinWestXin2001,Bona2005,AlbertPantoneVatter2019}, in contrast
+to \emph{simple} length-$5$ classes such as $\Av(25314)$ and $\Av(31524)$ (mapping no proper
+contiguous block of positions onto a contiguous block of values), which cannot be covered by merges
+of proper subclasses and require completely different tools.
+
+\begin{theorem}[Periodic-domino floors and structural separation]\label{thm:structural-sep}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=3pt]
+\item\label{it:sep-m1} \emph{($M=1$ structural barrier.)} For every $(x,y)\in(0,\infty)^2$, let
+$\mu_1(x,y)=\limsup_{n\to\infty} d_n^{(1)}(x,y)^{1/n}$ where
+$d_n^{(1)}(x,y)=\sum_{\delta\in\mathcal{D}_n} x^{i(\delta)} y^{r_1(\delta)+r_{2+}(\delta)}$, and
+write $\operatorname{validShuffles}_{M=1}(\delta)$ for the number of $\Bint\Rint$-free value
+shuffles of the $4$-letter tapes of~$\delta$ \textup{(}levels $1,2\mapsto 1$\textup{)}. If
+$C,\lambda>0$ satisfy
+$\operatorname{validShuffles}_{M=1}(\delta)\le C\lambda^n x^{i(\delta)}
+y^{r_1(\delta)+r_{2+}(\delta)}$ for all $n\ge 1$ and all $\delta\in\mathcal{D}_n$, then
+\begin{equation}\label{eq:m1-floor}
+  \lambda \;\ge\; \Lambda_{\mathrm{floor}}^{(1)}(x,y) \;:=\;
+  \max\!\left(1+\frac{1}{x},\; 1+\frac{1}{\sqrt{xy}},\; \frac{\sqrt{2+\sqrt{2}}}{\sqrt{xy}}\right),
+\end{equation}
+and across all $(x,y)\in(0,\infty)^2$,
+\begin{equation}\label{eq:m1-sep}
+  \Lambda_{\mathrm{floor}}^{(1)}(x,y)\,\mu_1(x,y) \;>\; 13.135,
+\end{equation}
+with exact diagonal minimum
+$\min_{x>0}\Lambda_{\mathrm{floor}}^{(1)}(x,x)\mu_1(x,x)=\frac{38+19\sqrt{2}-11\sqrt{2+\sqrt{2}}}{4(\sqrt{2+\sqrt{2}}-1)}\approx 13.136016413$
+at $x=\sqrt{2+\sqrt{2}}-1$.
+\item\label{it:sep-m2} \emph{($M=2$ periodic-domino floor and $k=3$ tightness.)} For
+$(x,y_1,y_2)\in(0,\infty)^3$, put $\mu_2(x,y_1,y_2):=\limsup_{n\to\infty} d_n^{(2)}(x,y_1,y_2)^{1/n}$,
+and write $\operatorname{validShuffles}_{M=2}(\delta)$ for the number of shuffles of the $6$-letter
+tapes of~$\delta$ satisfying the rectangle rule of \cref{thm:budget-extrema} \textup{(}\cref{sec:automaton}\textup{)}.
+If $C,\lambda>0$ satisfy
+$\operatorname{validShuffles}_{M=2}(\delta)\le C\lambda^n x^{i(\delta)} y_1^{r_1(\delta)}
+y_2^{r_{2+}(\delta)}$ for all $n\ge 1$ and $\delta\in\mathcal{D}_n$, then
+\begin{equation}\label{eq:m2-floor}
+  \lambda \;\ge\; \Lambda_{\mathrm{floor}}^{(2)}(x,y_1,y_2) \;:=\;
+  \max\!\left(1+\frac{1}{x},\; 1+\frac{1}{\sqrt{xy_2}},\; \frac{\sqrt{2+\sqrt{2}}}{\sqrt{xy_1}}\right).
+\end{equation}
+Along $y_2=x$, $\Lambda_{\mathrm{floor}}^{(2)}(x,y_1,x)\mu_2(x,y_1,x)\ge
+(1+\frac{1}{x})\mu_2(x,\frac{(2+\sqrt{2})x}{(1+x)^2},x)$ for all $x,y_1>0$ (\cref{sec:floor}). At
+$(x,y_1,y_2)=(\frac{558}{763},\frac{414}{497},\frac{558}{763})$, the $3$-lookahead certificate of
+\cref{thm:main-ub} achieves $\lambda=\frac{747874702309}{315907709184}$, within $3.20\times
+10^{-10}$ of the infinite-lookahead floor $\Lambda_{\mathrm{floor}}^{(2)}(x,y_1,y_2)=1+\frac{1}{x}=\frac{1321}{558}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Certified upper bounds in the $4$-letter ($M=1$, $y_1=y_2=y$) and $6$-letter
+budgeted-extrema ($M=2$, $y_2=x$) regimes. Every decimal upper bound is rounded \emph{up}
+($9$-digit ceiling) from the exact certified rational $\lambda/z_0$ (\cref{tab:exact-rationals}).
+``Canon.'' counts reachable canonicalized lookahead states; ``Moore'' counts Moore-minimization
+equivalence classes of states with identical step weights and transitions.}\label{tab:certs}
+\smallskip
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrcccrr@{}}
+\toprule
+Certificate & $M$ & $k$ & $(x,\,y_1,\,y_2)$ & Canon. & Moore & Edges & Certified $L(1324)\le$ \\
+\midrule
+\code{track1\_k3} & $1$ & $3$ & $(\frac{3983}{4614},\frac{3983}{4614},\frac{3983}{4614})$ & $240$ & $208$ & $832$ & $13.167247581$ \\
+\code{track1\_k4}\textsuperscript{$\dagger$} & $1$ & $4$ & $(\frac{3028}{3549},\frac{1545}{1808},\frac{1545}{1808})$ & $960$ & $832$ & $3{,}328$ & $13.151893689$ \\
+\code{track1\_k6} & $1$ & $6$ & $(\frac{7402}{8681},\frac{6360}{7451},\frac{6360}{7451})$ & $15{,}360$ & $13{,}312$ & $53{,}248$ & $13.149208548$ \\
+\midrule
+\code{m2\_k1} & $2$ & $1$ & $(\frac{558}{763},\frac{414}{497},\frac{558}{763})$ & $117$ & $90$ & $466$ & $13.646544454$ \\
+\code{m2\_k2} & $2$ & $2$ & $(\frac{558}{763},\frac{414}{497},\frac{558}{763})$ & $764$ & $539$ & $3{,}118$ & $13.150521683$ \\
+\textbf{\code{m2\_k3}}\textsuperscript{$\dagger$} & $\mathbf{2}$ & $\mathbf{3}$ & $(\frac{558}{763},\frac{414}{497},\frac{558}{763})$ & $\mathbf{5{,}199}$ & $\mathbf{3{,}451}$ & $\mathbf{21{,}295}$ & $\mathbf{13.080539616}$ \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+{\footnotesize \textsuperscript{$\dagger$}All-$n$ weighted domino dominance inequality
+kernel-checked in Lean~4.36.0 (\code{CertTrack1K4.lean}, \code{CertBudgetM2K3.lean}).}
+\end{table}
+
+\paragraph{Verification boundary and organization.}
+Nothing in our proof relies on floating-point approximations or unverified solver heuristics; the
+argument splits across one explicit interface (\cref{sec:lean,app:repro}):
+\begin{enumerate}[leftmargin=2.2em,itemsep=2pt]
+\item \emph{Discrete combinatorics and automaton inequality in Lean~4:} Using only the Lean~4.36.0
+core library (\code{Init}/\code{Std}, zero \code{Mathlib}, zero \code{sorry}, zero
+\code{native\_decide}; $12{,}923$ lines in \code{Stats/\allowbreak Permutations/\allowbreak Pattern1324/}
+built on \code{Stats/\allowbreak Permutations/\allowbreak Basic.lean}), we formalize greedy
+staircases, extremal budgets, the $6$-state threat automaton, domino compression, shuffle
+injectivity, and the $5{,}199$-state integer potential certificate (a positive vector $\kappa$ whose
+one-step weighted transitions satisfy $\le\lambda\kappa$; \code{CertBudgetM2K3.lean}, and likewise
+\code{CertTrack1K4.lean} on $960$ states), proving inside Lean's kernel for every $n\ge 0$:
+\begin{equation}\label{eq:lean-m2k3}
+  s_n(1324) \;\le\; \frac{10^{11}}{2357979267}
+  \left(\frac{747874702309}{315907709184}\right)^{\!n}
+  d_n^{(2)}\!\left(\frac{558}{763},\frac{414}{497},\frac{558}{763}\right).
+\end{equation}
+\item \emph{Generating-function algebra and singularity bound on paper + zero-float C++17:} In
+\cref{sec:catalytic}, paired with our standalone $2{,}526$-line C++17 verifier
+\code{sw1324\_checker.cpp} (built on our $1{,}863$-line verifier-only exact-arithmetic header
+library \code{scripts/\allowbreak cpp/\allowbreak certlib/}, sharing zero code with
+\code{sw1324\_solver.cpp} and using zero floating-point types), we
+derive the arch functional equations, prove $R_K(D_2(z),U_+(z),z)=0$ in $\mathbb{Q}[[z]]$, and rule
+out real singularities of the nonnegative-coefficient series $D_2(z)$ on $[0,z_0]$
+($z_0=\frac{90492578381}{500000000000}$), giving $\limsup_{n\to\infty}(d_n^{(2)})^{1/n}\le 1/z_0$
+and hence \cref{thm:main-ub}.
+\end{enumerate}
+\Cref{sec:staircase} constructs the greedy staircase colouring, proves the budgeted-extrema
+rectangle theorem, and builds the $6$-state tracker; \cref{sec:automaton} compresses staircases onto
+dominoes and proves the weighted lookahead-$k$ transfer bound; \cref{sec:catalytic} derives and
+analyses the algebraic curve for $D_2(z)$; \cref{sec:floor} proves the periodic-domino floors of
+\cref{thm:structural-sep}; and \cref{sec:lean,app:repro} document the Lean~4 formalization,
+standalone verifier, and exact artifact digests.
+
+%======================================================================
+\section{Greedy staircases, extremal budgets, and the \texorpdfstring{$6$}{6}-state threat tracker}\label{sec:staircase}
+%======================================================================
+
+\subsection{Constructive greedy staircase colouring}
+
+A permutation $\pi\in S_n$ avoids $213$ if no $i_1<i_2<i_3$ satisfy $\pi(i_2)<\pi(i_1)<\pi(i_3)$
+(no point---the ``$2$''---is followed to its right by a lower ``$1$'' and then a higher ``$3$''),
+and avoids $132$ if no $i_1<i_2<i_3$ satisfy $\pi(i_1)<\pi(i_3)<\pi(i_2)$. A $2$-colouring
+$\mathrm{col}\in\{\mathrm{blue},\mathrm{red}\}^n$ of the positions $\{0,\dots,n-1\}$ is a
+\emph{staircase colouring} if:
+\begin{enumerate}[label=\textup{(S\arabic*)},leftmargin=2.5em,itemsep=1pt]
+\item\label{it:s1} the blue subsequence avoids $213$;
+\item\label{it:s2} the red subsequence avoids $132$; and
+\item\label{it:s3} no red entry lies northeast of a blue entry: whenever $0\le i_b<i_r<n$ have
+$\mathrm{col}(i_b)=\mathrm{blue}$ and $\mathrm{col}(i_r)=\mathrm{red}$, we have $\pi(i_r)<\pi(i_b)$.
+\end{enumerate}
+Geometrically, \ref{it:s3} means a descending staircase curve separates the blue points (above and to
+the right) from the red points (below and to the left).
+
+Following Bevan et al.~\cite[Section~2]{Bevan2020}, we build a canonical staircase colouring
+$\mathrm{col}_{\mathrm{gr}}(\pi)$ for every $\pi\in\Av_n(1324)$ by peeling alternating horizontal
+and vertical slices off a shrinking southeast active box
+$B(x_{\min},y_{\max})=\{i\in\{0,\dots,n-1\}: i\ge x_{\min}\text{ and }\pi(i)<y_{\max}\}$.
+Intuitively, each blue phase peels off the top slice of the box above the highest ``$1$'' of any
+remaining $213$ (making that slice $213$-free), while each red phase peels off the left slice of the
+box west of the leftmost ``$2$'' of any remaining $132$ (making that slice $132$-free); avoiding
+$1324$ ensures that points coloured in earlier phases never intrude into the remaining box. Starting
+at $(x_{\min},y_{\max})=(0,n)$ in the blue phase, we alternate:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Blue phase:} Look for indices $j\in B(x_{\min},y_{\max})$ acting as ``$1$'' in some $213$
+triple $(a<j<c)$ inside $B(x_{\min},y_{\max})$ ($\pi(j)<\pi(a)<\pi(c)$). If none exists, colour all
+of $B(x_{\min},y_{\max})$ blue and halt. Otherwise pick $j_{\mathrm{piv}}$ maximizing
+$\pi(j_{\mathrm{piv}})$, put $y_{\mathrm{new}}=\pi(j_{\mathrm{piv}})+1$, colour
+$\{i\in B(x_{\min},y_{\max}):\pi(i)\ge y_{\mathrm{new}}\}$ blue, and switch to the red phase on
+$B(x_{\min},y_{\mathrm{new}})$.
+\item \emph{Red phase:} Look for indices $k\in B(x_{\min},y_{\max})$ acting as ``$2$'' in some $132$
+triple $(a<b<k)$ inside $B(x_{\min},y_{\max})$ ($\pi(a)<\pi(k)<\pi(b)$). If none exists, colour all
+of $B(x_{\min},y_{\max})$ red and halt. Otherwise take the smallest such index $k_{\mathrm{piv}}$,
+colour $\{i\in B(x_{\min},y_{\max}): i<k_{\mathrm{piv}}\}$ red, and switch to the blue phase on
+$B(k_{\mathrm{piv}},y_{\max})$.
+\end{itemize}
+Because $(n-x_{\min})+y_{\max}$ drops by at least~$1$ on every non-terminal phase, the loop halts
+in at most $2n+1$ phases.
+
+\begin{proposition}[Greedy staircase soundness]\label[proposition]{prop:greedy-staircase}
+For every $n\ge 0$ and every $\pi\in\Av_n(1324)$, the greedy colouring
+$\mathrm{col}=\mathrm{col}_{\mathrm{gr}}(\pi)$ satisfies \ref{it:s1}--\ref{it:s3}.
+\end{proposition}
+
+\begin{proof}
+We track by induction along the loop which indices are already coloured, showing that the settled
+entries satisfy \ref{it:s1}--\ref{it:s3} and that the unsettled entries always equal
+$B(x_{\min},y_{\max})$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item before a \emph{blue} phase on $B(x_{\min},y_{\max})$, the settled set is $\{i<x_{\min}\}$
+(hence $\pi(i)\ge y_{\max}\implies i<x_{\min}$), and every settled blue index satisfies
+$\pi(i)\ge y_{\max}$;
+\item before a \emph{red} phase on $B(x_{\min},y_{\max})$, the settled set is
+$\{\pi(i)\ge y_{\max}\}$ (hence $i<x_{\min}\implies\pi(i)\ge y_{\max}$), and every settled red
+index satisfies $i<x_{\min}$.
+\end{itemize}
+At $(0,n)$ in the blue phase both settled sets are empty. In a blue phase on $B(x_{\min},y_{\max})$,
+all unsettled entries lie in $B(x_{\min},y_{\max})=\{i\ge x_{\min}\}$. No newly coloured blue entry
+lies southwest of an already-red entry (which has $i<x_{\min}$), preserving~\ref{it:s3}. Within the
+newly coloured blue slice $\{i\ge x_{\min}:\pi(i)\ge y_{\mathrm{new}}\}$ ($y_{\mathrm{new}}=0$ in
+the terminal case), no $213$ occurs by maximality of $\pi(j_{\mathrm{piv}})$ (or by the halting
+condition when terminal). Nor can a blue $213$ triple $(i_1<i_2<i_3)$ straddle old ($i<x_{\min}$,
+$\pi\ge y_{\max}$) and new ($i\ge x_{\min}$, $\pi<y_{\max}$) blue entries: if $i_3<x_{\min}$ all
+three are old, while if $i_3\ge x_{\min}$ then $\pi(i_1)<\pi(i_3)<y_{\max}$ forces
+$i_1,i_2\ge x_{\min}$ as well. Finally, when non-terminal with $(a<j_{\mathrm{piv}}<c)$ in
+$B(x_{\min},y_{\max})$, no $i<x_{\min}$ can have $\pi(i)<y_{\mathrm{new}}=\pi(j_{\mathrm{piv}})+1$
+without $(i,a,j_{\mathrm{piv}},c)$ forming a $1324$; thus the new settled set is precisely
+$\{\pi(i)\ge y_{\mathrm{new}}\}$, restoring the red-phase invariant.
+
+Dually, in a red phase on $B(x_{\min},y_{\max})$, unsettled entries are $\{\pi(i)<y_{\max}\}$ (all
+with $i\ge x_{\min}$), preserving~\ref{it:s3}. Minimality of $k_{\mathrm{piv}}$ (or the halting
+condition) rules out a $132$ inside the new red slice, and no red $132$ $(i_1<i_2<i_3)$ straddles
+old ($i<x_{\min}$, $\pi\ge y_{\max}$) and new ($i\ge x_{\min}$, $\pi<y_{\max}$) red entries: if
+$i_1\ge x_{\min}$ all three are new, while $i_1<x_{\min}$ forces
+$\pi(i_2)>\pi(i_3)>\pi(i_1)\ge y_{\max}$. When non-terminal with $(a<b<k_{\mathrm{piv}})$ below
+$y_{\max}$, no $i\ge k_{\mathrm{piv}}$ can have $\pi(i)\ge y_{\max}$ without
+$(a,b,k_{\mathrm{piv}},i)$ forming a $1324$, so the new settled set is $\{i<k_{\mathrm{piv}}\}$.
+\end{proof}
+
+\subsection{Extremal budgets and the rectangle exclusion theorem}
+
+Fix $\pi\in S_n$ and any staircase colouring $\mathrm{col}$ satisfying \ref{it:s1}--\ref{it:s3}. A
+blue position $j$ is a \emph{blue right-to-left maximum} (abbreviated \emph{blue RL-maximum}) if no
+blue point lies strictly northeast of~$j$ (every blue $k>j$ has $\pi(k)<\pi(j)$), and a red
+position $j$ is a \emph{red left-to-right minimum} (\emph{red LR-minimum}) if no red point lies
+strictly southwest of~$j$ (every red $k<j$ has $\pi(j)<\pi(k)$); all other points are called
+\emph{internal}.
+
+\begin{definition}[Northeast and southwest extremal budgets]\label[definition]{def:budgets}
+For each position $i\in\{0,\dots,n-1\}$, count how many same-colour extrema dominate~$i$:
+\begin{align}
+  p_{\mathrm{ne}}(i) &\;:=\; \bigl|\{j\in\{0,\dots,n-1\} : i<j,\; \pi(i)<\pi(j),\text{ and }j\text{ is a blue RL-maximum}\}\bigr|, \label{eq:pne}\\
+  q_{\mathrm{sw}}(i) &\;:=\; \bigl|\{j\in\{0,\dots,n-1\} : j<i,\; \pi(j)<\pi(i),\text{ and }j\text{ is a red LR-minimum}\}\bigr|. \label{eq:qsw}
+\end{align}
+\end{definition}
+
+A blue index $i$ has $p_{\mathrm{ne}}(i)=0$ if and only if it is a blue RL-maximum; otherwise the
+rightmost blue $j>i$ with $\pi(j)>\pi(i)$ has no blue point northeast of it and is therefore a blue
+RL-maximum, giving $p_{\mathrm{ne}}(i)\ge 1$. Symmetrically, a red index $i$ has
+$q_{\mathrm{sw}}(i)=0$ if and only if it is a red LR-minimum, and $q_{\mathrm{sw}}(i)\ge 1$
+otherwise.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[xscale=0.78,yscale=0.64,>=Latex]
+  % Shaded open value strip (pi(i_b), pi(i_r))
+  \fill[yellow!18] (0.3,2.4) rectangle (11.7,5.4);
+  \draw[dashed,black!45] (0.3,2.4) -- (11.7,2.4) node[right,font=\scriptsize,black!75] {$\pi(i_b)$};
+  \draw[dashed,black!45] (0.3,5.4) -- (11.7,5.4) node[right,font=\scriptsize,black!75] {$\pi(i_r)$};
+
+  % Axes
+  \draw[->,black!60] (0.3,0.3) -- (11.9,0.3) node[below left,font=\scriptsize] {position};
+  \draw[->,black!60] (0.3,0.3) -- (0.3,7.6) node[above=2pt,font=\scriptsize] {value};
+
+  % SW quadrant of i_r and NE quadrant of i_b
+  \draw[red!60!black,thick,dotted] (0.5,0.5) rectangle (4.7,5.4);
+  \draw[blue!60!black,thick,dotted] (7.1,2.4) rectangle (11.5,7.3);
+
+  % i_r (upper-left, red internal) and i_b (lower-right, blue internal)
+  \fill[red!75!black] (4.7,5.4) circle (3.2pt) node[above=2pt,font=\footnotesize] {$i_r$ (red)};
+  \fill[blue!75!black] (7.1,2.4) circle (3.2pt) node[below=2pt,font=\footnotesize] {$i_b$ (blue)};
+
+  % Red LR-minima SW of i_r: one inside value strip, one strictly below pi(i_b)
+  \draw[red!75!black,thick,fill=white] (1.35,4.15) circle (3.2pt)
+    node[below=2pt,font=\scriptsize] {$\Rzero$};
+  \draw[red!75!black,very thick,fill=red!20] (1.05,1.35) circle (3.6pt)
+    node[right=3pt,font=\scriptsize] {$r^\star\;(\pi(r^\star)<\pi(i_b))$};
+
+  % Blue RL-maxima NE of i_b: one inside value strip, one strictly above pi(i_r)
+  \draw[blue!75!black,thick,fill=white] (10.25,3.75) circle (3.2pt)
+    node[above=2pt,font=\scriptsize] {$\Bzero$};
+  \draw[blue!75!black,very thick,fill=blue!20] (7.85,6.40) circle (3.6pt)
+    node[right=3pt,font=\scriptsize] {$b^\star\;(\pi(b^\star)>\pi(i_r))$};
+
+  % Highlight 1324 occurrence (r^*, i_r, i_b, b^*)
+  \draw[thick,black!75,-{Stealth[length=4pt]}] (1.17,1.48) -- (4.58,5.27);
+  \draw[thick,black!75,-{Stealth[length=4pt]}] (4.80,5.27) -- (7.00,2.53);
+  \draw[thick,black!75,-{Stealth[length=4pt]}] (7.14,2.57) -- (7.81,6.23);
+\end{tikzpicture}
+\caption{The rectangle exclusion argument (\cref{thm:budget-extrema}). Whenever a blue point $i_b$
+has smaller value than a red point $i_r$, condition~\ref{it:s3} forces $i_r<i_b$. If the shaded
+strip $(\pi(i_b),\pi(i_r))$ absorbs fewer than $p_{\mathrm{ne}}(i_b)$ blue RL-maxima \emph{and}
+fewer than $q_{\mathrm{sw}}(i_r)$ red LR-minima, one northeast blue RL-maximum $b^\star$ escapes
+above $\pi(i_r)$ and one southwest red LR-minimum $r^\star$ escapes below $\pi(i_b)$, forming the
+$1324$ copy $(r^\star,i_r,i_b,b^\star)$.}\label{fig:budget-rect}
+\end{figure}
+
+For $v_{\mathrm{low}}<v_{\mathrm{high}}$, let $c_{\Bzero}(v_{\mathrm{low}},v_{\mathrm{high}})$ and
+$c_{\Rzero}(v_{\mathrm{low}},v_{\mathrm{high}})$ count the blue RL-maxima and red LR-minima $j$ in
+$(\pi,\mathrm{col})$ with $v_{\mathrm{low}}<\pi(j)<v_{\mathrm{high}}$.
+
+\begin{theorem}[Budgeted-extrema rectangle theorem]\label{thm:budget-extrema}
+Let $\pi\in\Av_n(1324)$ and let $\mathrm{col}$ satisfy \ref{it:s1}--\ref{it:s3}. For every blue
+position $i_b$ and red position $i_r$ with $\pi(i_b)<\pi(i_r)$, at least one of the inequalities
+\begin{equation}\label{eq:budget-disj}
+  c_{\Bzero}\bigl(\pi(i_b),\pi(i_r)\bigr) \;\ge\; p_{\mathrm{ne}}(i_b)
+  \qquad\text{or}\qquad
+  c_{\Rzero}\bigl(\pi(i_b),\pi(i_r)\bigr) \;\ge\; q_{\mathrm{sw}}(i_r)
+\end{equation}
+holds.
+\end{theorem}
+
+\begin{proof}
+Because $i_b$ is blue, $i_r$ is red, and $\pi(i_b)<\pi(i_r)$, condition~\ref{it:s3} forces
+$i_r<i_b$ (\cref{fig:budget-rect}). If both inequalities in~\eqref{eq:budget-disj} failed, then
+among the $p_{\mathrm{ne}}(i_b)$ blue RL-maxima $j>i_b$ with $\pi(j)>\pi(i_b)$ (none of which has
+$\pi(j)=\pi(i_r)$ since $j>i_b>i_r$), fewer than $p_{\mathrm{ne}}(i_b)$ could fall in
+$(\pi(i_b),\pi(i_r))$, so at least one $b^\star>i_b$ would satisfy $\pi(b^\star)>\pi(i_r)$.
+Symmetrically, among the $q_{\mathrm{sw}}(i_r)$ red LR-minima $j<i_r$ with $\pi(j)<\pi(i_r)$, at
+least one $r^\star<i_r$ would satisfy $\pi(r^\star)<\pi(i_b)$. Then $r^\star<i_r<i_b<b^\star$ with
+$\pi(r^\star)<\pi(i_b)<\pi(i_r)<\pi(b^\star)$ is a $1324$ in $\pi$, a contradiction.
+\end{proof}
+
+Capping nonzero budgets at $M=1$ recovers B\'ona's and Brignall's $\Bint\Rint$-exclusion rule. In
+our $M=2$ framework we cap budgets at~$2$, labelling each position $i$ over
+$\Sigma_2=\{\Bzero,\Bone,\Btwo,\Rzero,\Rone,\Rtwo\}$ by
+$\mathrm{dec}_2(\pi,\mathrm{col},i)=\mathsf{B}_{\min(2,p_{\mathrm{ne}}(i))}$ if $i$ is blue and
+$\mathsf{R}_{\min(2,q_{\mathrm{sw}}(i))}$ if $i$ is red, and reading positions in ascending
+\emph{value} order $v=0,\dots,n-1$ to form the decorated value word
+$w_2(\pi,\mathrm{col})=w_{2,0}\cdots w_{2,n-1}\in\Sigma_2^n$, where
+$w_{2,v}:=\mathrm{dec}_2(\pi,\mathrm{col},\pi^{-1}(v))$.
+
+\begin{lemma}[Internal-run budget monotonicity]\label[lemma]{lem:run-mono}
+Let $\pi\in S_n$ and let $\mathrm{col}$ satisfy \ref{it:s1}--\ref{it:s2}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item If $b_1,b_2$ are consecutive blue entries in value order ($\pi(b_1)<\pi(b_2)$ with no blue
+value between them) and $p_{\mathrm{ne}}(b_1)\ge 1$, then $b_1<b_2$ and
+$p_{\mathrm{ne}}(b_2)\le p_{\mathrm{ne}}(b_1)$; in particular, the blue subsequence of
+$w_2(\pi,\mathrm{col})$ avoids adjacent $\Bone\Btwo$.
+\item If $r_1,r_2$ are consecutive red entries in value order and $q_{\mathrm{sw}}(r_2)\ge 1$, then
+$r_1<r_2$ and $q_{\mathrm{sw}}(r_1)\le q_{\mathrm{sw}}(r_2)$; in particular, the red subsequence of
+$w_2(\pi,\mathrm{col})$ avoids adjacent $\Rtwo\Rone$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), pick a blue RL-maximum $m>b_1$ with $\pi(m)>\pi(b_1)$. Since no blue value lies in
+$(\pi(b_1),\pi(b_2))$, we have $\pi(m)\ge\pi(b_2)$; if $b_2<b_1$, then $b_2<b_1<m$ (forcing
+$\pi(b_2)<\pi(m)$) would form a blue $213$ violating~\ref{it:s1}. Thus $b_1<b_2$, so every blue
+RL-maximum northeast of $b_2$ is also northeast of $b_1$, giving
+$p_{\mathrm{ne}}(b_2)\le p_{\mathrm{ne}}(b_1)$. Part~(ii) is dual via~\ref{it:s2}.
+\end{proof}
+
+\subsection{The \texorpdfstring{$6$}{6}-state threat tracker and a worked example}
+
+Call a word $w=w_0\cdots w_{n-1}\in\Sigma_2^n$ \emph{budget-valid} if whenever $0\le t_1<t_2<n$ have
+$w_{t_1}=\mathsf{B}_p$ and $w_{t_2}=\mathsf{R}_q$ ($p,q\in\{1,2\}$), the subword
+$w_{t_1+1}\cdots w_{t_2-1}$ strictly between them contains at least $p$ copies of $\Bzero$ or at
+least $q$ copies of $\Rzero$. By \cref{thm:budget-extrema}, $w_2(\pi,\mathrm{col})$ is always
+budget-valid.
+
+At first glance, budget-validity constrains arbitrarily many overlapping pairs $(t_1<t_2)$, yet
+only \emph{two} integer counters $(s_1,s_2)\in\{0,1,2\}^2$ are needed to check it in one
+left-to-right pass. Suppose we have scanned a prefix of~$w$: an earlier $\Bone$ remains an
+\emph{active threat} if zero $\Bzero$'s have appeared since, and an earlier $\Btwo$ remains active if
+at most one $\Bzero$ has appeared since. Let $s_1\in\{0,1,2\}$ record the minimum number of $\Rzero$'s seen since any active blue threat
+(capped at~$2$, with $s_1=2$ when no threat is active), and let $s_2\in\{0,1,2\}$ record the minimum
+number of $\Rzero$'s seen since any $\Btwo$ that has seen \emph{zero} $\Bzero$'s ($s_2=2$ if none). Because the
+second family of threats is a subset of the first, $0\le s_1\le s_2\le 2$ always holds; when a
+$\Bzero$ arrives, threats needing only one more $\Bzero$ expire while $\Btwo$'s with zero $\Bzero$'s
+now need one more $\Bzero$, shifting $s_2$ directly into $s_1$. Starting at $(2,2)$ (no active
+threats), the partial transition $\delta_{\mathrm{th}}((s_1,s_2),\sigma)$ is
+\begin{equation}\label{eq:threat-step}
+\begin{aligned}
+  \Bzero &:\; (s_1,s_2)\mapsto (s_2,2), &\qquad
+  \Rzero &:\; (s_1,s_2)\mapsto \bigl(\min(2,s_1+1),\,\min(2,s_2+1)\bigr),\\
+  \Bone  &:\; (s_1,s_2)\mapsto (0,s_2), &\qquad
+  \Rone  &:\; (s_1,s_2)\mapsto (s_1,s_2)\quad\text{if }s_1\ge 1\text{ (else reject)},\\
+  \Btwo  &:\; (s_1,s_2)\mapsto (0,0),   &\qquad
+  \Rtwo  &:\; (s_1,s_2)\mapsto (s_1,s_2)\quad\text{if }s_1\ge 2\text{ (else reject)},
+\end{aligned}
+\end{equation}
+which preserves $0\le s_1\le s_2\le 2$ and reaches $\binom{4}{2}=6$ states (\cref{fig:threat-dfa}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,
+  st/.style={circle,draw=black!75,thick,minimum size=9.2mm,inner sep=1pt,font=\footnotesize}]
+  % Symmetric zero-crossing planar embedding with wide interior corridors:
+  % outer triangle (2,2)-(0,0)-(1,1), center hub (1,2), left face (0,2), right face (0,1).
+  \node[st,fill=green!10]  (s22) at (-0.4,-2.15) {$2,2$};
+  \node[st,fill=red!8]     (s00) at ( 5.5, 3.45) {$0,0$};
+  \node[st,fill=orange!10] (s11) at (11.4,-2.15) {$1,1$};
+  \node[st,fill=blue!8]    (s12) at ( 5.5,-0.70) {$1,2$};
+  \node[st,fill=blue!8]    (s02) at ( 3.55, 0.25) {$0,2$};
+  \node[st,fill=orange!10] (s01) at ( 7.45, 0.25) {$0,1$};
+
+  % Start arrow
+  \draw[->,thick] (-1.45,-2.15) -- (s22);
+
+  \path[->,semithick]
+    % Exterior self-loops
+    (s22) edge[out=-115,in=-65,looseness=5.5]
+          node[below=1pt,font=\scriptsize] {$\Bzero,\Rzero,\Rone,\Rtwo$} (s22)
+    (s00) edge[out=115,in=65,looseness=5.5]
+          node[above=1pt,font=\scriptsize] {$\Bone,\Btwo$} (s00)
+    (s11) edge[out=-115,in=-65,looseness=5.5]
+          node[below=1pt,font=\scriptsize] {$\Rone$} (s11)
+
+    % Outer triangle boundary (curved well outward to leave wide room around (0,2) and (0,1))
+    (s22) edge[bend left=24]
+          node[above left=1pt,pos=0.50,font=\scriptsize] {$\Btwo$} (s00)
+    (s00) edge[bend left=30]
+          node[above right=1pt,pos=0.52,font=\scriptsize] {$\Rzero$} (s11)
+    (s11) edge[bend right=18]
+          node[below left=1pt,pos=0.27,font=\scriptsize] {$\Btwo$} (s00)
+    (s11) edge
+          node[below=2pt,pos=0.50,font=\scriptsize] {$\Rzero$} (s22)
+
+    % Center hub (1,2) transitions and self-loop into empty bottom triangle
+    (s12) edge[out=-108,in=-72,looseness=5.2]
+          node[below=1pt,font=\scriptsize] {$\Rone$} (s12)
+    (s12) edge
+          node[below=2pt,pos=0.52,font=\scriptsize] {$\Bzero,\Rzero$} (s22)
+    (s12) edge
+          node[right=2pt,pos=0.44,font=\scriptsize] {$\Btwo$} (s00)
+    (s11) edge
+          node[below=2pt,pos=0.46,font=\scriptsize] {$\Bzero$} (s12)
+
+    % Left interior vertex (0,2) transitions and self-loop
+    (s02) edge[out=162,in=124,looseness=4.8]
+          node[above left=-1pt,font=\scriptsize] {$\Bone$} (s02)
+    (s22) edge[bend left=10]
+          node[above left=0pt,pos=0.55,font=\scriptsize] {$\Bone$} (s02)
+    (s02) edge[bend left=10]
+          node[below right=-1pt,pos=0.36,font=\scriptsize] {$\Bzero$} (s22)
+    (s02) edge[bend left=11]
+          node[above left=0pt,pos=0.52,font=\scriptsize] {$\Btwo$} (s00)
+    (s00) edge[bend left=11]
+          node[below right=-1pt,pos=0.50,font=\scriptsize] {$\Bzero$} (s02)
+    (s02) edge[bend left=13]
+          node[above right=-1pt,pos=0.48,font=\scriptsize] {$\Rzero$} (s12)
+    (s12) edge[bend left=13]
+          node[below left=-1pt,pos=0.52,font=\scriptsize] {$\Bone$} (s02)
+
+    % Right interior vertex (0,1) transitions and self-loop
+    (s01) edge[out=56,in=18,looseness=4.8]
+          node[above right=-1pt,font=\scriptsize] {$\Bone$} (s01)
+    (s01) edge
+          node[above right=0pt,pos=0.52,font=\scriptsize] {$\Btwo$} (s00)
+    (s01) edge
+          node[below right=-1pt,pos=0.46,font=\scriptsize] {$\Bzero,\Rzero$} (s12)
+    (s11) edge
+          node[below left=0pt,pos=0.48,font=\scriptsize] {$\Bone$} (s01);
+\end{tikzpicture}
+\caption{The $6$-state threat automaton $\delta_{\mathrm{th}}$ on
+$\Sigma_2=\{\Bzero,\Bone,\Btwo,\Rzero,\Rone,\Rtwo\}$, starting at $(2,2)$. Omitted
+$\Rone/\Rtwo$ transitions reject: $\Rone$ is accepted when $s_1\ge 1$ ($(1,1),(1,2),(2,2)$), and
+$\Rtwo$ only at $(2,2)$.}\label{fig:threat-dfa}
+\end{figure}
+
+\begin{proposition}[Threat-tracker soundness]\label[proposition]{prop:threat-tracker}
+Every budget-valid word $w\in\Sigma_2^n$ is accepted by $\delta_{\mathrm{th}}$ starting from $(2,2)$.
+In particular, for every $\pi\in\Av_n(1324)$ with $\mathrm{col}=\mathrm{col}_{\mathrm{gr}}(\pi)$, the
+decorated value word $w_2(\pi,\mathrm{col})$ is accepted.
+\end{proposition}
+
+\begin{proof}
+Writing $\#\sigma(t_1,t)$ for occurrences of $\sigma$ in $w_{t_1+1}\cdots w_{t-1}$, we check by
+induction on $t\in\{0,\dots,n\}$ that $w_0\cdots w_{t-1}$ never rejects and reaches $(s_1,s_2)$
+satisfying:
+\begin{enumerate}[label=\textup{(I\arabic*)},leftmargin=2.4em,itemsep=1pt]
+\item\label{it:inv1} if $s_1<2$, some $t_1<t$ has $(w_{t_1}=\Bone,\;\#\Bzero(t_1,t)=0,\;\#\Rzero(t_1,t)=s_1)$
+or $(w_{t_1}=\Btwo,\;\#\Bzero(t_1,t)\le 1,\;\#\Rzero(t_1,t)=s_1)$;
+\item\label{it:inv2} if $s_2<2$, some $t_1<t$ has $(w_{t_1}=\Btwo,\;\#\Bzero(t_1,t)=0,\;\#\Rzero(t_1,t)=s_2)$.
+\end{enumerate}
+Both hold vacuously at $t=0$ ($(2,2)$). At step~$t$: $w_t=\Bzero$ moves to $(s_2,2)$, where any
+witness for $s_2<2$ gains one $\Bzero$ and establishes~\ref{it:inv1} for $s_1'=s_2$; $w_t=\Bone$
+and $w_t=\Btwo$ witness~\ref{it:inv1}, respectively~\ref{it:inv1}--\ref{it:inv2}, directly via $t_1=t$; and
+$w_t=\Rzero$ increments $\#\Rzero(t_1,\cdot)$ by~$1$ for every active witness. Finally, if
+$w_t=\Rone$ (resp.\ $\Rtwo$) arrived with $s_1=0$ (resp.\ $s_1\le 1$), invariant~\ref{it:inv1}
+would exhibit $t_1<t$ violating budget-validity on $(t_1,t)$; thus $s_1\ge 1$ (resp.\ $s_1=2$),
+so $\delta_{\mathrm{th}}$ accepts and preserves $(s_1,s_2)$. Applying
+\cref{prop:greedy-staircase,thm:budget-extrema} yields the second claim.
+\end{proof}
+
+\begin{example}[A length-$8$ permutation traced through the staircase and tracker]\label[example]{ex:running-staircase}
+Take $\pi=(6,1,5,7,4,0,3,2)\in\Av_8(1324)$ at positions $i=0,\dots,7$. On $B(0,8)$, the $213$
+triple $(6,5,7)$ gives highest ``$1$''-value $5$ ($y_{\mathrm{new}}=6$), colouring positions $0,3$
+(values $6,7$) \textbf{blue}. On $B(0,6)$, $(1,5,4)$ at $(1,2,4)$ gives leftmost ``$2$''-pivot
+$k_{\mathrm{piv}}=4$, colouring positions $1,2$ (values $1,5$) \textbf{red}. On $B(4,6)$,
+$(4,0,3,2)$ avoids $213$, colouring $4,5,6,7$ \textbf{blue} and yielding
+$\mathrm{col}=(\mathrm{B,R,R,B,B,B,B,B})$. The blue RL-maxima are positions $3,4,6,7$ ($\Bzero$),
+while position~$0$ (value~$6$, SW of value~$7$ at position~$3$) gets $\Bone$ and position~$5$
+(value~$0$, SW of values $3,2$ at positions $6,7$) gets $\Btwo$; on the red side, position~$1$
+(value~$1$) gets $\Rzero$ and position~$2$ (value~$5$, NE of value~$1$) gets $\Rone$. Reading in ascending value order $v=0,\dots,7$ gives
+$w_2(\pi,\mathrm{col})=\Btwo\Rzero\Bzero\Bzero\Bzero\Rone\Bone\Bzero$, on which
+$\delta_{\mathrm{th}}$ runs
+\[
+\begin{aligned}
+  (2,2)&\xrightarrow{\Btwo}(0,0)\xrightarrow{\Rzero}(1,1)\xrightarrow{\Bzero}(1,2)
+  \xrightarrow{\Bzero}(2,2)\\
+  &\xrightarrow{\Bzero}(2,2)\xrightarrow{\Rone}(2,2)
+  \xrightarrow{\Bone}(0,2)\xrightarrow{\Bzero}(2,2).
+\end{aligned}
+\]
+\end{example}
+
+%======================================================================
+\section{Domino compression, split-run weights, and lookahead-\texorpdfstring{$k$}{k} shuffle automata}\label{sec:automaton}
+%======================================================================
+
+\subsection{Compressing a staircase onto a domino}
+
+In a staircase-coloured permutation $(\pi,\mathrm{col})$, the blue and red values can interleave in
+complicated ways across $\{0,\dots,n-1\}$, yet our budget labels $\mathrm{dec}_2(\pi,\mathrm{col},i)$
+depend \emph{only} on relative heights within the blue points and relative heights within the red
+points separately. Following Bevan et al.~\cite{Bevan2020}, we separate this internal geometry from
+how the two colours interleave in value. A \emph{domino} of size~$n$ is a pair
+$\delta=(n_{\mathrm{red}},q)$ with $0\le n_{\mathrm{red}}\le n$ and $q\in\Av_n(1324)$ whose
+value-split colouring $\mathrm{col}_{\mathrm{dom}}(n_{\mathrm{red}},q)(i)=\mathrm{blue}$ for
+$q(i)\ge n_{\mathrm{red}}$ and $\mathrm{red}$ for $q(i)<n_{\mathrm{red}}$ has a $213$-avoiding blue
+top block and a $132$-avoiding red bottom block (condition~\ref{it:s3} holds automatically because
+every blue value exceeds every red value); write $\mathcal{D}_n$ for the set of dominoes of size~$n$.
+Given any staircase-coloured $(\pi,\mathrm{col})$ of size~$n$ with
+$n_{\mathrm{red}}=|\{j:\mathrm{col}(j)=\mathrm{red}\}|$, we record two pieces of data:
+\begin{enumerate}[leftmargin=2.2em,itemsep=1pt]
+\item the \emph{compressed domino permutation} $q_{\mathrm{dom}}(\pi,\mathrm{col})$, obtained by
+sliding all red values down to their relative ranks in $\{0,\dots,n_{\mathrm{red}}-1\}$ and all blue
+values up to $n_{\mathrm{red}}$ plus their relative ranks in $\{0,\dots,n-n_{\mathrm{red}}-1\}$; and
+\item the \emph{binary value-colour string} $\chi(\pi,\mathrm{col})\in\{\mathrm{blue},\mathrm{red}\}^n$,
+whose $v$-th entry records the colour $\mathrm{col}(\pi^{-1}(v))$ of value~$v$ in~$\pi$.
+\end{enumerate}
+
+\begin{lemma}[Domino compression and decoration invariance]\label[lemma]{lem:decor-invariance}
+For $\pi\in\Av_n(1324)$ and $\mathrm{col}$ satisfying \ref{it:s1}--\ref{it:s3}, put
+$n_{\mathrm{red}}=|\{j:\mathrm{col}(j)=\mathrm{red}\}|$ and
+$q=q_{\mathrm{dom}}(\pi,\mathrm{col})$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item $\delta=(n_{\mathrm{red}},q)\in\mathcal{D}_n$ with
+$\mathrm{col}_{\mathrm{dom}}(n_{\mathrm{red}},q)=\mathrm{col}$; and
+\item $\mathrm{dec}_2(q,\mathrm{col}_{\mathrm{dom}}(n_{\mathrm{red}},q),i)=\mathrm{dec}_2(\pi,\mathrm{col},i)$
+for every $0\le i<n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $q$ preserves strict relative value order within each colour separately, its blue and red
+subsequences remain $213$- and $132$-avoiding with $\mathrm{col}_{\mathrm{dom}}(n_{\mathrm{red}},q)
+=\mathrm{col}$, and same-colour budgets $p_{\mathrm{ne}},q_{\mathrm{sw}}$ are unchanged, giving~(ii).
+If $i_1<i_2<i_3<i_4$ formed a $1324$ in $q$ ($q(i_1)<q(i_3)<q(i_2)<q(i_4)$), then since
+$\Av(213)$ and $\Av(132)$ avoid $1324$ and every blue value of $q$ exceeds every red value, $i_1$
+must be red and $i_4$ blue. Moreover $(i_2,i_3)$ cannot be $(\mathrm{blue},\mathrm{blue})$ (a blue
+$213$ with $i_4$), $(\mathrm{red},\mathrm{red})$ (a red $132$ with $i_1$), or
+$(\mathrm{red},\mathrm{blue})$ (since $q(i_3)<q(i_2)$). Thus $i_1,i_3$ are red and $i_2,i_4$ are
+blue; order preservation within each colour gives $\pi(i_1)<\pi(i_3)$ and $\pi(i_2)<\pi(i_4)$, while
+\ref{it:s3} on $i_2<i_3$ gives $\pi(i_3)<\pi(i_2)$, producing a $1324$ in $\pi$.
+\end{proof}
+
+In any domino $\delta=(n_{\mathrm{red}},q)\in\mathcal{D}_n$, $w_2(q,\mathrm{col}_{\mathrm{dom}})$
+concatenates the \emph{lower red tape} $\ell(\delta)\in\{\Rzero,\Rone,\Rtwo\}^{n_{\mathrm{red}}}$
+(values $0,\dots,n_{\mathrm{red}}-1$, $\Rtwo\Rone$-free by \cref{lem:run-mono}) and the
+\emph{upper blue tape} $u(\delta)\in\{\Bzero,\Bone,\Btwo\}^{n-n_{\mathrm{red}}}$ (values
+$n_{\mathrm{red}},\dots,n-1$, $\Bone\Btwo$-free). For $\chi\in\{\mathrm{blue},\mathrm{red}\}^n$
+with $n_{\mathrm{red}}$ reds, write $\mathrm{shuf}(\chi,u(\delta),\ell(\delta))\in\Sigma_2^n$ for
+the interleaving of $u(\delta)$ and $\ell(\delta)$ selected by $\chi$, and let
+$\operatorname{validShuffles}_{M=2}(\delta)$ count those $\chi$ for which $\delta_{\mathrm{th}}$
+accepts $\mathrm{shuf}(\chi,u(\delta),\ell(\delta))$ from $(2,2)$.
+
+\begin{proposition}[Domino--shuffle injection]\label[proposition]{prop:domino-inj}
+For every $n\ge 0$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item $\pi\mapsto(\delta(\pi),\chi(\pi))$ under $\mathrm{col}=\mathrm{col}_{\mathrm{gr}}(\pi)$ is
+injective on $\Av_n(1324)$, with
+$w_2(\pi,\mathrm{col})=\mathrm{shuf}(\chi(\pi),u(\delta(\pi)),\ell(\delta(\pi)))$;
+\item summing over fibers gives
+\begin{equation}\label{eq:av-le-shuffles}
+  s_n(1324) \;\le\; \sum_{\delta\in\mathcal{D}_n} \operatorname{validShuffles}_{M=2}(\delta).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+From $\delta=(n_{\mathrm{red}},q)$ and $\chi$, each position $i$ has known colour and same-colour
+value rank $r\in\{q(i),q(i)-n_{\mathrm{red}}\}$, recovering $\pi(i)$ uniquely as the index of the
+$(r+1)$-st bit of that colour in $\chi$. By \cref{lem:decor-invariance}(ii), scanning values
+$v=0,\dots,n-1$ draws the next letter of $u(\delta)$ when $\chi_v=\mathrm{blue}$ and of
+$\ell(\delta)$ when $\chi_v=\mathrm{red}$, giving
+$\mathrm{shuf}(\chi(\pi),u(\delta(\pi)),\ell(\delta(\pi)))=w_2(\pi,\mathrm{col})$, which
+$\delta_{\mathrm{th}}$ accepts by \cref{prop:threat-tracker}.
+\end{proof}
+
+\begin{example}[Domino compression of \cref{ex:running-staircase}]\label[example]{ex:running-domino}
+For $\pi=(6,1,5,7,4,0,3,2)$ with $\mathrm{col}=(\mathrm{B,R,R,B,B,B,B,B})$ ($n_{\mathrm{red}}=2$),
+rank compression gives $\delta(\pi)=(2,(6,0,1,7,5,2,4,3))\in\mathcal{D}_8$, tapes
+$u(\delta)=\Btwo\Bzero\Bzero\Bzero\Bone\Bzero$ and $\ell(\delta)=\Rzero\Rone$, and
+$\chi(\pi)=\mathrm{B\,R\,B\,B\,B\,R\,B\,B}$, whose shuffle recovers $w_2(\pi,\mathrm{col})$.
+\end{example}
+
+\subsection{Pay-as-you-go split-run weights and lookahead-\texorpdfstring{$k$}{k} shuffle automata}
+
+Mapping each tape letter to its level $\mathrm{lv}\in\{0,1,2\}$, maximal contiguous blocks of
+nonzero letters (separated by $0$'s) are \emph{maximal internal runs}. Across $u(\delta)$ and
+$\ell(\delta)$, let $i(\delta)$ count internal points (level $1$ or~$2$), $r_1(\delta)$ count
+\emph{pure budget-$1$ runs} (all letters level~$1$), and $r_{2+}(\delta)$ count \emph{budget-$2+$
+runs} (at least one letter level~$2$). Because $0$-separated runs on a length-$L$ tape number at
+most $\lfloor\frac{L+1}{2}\rfloor$, every $\delta\in\mathcal{D}_n$ satisfies
+$r_1(\delta)+r_{2+}(\delta)\le\min(i(\delta),\lfloor\frac{n}{2}\rfloor+1)$ (in
+\cref{ex:running-domino}, $(i,r_1,r_{2+})=(3,2,1)$). Under the $M=1$ projection $2\mapsto 1$ that
+forgets budget multiplicity, $0$'s stay fixed so $(i,r_1,r_{2+})\mapsto(i,r_1+r_{2+},0)$.
+
+Fix $M\in\{1,2\}$, lookahead $k\ge 1$, and positive rationals $x=p_x/q_x$, $y_1=p_{y_1}/q_{y_1}$,
+$y_2=p_{y_2}/q_{y_2}$ ($y_1=y_2$ when $M=1$, writing $d_n^{(1)}(x,y,y):=d_n^{(1)}(x,y)$). To
+establish
+\[
+  \operatorname{validShuffles}_M(\delta)\,
+  x^{-i(\delta)} y_1^{-r_1(\delta)} y_2^{-r_{2+}(\delta)} \;\le\; C\,\lambda^n
+\]
+one shuffle step at a time, we carry two run-memory registers $b_p,r_p\in\{0,\dots,M\}$ recording
+the highest level seen so far in the currently open blue or red internal run ($0$ if none is open)
+and charge the step multipliers $w_B(b_p,u_1)$, $w_R(r_p,l_1)$ of \cref{tab:step-weights}. Opening
+an internal run at level~$1$ or~$2$ charges $(xy_1)^{-1}$ or $(xy_2)^{-1}$, and each subsequent
+point in an open run charges $x^{-1}$. On the red tape, a run opened at $\Rone$ is provisionally
+charged $y_1^{-1}$; if $\Rtwo$ appears before the next $\Rzero$, that step pays the upgrade factor
+$y_1/(xy_2)$ so that $(xy_1)^{-1}\cdot\frac{y_1}{xy_2}=x^{-2}y_2^{-1}$. On the blue tape no upgrade
+ever occurs because \cref{lem:run-mono}(i) forbids $1\to 2$; thus the $n$ step multipliers along
+$u(\delta)$ and $\ell(\delta)$ telescope to $x^{-i(\delta)}y_1^{-r_1(\delta)}y_2^{-r_{2+}(\delta)}$.
+
+\begin{table}[t]
+\centering
+\caption{Pay-as-you-go shuffle step multipliers $w_B(b_p,u_1)$ and $w_R(r_p,l_1)$ and updated run
+memories $b_p'=\mathrm{next}(b_p,u_1)$, $r_p'=\mathrm{next}(r_p,l_1)$ for $M=2$. Along any domino
+tapes $u(\delta),\ell(\delta)$, the product of all $n$ step multipliers equals
+$x^{-i(\delta)} y_1^{-r_1(\delta)} y_2^{-r_{2+}(\delta)}$.}\label{tab:step-weights}
+\smallskip
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccll@{}}
+\toprule
+Run mem. & Next & New mem. & Blue multiplier $w_B(b_p,u_1)$ & Red multiplier $w_R(r_p,l_1)$ \\
+\midrule
+$0,1,\text{ or }2$ & $0$ & $0$ & $1$ \;(close run / extremum) & $1$ \;(close run / extremum) \\
+$0$ & $1$ & $1$ & $(xy_1)^{-1}$ \;(open level-$1$ run) & $(xy_1)^{-1}$ \;(open tentative level-$1$ run) \\
+$1\text{ or }2$ & $1$ & $1\text{ or }2$ & $x^{-1}$ \;(continue open run) & $x^{-1}$ \;(continue open run) \\
+$0$ & $2$ & $2$ & $(xy_2)^{-1}$ \;(open level-$2$ run) & $(xy_2)^{-1}$ \;(open level-$2$ run) \\
+$1$ & $2$ & $2$ & \emph{impossible} (\cref{lem:run-mono}(i)) & $y_1/(xy_2)$ \;(upgrade $y_1\to y_2$ run) \\
+$2$ & $2$ & $2$ & $x^{-1}$ \;(continue level-$2$ run) & $x^{-1}$ \;(continue level-$2$ run) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{definition}[Canonical lookahead-$k$ shuffle states]\label[definition]{def:canon-state}
+Call a word over $\{0,1,2\}$ \emph{adjacent-$12$-free} (resp.\ \emph{adjacent-$21$-free}) if it
+contains no contiguous two-letter factor $(1,2)$ (resp.\ $(2,1)$)---adjacent letters, not a
+scattered subsequence---reflecting \cref{lem:run-mono}. A raw
+lookahead-$k$ state is $q=(s_1,s_2,b_p,r_p,W_u,W_\ell)$ with $0\le s_1\le s_2\le 2$,
+$b_p,r_p\in\{0,\dots,M\}$, adjacent-$12$-free $W_u=(u_1,\dots,u_k)\in\{0,\dots,M\}^k$, and
+adjacent-$21$-free $W_\ell=(l_1,\dots,l_k)\in\{0,\dots,M\}^k$ (tapes with fewer than $k$ remaining
+letters are right-padded with $0$'s). Its \emph{canonicalization}
+$\mathrm{canon}_M(q)=(s_1',s_2',b_p',r_p',W_u,W_\ell)$ strips dead run history:
+(1)~set $b_p'=0$ if $u_1=0$, set $b_p'=1$ if $u_1=1$ and $b_p=2$ (since adjacent-$12$-freeness
+prevents any later $2$ before the next $0$, so remaining letters in the run pay $x^{-1}$ either
+way), and $b_p'=b_p$ otherwise;
+(2)~set $r_p'=0$ if $l_1=0$, else $r_p'=r_p$ (keeping $r_p=2$ distinct from $1$ when $l_1=1$, since
+a later $2$ in the red run pays $x^{-1}$ vs.\ $y_1/(xy_2)$); and
+(3)~for $M=1$, collapse $(s_1,s_2)$ to $(0,2)$ if $s_1=0$ and $(2,2)$ if $s_1\ge 1$.
+\end{definition}
+
+From $q=(s_1,s_2,b_p,r_p,W_u,W_\ell)$, a \emph{blue move} (always legal) consumes $u_1$ with weight
+$w_B(b_p,u_1)$, steps $(s_1,s_2)$ by $\mathsf{B}_{u_1}$, shifts $W_u$ to
+$(u_2,\dots,u_k,u_{\mathrm{next}})$ over all $u_{\mathrm{next}}\in\{0,\dots,M\}$ with
+$(u_k,u_{\mathrm{next}})\ne(1,2)$, and canonicalizes to form $\mathrm{Next}_B(q)$. A \emph{red move}
+is legal ($\mathrm{redAllowed}(q)$) iff $\delta_{\mathrm{th}}((s_1,s_2),\mathsf{R}_{l_1})$ accepts,
+consuming $l_1$ with weight $w_R(r_p,l_1)$, stepping $(s_1,s_2)$ by $\mathsf{R}_{l_1}$, and shifting
+$W_\ell$ over $(l_k,l_{\mathrm{next}})\ne(2,1)$ to form $\mathrm{Next}_R(q)$. Clearing denominators
+by $D_w=p_x p_{y_1} q_{y_1} p_{y_2}$ makes every state inequality exact integer arithmetic.
+
+To bound $n$-step weighted shuffle sums uniformly over all dominoes without floating-point matrix
+eigenvalues, we assign a positive integer potential $\kappa(q)>0$ to each lookahead state $q$ so that
+one blue-or-red shuffle step out of~$q$ (taking the worst-case incoming letter at the far right of
+the lookahead window) produces total weight at most $\lambda\,\kappa(q)$---a finite-graph
+Collatz--Wielandt inequality ($T\kappa\le\lambda\kappa$ for $\kappa>0$, certifying per-step growth
+at most~$\lambda$):
+
+\begin{theorem}[Weighted Collatz--Wielandt transfer theorem]\label{thm:cw-transfer}
+Fix $M\in\{1,2\}$, $k\ge 1$, positive rationals $x,y_1,y_2$ \textup{(}$y_1=y_2$ if $M=1$\textup{)},
+and $\lambda>0$. Suppose a finite set $Q$ of canonical lookahead-$k$ states and a potential
+$\kappa:Q\to\mathbb{Z}_{>0}$ with $0<\kappa_{\min}\le\kappa(q)\le\kappa_{\max}$ satisfy:
+\begin{enumerate}[label=\textup{(C\arabic*)},leftmargin=2.5em,itemsep=2pt]
+\item\label{it:c1} $\mathrm{canon}_M(2,2,0,0,W_u,W_\ell)\in Q$ for every adjacent-$12$-free $W_u$
+and adjacent-$21$-free $W_\ell$ in $\{0,\dots,M\}^k$; and
+\item\label{it:c2} for every $q\in Q$, $\mathrm{Next}_B(q)\subseteq Q$,
+$\mathrm{Next}_R(q)\subseteq Q$ when $\mathrm{redAllowed}(q)$, and
+\begin{equation}\label{eq:cw-ineq}
+  w_B(b_p,u_1)\!\max_{q'\in\mathrm{Next}_B(q)}\!\kappa(q')
+  + \mathbf{1}_{\mathrm{redAllowed}(q)}\, w_R(r_p,l_1)\!\max_{q''\in\mathrm{Next}_R(q)}\!\kappa(q'')
+  \;\le\; \lambda\,\kappa(q).
+\end{equation}
+\end{enumerate}
+Then for every $n\ge 0$ and every $\delta\in\mathcal{D}_n$,
+\begin{equation}\label{eq:dom-shuf-bound}
+  \operatorname{validShuffles}_M(\delta) \;\le\;
+  \frac{\kappa_{\max}}{\kappa_{\min}}\,\lambda^n\, x^{i(\delta)} y_1^{r_1(\delta)} y_2^{r_{2+}(\delta)},
+\end{equation}
+and summing over $\mathcal{D}_n$ via \cref{prop:domino-inj} yields, for all $n\ge 0$,
+\begin{equation}\label{eq:all-n-cw}
+  s_n(1324) \;\le\; \frac{\kappa_{\max}}{\kappa_{\min}}\,\lambda^n\, d_n^{(M)}(x,y_1,y_2).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $\delta\in\mathcal{D}_n$ with level tapes $u^0$ (adjacent-$12$-free) and $\ell^0$
+(adjacent-$21$-free, collapsed via $2\mapsto 1$ if $M=1$). For suffixes $u$ (adjacent-$12$-free,
+length~$a$) and $\ell$ (adjacent-$21$-free, length~$b$), threat state $(s_1,s_2)$, and memories
+$(b_p,r_p)$, let $S(s_1,s_2,u,\ell)$ count accepted interleavings from $(s_1,s_2)$, let
+$\Pi_B(b_p,u)$ and $\Pi_R(r_p,\ell)$ be the remaining products of $w_B^{-1}$ and $w_R^{-1}$, and put
+$q(s_1,s_2,b_p,r_p,u,\ell):=\mathrm{canon}_M(s_1,s_2,b_p,r_p,\mathrm{pad}_k(u),\mathrm{pad}_k(\ell))$.
+By \cref{def:canon-state}, replacing $(b_p,r_p)$ by $(b_p',r_p')$ leaves $\Pi_B(b_p,u)$ and
+$\Pi_R(r_p,\ell)$ invariant.
+
+We show by induction on $m=a+b\ge 0$ that $q=q(s_1,s_2,b_p,r_p,u,\ell)\in Q$ implies
+\begin{equation}\label{eq:ind-claim}
+  \kappa_{\min}\, S(s_1,s_2,u,\ell) \;\le\;
+  \kappa(q)\,\lambda^{a+b}\,\Pi_B(b_p,u)\,\Pi_R(r_p,\ell).
+\end{equation}
+At $m=0$, $S=\Pi_B=\Pi_R=1$ and $\kappa_{\min}\le\kappa(q)$. For $m>0$, if $a\ge 1$ ($u=u_1 u'$),
+both adjacent-$12$-freeness of $u$ and $0$-padding ensure $(u_k,u_{\mathrm{next}})\ne(1,2)$, so
+$q_B=q(\delta_{\mathrm{th}}((s_1,s_2),\mathsf{B}_{u_1}),\mathrm{next}(b_p',u_1),r_p,u',\ell)\in
+\mathrm{Next}_B(q)\subseteq Q$; using $\Pi_B(b_p,u)=w_B(b_p',u_1)^{-1}\Pi_B(\mathrm{next}(b_p',u_1),u')$,
+the induction hypothesis bounds blue-first shuffles by
+\[
+\begin{aligned}
+  \kappa_{\min}\, S\bigl(\delta_{\mathrm{th}}((s_1,s_2),\mathsf{B}_{u_1}),u',\ell\bigr)
+  &\;\le\; w_B(b_p',u_1)\!\max_{q'\in\mathrm{Next}_B(q)}\!\kappa(q')\\
+  &\qquad\cdot \lambda^{a+b-1}\Pi_B(b_p,u)\Pi_R(r_p,\ell)
+\end{aligned}
+\]
+(which holds trivially if $a=0$). Symmetrically, when $b\ge 1$ and $\mathrm{redAllowed}(q)$ holds
+($\ell=l_1\ell'$), adjacent-$21$-freeness and $0$-padding give $q_R\in\mathrm{Next}_R(q)\subseteq Q$ and
+bound red-first shuffles by $w_R(r_p',l_1)\max_{q''\in\mathrm{Next}_R(q)}\kappa(q'')\,
+\lambda^{a+b-1}\Pi_B(b_p,u)\Pi_R(r_p,\ell)$. Summing both branches and applying~\eqref{eq:cw-ineq}
+closes the induction. Evaluating~\eqref{eq:ind-claim} at $(2,2,0,0,u^0,\ell^0)\in Q$ (by~\ref{it:c1},
+with $\Pi_B(0,u^0)\Pi_R(0,\ell^0)=x^{i(\delta)}y_1^{r_1(\delta)}y_2^{r_{2+}(\delta)}$)
+gives~\eqref{eq:dom-shuf-bound} and~\eqref{eq:all-n-cw}.
+\end{proof}
+
+\begin{remark}[State compression and pullback verification]\label[remark]{rem:moore-quotient}
+Compared with the $>13{,}000$-state unreduced $6$-letter graph noted
+in~\cite[Section~6]{Brignall2026}, forbidding adjacent $(1,2)$ on $W_u$ and $(2,1)$ on $W_\ell$
+($21$ vs.\ $27$ windows per tape at $k=3$) plus dead-history canonicalization
+(\cref{def:canon-state}) cuts the reachable $M=2,k=3$ graph to $5{,}199$ canonical states ($21{,}295$
+edges). Inside \code{sw1324\_solver.cpp}, iterative partition refinement (Moore bisimulation,
+merging states with identical step weights $(w_B,\mathrm{redAllowed},w_R)$ and transition sets)
+collapses those $5{,}199$ states to $3{,}451$ equivalence classes, on which we compute and round an
+$11$-digit integer potential $\widehat{\kappa}(C)\le 10^{11}$ before pulling it back via
+$\kappa(q):=\widehat{\kappa}(C(q))$ so both Lean~4 and \code{sw1324\_checker.cpp}
+verify~\eqref{eq:cw-ineq} directly on the $5{,}199$ states without trusting the quotienter.
+\end{remark}
+
+%======================================================================
+\section{Catalytic arch equations, algebraic elimination, and singularity exclusion for \texorpdfstring{$D_2(z)$}{D2(z)}}\label{sec:catalytic}
+%======================================================================
+
+Because~\eqref{eq:lean-m2k3} bounds $s_n(1324)\le C\lambda^n d_n^{(2)}(\frac{558}{763},
+\frac{414}{497},\frac{558}{763})$ with shuffle factor $\lambda\approx 2.36738$, proving
+$L(1324)\le\lambda/z_0\approx 13.08054$ follows once we show that the weighted domino generating
+function $D_2(z)=\sum_{n\ge 0}d_n^{(2)}(\frac{558}{763},\frac{414}{497},\frac{558}{763})\,z^n$
+converges past $z_0:=\frac{90492578381}{500000000000}$ (so $\limsup_{n\to\infty}(d_n^{(2)})^{1/n}\le
+1/z_0\approx 5.52532$). Counting dominoes directly by permutation entries is awkward because
+inserting a new point shifts values, so we pass to the noncrossing arch representation of Bevan et
+al.~\cite[Propositions~3.2 and~3.3]{Bevan2020} (see~\cite[Section~3.1]{Brignall2026}), which builds
+dominoes left to right one vertex at a time.
+
+\subsection{Clean vs.\ spoiled arch chains and the catalytic system at \texorpdfstring{$y_2=x$}{y2 = x}}\label{subsec:arch-eqs}
+
+Place $n$ vertices $0,\dots,n-1$ along a horizontal baseline to represent a domino
+$\delta=(n_{\mathrm{red}},q)\in\mathcal{D}_n$: join $i<j$ by an \emph{upper arc} above the line
+whenever $q(j)=q(i)+1$ with $q(i)\ge n_{\mathrm{red}}$ (consecutive blue values rising left to
+right), join $i<j$ by a \emph{lower arc} below the line whenever $q(j)=q(i)+1$ with
+$q(j)<n_{\mathrm{red}}$ (consecutive red values rising left to right), and colour each isolated
+vertex blue or red. By~\cite[Propositions~3.2 and~3.3]{Bevan2020}, avoiding $213$ on top, $132$ on
+bottom, and $1324$ overall corresponds bijectively to arch diagrams with noncrossing upper arcs,
+noncrossing lower arcs, at most one left and one right arc endpoint at each vertex, and no
+interlocking lower--upper pair $i_{\mathrm{red}}<i_{\mathrm{blue}}<j_{\mathrm{red}}<j_{\mathrm{blue}}$
+with lower arc $i_{\mathrm{red}}\smile j_{\mathrm{red}}$ and upper arc
+$i_{\mathrm{blue}}\frown j_{\mathrm{blue}}$.
+
+Left endpoints of upper arcs are internal blue points (not blue RL-maxima), right endpoints of lower
+arcs are internal red points (not red LR-minima), and maximal connected chains of $r\ge 1$ arcs
+correspond to maximal internal runs of length~$r$. We call a chain \emph{clean} if its internal run
+is pure budget-$1$ (each internal point is dominated by a single same-colour extremum, enclosing no
+extra same-colour vertices), and \emph{spoiled} otherwise (budget-$2+$; \cref{fig:arch-example}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.28cm,y=1.15cm,>=Latex]
+  % Baseline
+  \draw[black!30,thin] (-0.35,0) -- (7.35,0);
+
+  % Upper clean arc 0 -> 3 (values 6 -> 7)
+  \draw[blue!75!black,very thick] (0,0) to[out=64,in=116]
+    node[above=2pt,font=\scriptsize] {clean upper chain ($\Bone$, weight $x y_1$)} (3,0);
+
+  % Upper spoiled arc 5 -> 7 (values 2 -> 3), enclosing blue pos 6
+  \draw[blue!75!black,very thick,dashed] (5,0) to[out=64,in=116]
+    node[above=2pt,font=\scriptsize] {spoiled upper chain ($\Btwo$, weight $x y_2$)} (7,0);
+
+  % Lower clean arc 1 -> 2 (values 0 -> 1)
+  \draw[red!75!black,very thick] (1,0) to[out=-82,in=-98,looseness=2.15]
+    node[below=5pt,font=\scriptsize] {clean lower chain ($\Rone$, weight $x y_1$)} (2,0);
+
+  % Blue vertices at 0,3,4,5,6,7 (labels stacked cleanly below baseline)
+  \foreach \pos/\val/\dec in {0/6/\Bone, 3/7/\Bzero, 4/5/\Bzero, 5/2/\Btwo, 6/4/\Bzero, 7/3/\Bzero} {
+    \fill[blue!75!black] (\pos,0) circle (2.6pt);
+    \node[below=3pt,font=\scriptsize,blue!75!black] at (\pos,0) {$q(\pos)=\val$};
+    \node[below=13pt,font=\scriptsize,black!75] at (\pos,0) {($\dec$)};
+  }
+  % Red vertices at 1,2 (labels stacked cleanly above baseline inside 0->3 arch)
+  \foreach \pos/\val/\dec in {1/0/\Rzero, 2/1/\Rone} {
+    \fill[red!75!black] (\pos,0) circle (2.6pt);
+    \node[above=2pt,font=\scriptsize,red!75!black] at (\pos,0) {$q(\pos)=\val$};
+    \node[above=11pt,font=\scriptsize,black!75] at (\pos,0) {($\dec$)};
+  }
+\end{tikzpicture}
+\caption{Arch representation of $\delta=(2,(6,0,1,7,5,2,4,3))\in\mathcal{D}_8$ from
+\cref{ex:running-domino}. Upper arc $0\frown 3$ encloses only red vertices $1,2$, forming a pure
+budget-$1$ run ($\Bone$); upper arc $5\frown 7$ encloses blue vertex~$6$, spoiling it into a
+budget-$2+$ run ($\Btwo$).}\label{fig:arch-example}
+\end{figure}
+
+\begin{lemma}[Arch characterization of pure budget-$1$ runs]\label[lemma]{lem:clean-chain}
+Let $\delta=(n_{\mathrm{red}},q)\in\mathcal{D}_n$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item A maximal connected lower chain $a_0<\cdots<a_r$ ($r\ge 1$) of red values $u,\dots,u+r$
+($u+r<n_{\mathrm{red}}$) has $a_0$ a red LR-minimum and $a_1,\dots,a_r$ a maximal internal run of
+$\ell(\delta)$, which is pure budget-$1$ \textup{(}$q_{\mathrm{sw}}(a_s)=1$ for $1\le s\le r$\textup{)}
+iff no red vertex outside $\{a_0,\dots,a_r\}$ lies in $(a_0,a_r)$.
+\item A maximal connected upper chain $b_0<\cdots<b_r$ ($r\ge 1$) of blue values $w,\dots,w+r$
+($w\ge n_{\mathrm{red}}$) has $b_r$ a blue RL-maximum and $b_0,\dots,b_{r-1}$ a maximal internal
+run of $u(\delta)$, which is pure budget-$1$ \textup{(}$p_{\mathrm{ne}}(b_s)=1$ for $0\le s<r$\textup{)}
+iff no blue vertex outside $\{b_0,\dots,b_r\}$ lies in $(b_0,b_r)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), we verify three points:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item \emph{LR-minima and maximal runs:} If $u=0$, $a_0$ is trivially a red LR-minimum; if $u\ge 1$,
+maximality of the chain implies value $u-1$ is not joined to $a_0$ and hence lies at some $b>a_0$, so
+no red $j<a_0$ can satisfy $q(j)<u$ without $(j,a_0,b)$ forming a red $132$. Thus $a_0$ is a red
+LR-minimum, and $a_1,\dots,a_r$ (sitting northeast of $a_0$) are internal. If $u+r+1<n_{\mathrm{red}}$,
+maximality places value $u+r+1$ at some $c<a_r$; in fact $c<a_0$ (else $(a_0,c,a_r)$ is a red $132$),
+and repeating the previous check shows $c$ is a red LR-minimum, so $a_1,\dots,a_r$ is a maximal
+internal run. Conversely, any maximal internal red run of values $u+1,\dots,u+r$ has value~$u$ at
+some $a_0<a_1:=q^{-1}(u+1)$ (else $(w,a_1,q^{-1}(u))$ is a red $132$ for any red LR-minimum $w$
+southwest of $a_1$), forming a maximal lower chain $a_0<\cdots<a_r$.
+\item \emph{Enclosed red values:} Every red $j<a_0$ has $q(j)>u+r$, while every red vertex in
+$S:=\{j\in(a_0,a_r)\setminus\{a_1,\dots,a_{r-1}\}:q(j)<n_{\mathrm{red}}\}$ must have $q(j)<u$ (else
+$(a_0,j,a_r)$ is a red $132$).
+\item \emph{Cleanliness vs.\ $q_{\mathrm{sw}}$:} Since $q_{\mathrm{sw}}(a_s)$ counts red LR-minima
+strictly southwest of $a_s$, $S=\varnothing$ leaves $a_0$ as the unique red LR-minimum southwest of
+each $a_s$ ($q_{\mathrm{sw}}(a_s)=1$). Conversely, if $S\ne\varnothing$, the minimum-value index
+$j^\star\in S$ is smaller than all red entries left of $j^\star$, making $j^\star$ a second red
+LR-minimum southwest of $a_r$ ($q_{\mathrm{sw}}(a_r)\ge 2$).
+\end{itemize}
+Part~(ii) follows by rotating the permutation matrix through $180^\circ$, $(i,v)\mapsto(n-1-i,n-1-v)$,
+which bijects $\mathcal{D}_n$ onto itself and swaps upper blue chains with lower red chains.
+\end{proof}
+
+\paragraph{Single-catalytic-variable collapse at $y_2=x$.}
+Scan an arch system left to right at cuts with \emph{zero open upper arcs} and $m\ge 0$ nested open
+lower arcs, marked by $v^m$ (here $v$ is a \emph{catalytic variable}: an auxiliary variable needed to
+write the open-arch recursion even though our target series $D_2(z)$ evaluates at $v=0$, where no
+arcs remain open). By \cref{lem:clean-chain}(i), placing any red vertex outside a lower chain spoils
+that chain permanently, so \emph{at most the innermost open lower chain can still be clean; all
+$m-1$ outer open lower chains are already spoiled}. Choosing the weight slice $y_2=x$ avoids needing
+separate variables for each open chain: opening a chain pays~$x$, each middle vertex pays~$x$, and
+closing pays~$x$ if spoiled or $y_1$ if clean---so the bonus $(y_1-x)$ enters solely on clean
+closings.
+
+Let $L(v)=L_{\mathrm{ok}}(v)+L_c(v)$ count \emph{pure-lower} prefixes (no blue vertices), where
+$L_c(v)$ marks those whose innermost open lower chain is clean ($L_c(0)=0$) and
+$U(z):=L(0)=L_{\mathrm{ok}}(0)$ counts closed pure-lower (and, by $180^\circ$ rotation, closed
+pure-upper) arch systems. Likewise, let $A(v)=A_{\mathrm{ok}}(v)+A_c(v)$ count all prefixes with
+zero open upper arcs ($A_c(0)=0$), so $A(0)=D_2(z)$.
+
+\begin{proposition}[Catalytic arch system at $y_2=x$]\label[proposition]{prop:catalytic-system}
+Fix $x,y_1>0$ and put $y_2=x$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+\item $U(z)=L(0)$ satisfies $Q_U(U(z),z)=0$, where
+\begin{equation}\label{eq:QU}
+  Q_U(U,z) \;:=\; \bigl((y_1-1)x^2 z^3 + x z^2 - x z\bigr)U^2
+  + \bigl((1-y_1)x z^2 - z + 1\bigr)U + (x z - 1),
+\end{equation}
+and $L(v)=L_{\mathrm{num}}(v)/L_{\mathrm{den}}(v)$, $L_c(v)=\frac{xvz}{1-xz}L(v)$ with
+\begin{align}
+  L_{\mathrm{num}}(v) &:= (1-xz)\bigl(v - xz(1+v)U(z)\bigr), \label{eq:Lnum}\\
+  L_{\mathrm{den}}(v) &:= v(1-xz) - vz(1+x+xv)(1-xz) - xz\bigl(1-xz(1+v)\bigr) - y_1 xv z^2. \label{eq:Lden}
+\end{align}
+\item With $G_A(v):=\frac{xz A(v)}{1-xz A(v)}$, $G_L(v):=\frac{xz L(v)}{1-xz L(v)}$, and
+$G_{L,c}(v):=\frac{xz L_c(v)}{(1-xz)(1-xz L(v))}$, the series $A_c(v)$ and $A(v)$ satisfy
+\begin{align}
+  A_c(v) &= xvz A(v) + (1+x)z A_c(v) + xz\,G_A(v)A_c(v)\nonumber\\
+    &\quad + \frac{x^2 z^2 U(z) A_c(v)}{(1-xz U(z))(1-xz A(v))}\nonumber\\
+    &\quad + (y_1-x)\!\left(z A(v) G_{L,c}(v) + \frac{x z^2}{1-xz} A_c(v)\right), \label{eq:Ac-func}\\[3pt]
+  A(v) &= 1 + (2+xv)z A(v) + xz A(v) G_A(v) + (y_1-x)z A(v) G_L(v)\nonumber\\
+    &\quad + xz\!\left(1+\frac{1}{v}\right)\!\bigl(A(v)-D_2(z)\bigr)
+      + \frac{(y_1-x)z}{v} A_c(v). \label{eq:At-func}
+\end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(i).} In a nonempty pure-lower prefix, the rightmost red vertex is: (a)~isolated ($z L(v)$
+into $L_{\mathrm{ok}}$); (b)~a left endpoint opening a new clean innermost chain ($xvz L(v)$ into
+$L_c$); (c)~a middle vertex continuing the innermost chain ($xz(L_{\mathrm{ok}}(v)-U(z))$ into
+$L_{\mathrm{ok}}$ and $xz L_c(v)$ into $L_c$); or (d)~a right endpoint closing the innermost chain,
+leaving any outer open chain spoiled ($\frac{xz}{v}(L_{\mathrm{ok}}(v)-U(z))+\frac{y_1 z}{v}L_c(v)$
+into $L_{\mathrm{ok}}$). Thus $L_c(v)=xvz L(v)+xz L_c(v)=\frac{xvz}{1-xz}L(v)$, and summing $1$ plus
+(a)--(d) clears $(1-xz)v$ to give $L_{\mathrm{den}}(v)L(v)=L_{\mathrm{num}}(v)$ identically in
+$\mathbb{Q}[v][[z]]$. Substituting the unique formal power series $V_0(z)=xz+O(z^2)$ that makes the
+denominator $L_{\mathrm{den}}(V_0(z))$ vanish must also make the numerator $L_{\mathrm{num}}(V_0(z))$
+vanish (the ``kernel method''~\cite[Theorem~2]{BousquetMelouJehanne2006}), giving
+$V_0=\frac{xz U}{1-xz U}$ and hence $Q_U(U(z),z)=0$.
+
+\emph{Part~(ii).} For general prefixes counted by $A(v)$, a red rightmost vertex contributes the
+exact same four transitions as in~(i), while an isolated blue vertex preserves open lower arcs and
+cleanliness ($z A_c(v)$ to $A_c$, $z A_{\mathrm{ok}}(v)$ to $A_{\mathrm{ok}}$). When the rightmost
+vertex closes a maximal upper chain $b_0<\cdots<b_r$ ($r\ge 1$), upper noncrossing and maximality keep
+every upper arc touching $P_i:=(b_{i-1},b_i)$ ($b_{-1}:=-1$) inside $P_i$, while non-interlocking bars
+any lower arc left-open in $P_i$ ($i<r$) from closing by $b_r$ (which would cross some $b_t$, $i<t\le r$,
+interlocking $b_{t-1}\frown b_t$); thus the prefix decomposes uniquely into $(P_0,b_0,\dots,P_r,b_r)$
+with zero open upper arcs per $P_i$ and additive open lower-arc counts
+(cf.~\cite[Proposition~3.2]{Brignall2026}). Charging provisional upper
+weight $y_2=x$ gives $\sum_{r\ge 1}x^{r+1}z^{r+1}A(v)^{r+1}=xz A(v)G_A(v)$; by
+\cref{lem:clean-chain}(ii), the upper chain is pure budget-$1$ iff $P_1,\dots,P_r$ contain no blue
+vertices (each counted by $L(v)$), adding $(y_1-x)\sum_{r\ge 1}x^r z^{r+1}A(v)L(v)^r=(y_1-x)z A(v)G_L(v)$
+and yielding~\eqref{eq:At-func}.
+
+To isolate the clean part $A_c(v)$ of those upper-chain terms: if no $P_i$ contains a red vertex then
+no lower arc is open ($0$ to $A_c(v)$); otherwise, for $s:=\max\{i:P_i\text{ has a red vertex}\}$,
+$P_{s+1},\dots,P_r$ are red-free (each counted by $U(z)$, or~$1$ if blue-free, neither opening nor
+spoiling lower arcs) while $P_s$ spoils all lower arcs left-open by $P_0,\dots,P_{s-1}$
+(\cref{lem:clean-chain}(i)), so the prefix ends clean iff $P_s$ itself ends clean ($A_c(v)$, or $L_c(v)$
+when $s\ge 1$ in the blue-free correction). Using $\sum_{r\ge 1}\alpha^r\sum_{s=0}^r\beta^s\gamma^{r-s}=
+\frac{\alpha\beta}{1-\alpha\beta}+\frac{\alpha\gamma}{(1-\alpha\gamma)(1-\alpha\beta)}$ at
+$(\alpha,\beta,\gamma)=(xz,A(v),U(z))$ gives
+$xz G_A(v)A_c(v)+\frac{x^2 z^2 U(z)A_c(v)}{(1-xz U(z))(1-xz A(v))}$, while the blue-free $(y_1-x)$
+correction over $s=0$ ($A_c(v)$) and $1\le s\le r$ ($A(v)L(v)^{s-1}L_c(v)$) sums to
+$(y_1-x)(\frac{xz^2}{1-xz}A_c(v)+z A(v)G_{L,c}(v))$, giving~\eqref{eq:Ac-func} (cross-checked in
+\code{sw1324\_checker.cpp} against all $61{,}417$ dominoes of size $n\le 8$).
+\end{proof}
+
+\subsection{Eliminating the catalytic variable in characteristic~\texorpdfstring{$0$}{0}}\label{subsec:char0-elim}
+
+Equations~\eqref{eq:Ac-func}--\eqref{eq:At-func} couple $D_2(z)=A(0)$ to $A(v)$ and $A_c(v)$
+through~$v$. We eliminate $v$, $A(v)$, and $A_c(v)$ directly in characteristic~$0$ (exact arithmetic
+over $\mathbb{Z}$ and $\mathbb{Q}$, rather than modulo primes) in three algebraic stages: Stage~1
+solves the linear equation~\eqref{eq:Ac-func} for $A_c(v)$ to leave one polynomial relation
+$\widehat{P}_2(A(v),D_2(z),v,U(z),z)=0$; Stage~2 evaluates at the stationary series $v=V(z)$ where
+$\partial_X\widehat{P}_2=0$, producing three polynomial equations in $X(z)=A(V(z))$ and $V(z)$; and
+Stage~3 eliminates $X(z)$ and $V(z)$ using integer polynomial remainders (\emph{pseudo-divisions}:
+ordinary polynomial long division after multiplying by powers of the leading coefficient so every
+step stays in $\mathbb{Z}[z,U,v]$) to certify $R_K(D_2(z),U_+(z),z)=0$.
+
+\paragraph{Stage 1: Linear cancellation modulo $Q_U(U,z)=0$.}
+In $G_L(v)$ and $G_{L,c}(v)$, the denominator $M_L(v):=L_{\mathrm{den}}(v)-xz L_{\mathrm{num}}(v)$
+satisfies the polynomial identity in $\mathbb{Q}[x,y_1,z,U,v]$:
+\begin{equation}\label{eq:linear-cancel}
+  U(1-xz U)\,M_L(v) \;-\; L_{\mathrm{num}}(v)\bigl((1-xz U)^2 - xz U v\bigr)
+  \;=\; v\, Q_U(U,z).
+\end{equation}
+On $Q_U(U(z),z)=0$, $L_{\mathrm{num}}(v)$ cancels out of $M_L(v)$, reducing both kernels to the
+\emph{linear} denominator $K_u(v):=(1-xz U(z))^2-xz U(z)v$: with $c:=1-xz$,
+$G_L(v)=\frac{xz U(z)(1-xz U(z))}{K_u(v)}$ and $G_{L,c}(v)=\frac{x^2 z^2 v U(z)(1-xz U(z))}{c^2 K_u(v)}$.
+Solving the linear equation~\eqref{eq:Ac-func} for $A_c(v)=v\frac{N_{A_c}(A(v),v)}{K_u(v)D_{A_c}(A(v))}$
+with
+\begin{align}
+  D_{A_c}(X) &:= c^2(1-xz U)(1-xz X)\bigl(1-(1+x)z\bigr) - c^2 x^2 z^2\bigl((1-xz U)X + U\bigr)\nonumber\\
+    &\qquad - (y_1-x)x z^2 c(1-xz U)(1-xz X), \label{eq:DAc}\\
+  N_{A_c}(X,v) &:= xz X(1-xz X)\Bigl(c^2(1-xz U)K_u(v) + (y_1-x)x z^2 U(1-xz U)^2\Bigr), \label{eq:NAc}
+\end{align}
+substituting $A_c(v)/v$ into~\eqref{eq:At-func}, and clearing $v K_u(v)(1-xz X)D_{A_c}(X)$ (where
+$K_u(v)$, $1-xz A(v)$, and $D_{A_c}(A(v))$ all have constant term~$1$ at $z=0$, hence are units in
+$\mathbb{Q}[v][[z]]$) yields
+$\widehat{P}_2(A(v),D_2(z),v,U(z),z)=0$, where ($\deg_X=3$, $\deg_Y=1$, $\deg_v=3$)
+\begin{align}
+  \widehat{P}_2(X,Y,v,U,z) &:= v K_u(v)(1-xz X)D_{A_c}(X)\bigl(1 + ((2+xv)z - 1)X\bigr)\nonumber\\
+    &\quad + v K_u(v) D_{A_c}(X) x^2 z^2 X^2\nonumber\\
+    &\quad + v(1-xz X)D_{A_c}(X)(y_1-x)x z^2 U(1-xz U)X\nonumber\\
+    &\quad + xz(1+v)(X-Y)K_u(v)(1-xz X)D_{A_c}(X)\nonumber\\
+    &\quad + v(1-xz X)(y_1-x)z\,N_{A_c}(X,v). \label{eq:P2-hat}
+\end{align}
+
+\paragraph{Stage 2: Stationary-point differentiation in $\mathbb{Q}[[z]]$.}
+At $(x,y_1,y_2)=(\frac{558}{763},\frac{414}{497},\frac{558}{763})$, clearing denominators in $Q_U$
+gives the primitive quadratic
+\begin{equation}\label{eq:q210}
+\begin{aligned}
+  Q_U(U,z) &= q_2(z)U^2 + q_1(z)U + q_0(z),\\
+  q_2(z) &= -211599738\,z + 211599738\,z^2 - 25843212\,z^3,\\
+  q_1(z) &= 289337993 - 289337993\,z + 35337582\,z^2,\\
+  q_0(z) &= -289337993 + 211599738\,z,
+\end{aligned}
+\end{equation}
+with combinatorial root $U_+(z)=\frac{-q_1(z)+\sqrt{q_1(z)^2-4q_2(z)q_0(z)}}{2q_2(z)}=1+z+\cdots
+\in\mathbb{Q}[[z]]$. We prove directly in characteristic~$0$ that $(Y,U)=(D_2(z),U_+(z))$ satisfies
+the degree-$6$ equation (with $a_j,b_j\in\mathbb{Z}[z]$, $\deg_z a_j\le 23$, $\deg_z b_j\le 24$)
+\begin{equation}\label{eq:RK-form}
+  R_K(Y,U,z) \;=\; \sum_{j=0}^6 \bigl(a_j(z) + U\, b_j(z)\bigr) Y^j \;=\; 0.
+\end{equation}
+Writing $x=p_x/q_x$ ($558/763$) and $y_1-x=p_\Delta/(q_x q_{y_1}')$ ($p_\Delta=5508$, $q_{y_1}'=71$),
+multiplying $\widehat{P}_2$ by $q_x^9(q_{y_1}')^2$ yields an integer polynomial linear in~$Y$,
+\[
+  \widehat{P}_{2,\mathrm{int}}(X,Y,v,U,z)
+  \;=\; M_{0,\mathrm{int}}(X,v,U,z) - Y\,M_{1,\mathrm{int}}(X,v,U,z) \;\in\; \mathbb{Z}[X,Y,v,U,z],
+\]
+where $M_{1,\mathrm{int}}=q_{y_1}' p_x z(1+v)K_{u,\mathrm{int}}(v,U,z)D_{X,\mathrm{int}}(X,U,z)$
+($K_{u,\mathrm{int}}:=q_x^2 K_u$, $D_{X,\mathrm{int}}:=q_x^6 q_{y_1}'(1-xz X)D_{A_c}$). In the spirit of
+Bousquet-M\'elou and Jehanne~\cite[Theorem~2]{BousquetMelouJehanne2006} (using here only the formal
+implicit function theorem in $\mathbb{Q}[[v,z]]$), the series
+$\Psi(v,z):=\partial_X\widehat{P}_2(A(v),D_2(z),v,U_+(z),z)\in\mathbb{Q}[[v,z]]$ satisfies
+$\Psi(v,0)=-v$ (since $\widehat{P}_2(X,Y,v,1,0)=v(1-X)$) and $\Psi(0,z)=xz+O(z^2)$, so the formal
+implicit function theorem gives a unique series $V(z)=xz+O(z^2)\in z\mathbb{Q}[[z]]$ with
+$\Psi(V(z),z)=0$. Differentiating $\widehat{P}_{2,\mathrm{int}}(A(v),D_2(z),v,U_+(z),z)=0$ in~$v$
+gives $(\partial_X\widehat{P}_{2,\mathrm{int}})\partial_v A+\partial_v\widehat{P}_{2,\mathrm{int}}=0$;
+substituting $v\mapsto V(z)$ ($V(0)=0$) shows that $\widehat{P}_{2,\mathrm{int}}$,
+$\partial_X\widehat{P}_{2,\mathrm{int}}$, and $\partial_v\widehat{P}_{2,\mathrm{int}}$ all vanish at
+$(X(z),D_2(z),V(z),U_+(z),z)$ with $X(z):=A(V(z))$.
+
+\paragraph{Stage 3: Subresultant parameterization and quotient-ideal pseudo-division.}
+Because $M_{1,\mathrm{int}}$ separates into $(1+v)K_{u,\mathrm{int}}$ (independent of~$X$) times
+$D_{X,\mathrm{int}}$ (independent of~$v$), the two cross-multiplied combinations
+\begin{align*}
+  G_{X,\mathrm{int}} &:= D_{X,\mathrm{int}}\,\partial_X\widehat{P}_{2,\mathrm{int}}
+    - (\partial_X D_{X,\mathrm{int}})\,\widehat{P}_{2,\mathrm{int}}
+    = D_{X,\mathrm{int}}\,\partial_X M_{0,\mathrm{int}}
+    - M_{0,\mathrm{int}}\,\partial_X D_{X,\mathrm{int}},\\
+  H_{v,\mathrm{int}} &:= (1+v)K_{u,\mathrm{int}}\,\partial_v\widehat{P}_{2,\mathrm{int}}
+    - \partial_v\bigl((1+v)K_{u,\mathrm{int}}\bigr)\,\widehat{P}_{2,\mathrm{int}}
+\end{align*}
+eliminate $Y$ without division. Reducing $q_2(z)^3 G_{X,\mathrm{int}}$ and
+$q_2(z)^4 H_{v,\mathrm{int}}$ modulo $Q_U$ gives representatives
+$G_{X,\mathrm{red}},H_{v,\mathrm{red}}\in\mathcal{R}_{\mathrm{rep}}[X]$
+($\mathcal{R}_{\mathrm{rep}}:=\mathbb{Z}[z,v]\oplus U\mathbb{Z}[z,v]$) of $X$-degrees $4$ and~$3$
+vanishing at $(X(z),V(z),U_+(z),z)$. Over the commutative ring $\mathcal{R}:=\mathbb{Z}[z,U,v]/(Q_U)$, for two polynomials in~$X$ sharing
+a root $X(z)$, their Sylvester determinant (resultant) eliminates $X$ completely, while their
+degree-$1$ subresultant expresses that common root linearly in the remaining variables.
+Let $R_{v,\mathrm{red}}\in\mathcal{R}_{\mathrm{rep}}$ ($\deg_v\le 25,\deg_z\le 182$) represent
+$q_2^6$ times the $7\times 7$ Sylvester determinant of $(G_{X,\mathrm{red}},H_{v,\mathrm{red}})$ in
+$X$, and let $s_{1,1,\mathrm{red}},s_{1,0,\mathrm{red}}\in\mathcal{R}_{\mathrm{rep}}$
+($\deg_v\le 18,\deg_z\le 129$) represent $q_2^4$ times the $\{X^5,\dots,X\}$ and $\{X^5,\dots,X^2,1\}$
+$5\times 5$ minors of the degree-$1$ subresultant matrix of
+$(X G_{X,\mathrm{red}},G_{X,\mathrm{red}},X^2 H_{v,\mathrm{red}},X H_{v,\mathrm{red}},H_{v,\mathrm{red}})$.
+By cofactor expansion in $\mathcal{R}[X]$, both $R_{v,\mathrm{red}}$ and
+$s_{1,1,\mathrm{red}}X+s_{1,0,\mathrm{red}}$ lie in $(G_{X,\mathrm{red}},H_{v,\mathrm{red}})\mathcal{R}[X]$,
+so in $\mathbb{Q}[[z]]$,
+\begin{equation}\label{eq:subres-vanish}
+\begin{aligned}
+  R_{v,\mathrm{red}}\bigl(V(z),U_+(z),z\bigr) &\;=\; 0,\\
+  s_{1,1,\mathrm{red}}\bigl(V(z),U_+(z),z\bigr)\,X(z)
+    + s_{1,0,\mathrm{red}}\bigl(V(z),U_+(z),z\bigr) &\;=\; 0.
+\end{aligned}
+\end{equation}
+Using $\|q_2 E_1 E_2\bmod Q_U\|_1\le L_Q\|E_1\|_1\|E_2\|_1$ ($L_Q:=\|q_0\|_1+\|q_1\|_1+\|q_2\|_1$),
+the coefficients of $R_{v,\mathrm{red}}$ and $s_{1,j,\mathrm{red}}$ are bounded by
+$B_{R_v}=7!\,L_Q^6 M_G^3 M_H^4$ and $B_{S_1}=5!\,L_Q^4 M_G^2 M_H^3$ (where $M_G,M_H$ are the maximum
+$1$-norms of the $X$-coefficients of $G_{X,\mathrm{red}},H_{v,\mathrm{red}}$), allowing exact \code{BigInt}
+Chinese Remainder reconstruction over primes with $\prod p_i>2B_{R_v}+4$.
+
+Given the witness curve $P_V(v,U,z)=d_{\mathrm{lead}}(z)v^6+\sum_{j=0}^5(a_{P,j}(z)+U b_{P,j}(z))v^j$
+and parameterizations $\widetilde{X}(v,U,z)/d_X(z)$, $\widetilde{Y}(v,U,z)/d_Y(z)$
+($d_{\mathrm{lead}},d_X,d_Y\in\mathbb{Z}[z]\setminus\{0\}$; $\deg_v\widetilde{X},\deg_v\widetilde{Y}\le 5$),
+\code{sw1324\_\allowbreak checker.cpp} chains
+$R_{v,\mathrm{red}}=0\Rightarrow P_V(V)=0\Rightarrow X=\widetilde{X}/d_X\Rightarrow
+D_2=\widetilde{Y}/d_Y\Rightarrow R_K(D_2,U_+,z)=0$ via four exact \code{BigInt} pseudo-divisions in
+$\mathbb{Z}[z,U,v]$ (with dividend $v$-degrees $\delta_R,\delta_2,\delta_{3a},\delta_{3b}\ge 6$):
+\begin{enumerate}[label=\textup{(C\arabic*)},leftmargin=2.5em,itemsep=3pt]
+\item \emph{Minimal curve:}
+\[
+  q_2(z)\bigl(q_2(z) d_{\mathrm{lead}}(z)\bigr)^{\delta_R-5} R_{v,\mathrm{red}}
+  \;\equiv\; q_2(z)\,P_V\,Q_V \pmod{Q_U},
+\]
+with $Q_V=z^{e_Q}\widetilde{Q}_V$ satisfying $\widetilde{Q}_V(V(z),U_+(z),z)\not\equiv 0\pmod{z^{23}}$
+(where $V(z)\bmod z^{23}$ is lifted coefficient-by-coefficient from $\Psi(V(z),z)=0$ using
+$A(v)\bmod z^{23}$ from~\eqref{eq:Ac-func}--\eqref{eq:At-func});
+since $\mathbb{Q}[[z]]$ is an integral domain and $q_2(z)\ne 0$, this forces $P_V(V(z),U_+(z),z)=0$.
+\item \emph{Parameterization of $X(z)$:}
+\[
+  \bigl(q_2 d_{\mathrm{lead}}\bigr)^{\delta_2-5} q_2
+  \bigl(s_{1,1,\mathrm{red}}\widetilde{X} + d_X s_{1,0,\mathrm{red}}\bigr)
+  \;\in\; (Q_U,P_V)\mathbb{Z}[z,U,v];
+\]
+evaluating at $(V(z),U_+(z))$, subtracting $d_X$ times~\eqref{eq:subres-vanish}, and checking
+$\widetilde{s}_{1,1}(V(z),U_+(z),z)\not\equiv 0\pmod{z^{23}}$ (where
+$s_{1,1,\mathrm{red}}=z^{e_{11}}\widetilde{s}_{1,1}$) yields $d_X(z)X(z)=\widetilde{X}(V(z),U_+(z),z)$.
+\item \emph{Parameterization of $D_2(z)$:} Homogenizing $M_{0,\mathrm{int}}$ and $M_{1,\mathrm{int}}$
+along $X=\widetilde{X}/d_X$ via $\widetilde{M}_0:=\sum_{i=0}^3 M_{0,\mathrm{int},i}\widetilde{X}^i d_X^{3-i}$
+and $\widetilde{M}_1:=\sum_{i=0}^2 M_{1,\mathrm{int},i}\widetilde{X}^i d_X^{2-i}$,
+\[
+  \bigl(q_2 d_{\mathrm{lead}}\bigr)^{\delta_{3a}-5} q_2^5
+  \bigl(d_Y\widetilde{M}_0 - d_X\widetilde{Y}\widetilde{M}_1\bigr)
+  \;\in\; (Q_U,P_V)\mathbb{Z}[z,U,v];
+\]
+since $d_X(z)\ne 0$ and $[z^1]M_{1,\mathrm{int}}(X(z),V(z),U_+(z),z)\ne 0$, evaluating at
+$(V(z),U_+(z))$ yields $d_Y(z)D_2(z)=\widetilde{Y}(V(z),U_+(z),z)$.
+\item \emph{Target curve:}
+\[
+  \bigl(q_2 d_{\mathrm{lead}}\bigr)^{\delta_{3b}-5}q_2^6
+  \sum_{j=0}^6\bigl(a_j(z)+U b_j(z)\bigr)\widetilde{Y}^j d_Y^{6-j}
+  \;\in\; (Q_U,P_V)\mathbb{Z}[z,U,v];
+\]
+evaluating at $(V(z),U_+(z))$ gives $d_Y(z)^6 R_K(D_2(z),U_+(z),z)=0$ in $\mathbb{Q}[[z]]$, and
+$d_Y(z)\ne 0$ forces $R_K(D_2(z),U_+(z),z)=0$ identically (direct Taylor substitution shows
+$\operatorname{ord}_{z=0}\partial_Y R_K(D_2(z),U_+(z),z)=2$, which is why $z=0$ is excluded from
+the analytic implicit function check below).
+\end{enumerate}
+
+\subsection{Ruling out singularities on \texorpdfstring{$(0,z_0]$}{(0, z0]} and two unphysical crossings}\label{subsec:sing-excl}
+
+Put
+\begin{equation}\label{eq:z0-def}
+  z_0 \;:=\; \frac{90492578381}{500000000000} \;=\; 0.180985156762.
+\end{equation}
+Because $D_2(z)$ has nonnegative coefficients and satisfies $R_K(D_2(z),U_+(z),z)=0$, its radius of
+convergence $\rho_2$ can only fail to exceed $z_0$ if the physical branch $Y=D_2(z)$ collides with
+another root of $R_K(Y,U_+(z),z)=0$ (or escapes to infinity) at some real point $\rho_2\in(0,z_0]$.
+To certify in pure integer arithmetic that an integer polynomial $P(z)$ has no roots on a half-open
+subinterval $(a,b]$, we verify $P(b)\ne 0$, map $(a,b]$ onto $[0,\infty)$ via $z=\frac{a t+b}{t+1}$
+($t\ge 0$), and expand $(t+1)^{\deg P}P(\frac{a t+b}{t+1})$: if all nonzero coefficients in~$t$ share
+the sign of $P(b)$, $P$ cannot vanish anywhere on $(a,b]$; subdividing $(0,z_0]$ into contiguous
+dyadic leaves whenever signs mix is the classical Vincent--Collins--Akritas (VCA) Descartes root
+test. Projecting all branch points of $R_K(Y,U,z)=0$ onto $\mathbb{Z}[z]$ via a resultant in~$Y$
+followed by the quadratic norm $N(A+UB):=q_2(A+U_+B)(A+U_-B)=q_2 A^2-q_1 AB+q_0 B^2\in\mathbb{Z}[z]$
+(which, on $(0,z_0]$ where $q_2(z)\ne 0$, vanishes iff $A+UB=0$ on either sheet $U_\pm$) picks up
+branchings across \emph{both} sheets $U_\pm$ and all six $Y$-branches, including two \emph{unphysical}
+crossings inside $(0,z_0]$ away from our combinatorial branch $(D_2(z),U_+(z))$ (near $0.1606285$ on
+$U_-$, and near $0.1699667$ between two lower $Y$-branches). Isolating those two width-$2^{-26}z_0$
+boxes and separating them in exact rational arithmetic from $(D_2(z),U_+(z))$ certifies $\rho_2>z_0$:
+
+\begin{proposition}[{Analytic continuation of $D_2(z)$ across $[0,z_0]$}]\label[proposition]{prop:rho2-gt-z0}
+At $(x,y_1,y_2)=(\frac{558}{763},\frac{414}{497},\frac{558}{763})$, the series $D_2(z)$ has
+convergence radius $\rho_2>z_0$; hence $d_n^{(2)}(x,y_1,y_2)\le D_2(z_0)z_0^{-n}<2 z_0^{-n}$ for all
+$n\ge 0$ and $\limsup_{n\to\infty}(d_n^{(2)}(x,y_1,y_2))^{1/n}\le 1/z_0$.
+\end{proposition}
+
+\begin{proof}
+Since $0<x,y_1,y_2<1$ and $0\le d_n^{(2)}(x,y_1,y_2)\le|\mathcal{D}_n|=\frac{2(3n+3)!}{(n+2)!(2n+3)!}
+\le C(27/4)^n$~\cite{Bevan2020}, we have $\rho_2\ge\frac{4}{27}>0$. Because $D_2(z)$ has nonnegative
+Taylor coefficients, Pringsheim's theorem~\cite[Theorem~IV.6]{FlajoletSedgewick2009} guarantees that
+its radius of convergence $\rho_2$ is itself a singularity on the positive real axis; thus if
+$\rho_2\le z_0$, then $\rho_2\in(0,z_0]$ is a real singularity of $D_2(z)$. Assume $\rho_2\le z_0$;
+\code{sw1324\_checker.cpp} derives a contradiction in three exact-integer steps:
+
+\smallskip
+\noindent\emph{Step~1 (Analyticity of $U_+$ and finite trapping $1\le D_2(z)<2$).}
+At $z=0$, $Q_U(1,0)=0$ and $\partial_U Q_U(1,0)=289337993\ne 0$. Exact M\"obius--Descartes (VCA)
+sign checks verify $q_1(z)^2-4q_2(z)q_0(z)>0$ and $q_2(z)/z<0$ across $[0,z_0]$, so
+$U_+(z)$ extends holomorphically to a neighbourhood of $[0,z_0]$ and $R_K(D_2(z),U_+(z),z)=0$ holds
+pointwise on $[0,\rho_2)$. Moreover $Q_U(1,z)/z<0<Q_U(2,z)$ on $(0,z_0]$ with $U_-(z)\to+\infty$ as
+$z\downarrow 0$, giving $1<U_+(z)<2<U_-(z)$ on $(0,z_0]$. Both the quadratic norm
+$q_2 a_6^2-q_1 a_6 b_6+q_0 b_6^2=q_2(a_6+U_+ b_6)(a_6+U_- b_6)=z^{e_L}L_{\mathrm{nz}}(z)$ of the
+leading coefficient $c_6(z)=a_6(z)+U_+(z)b_6(z)$ (on $(0,z_0]$, keeping all six complex $Y$-roots
+of $R_K$ finite) and the analogous norm of $R_K(2,U,z)$ (on $[0,z_0]$) are certified root-free; hence $R_K(2,U_+(z),z)\ne 0$ prevents $D_2(z)$ (continuous,
+nondecreasing, $D_2(0)=1$) from reaching $Y=2$, trapping $1\le D_2(z)<2$ on $[0,\rho_2)$.
+
+\smallskip
+\noindent\emph{Step~2 (Sylvester resultant and squarefree radical $\Phi_2(z)$).}
+By monotone boundedness, $Y^\star:=\lim_{z\uparrow\rho_2}D_2(z)\in[1,2)$ exists and satisfies
+$R_K(Y^\star,U_+(\rho_2),\rho_2)=0$; by the analytic implicit function theorem, $\rho_2$ being
+singular forces $\partial_Y R_K(Y^\star,U_+(\rho_2),\rho_2)=0$. Hence the scaled $11\times 11$
+Sylvester resultant in $Y$ over $\mathbb{Q}(z)[U]/(Q_U)$,
+\begin{equation}\label{eq:res-AB}
+  q_2(z)^{10}\,\res_Y\bigl(R_K(Y,U,z),\,\partial_Y R_K(Y,U,z)\bigr)
+  \;\equiv\; A_{\mathrm{res}}(z) + U\, B_{\mathrm{res}}(z) \pmod{Q_U(U,z)},
+\end{equation}
+vanishes at $(U_+(\rho_2),\rho_2)$. Here $A_{\mathrm{res}},B_{\mathrm{res}}\in\mathbb{Z}[z]$ are
+reconstructed across $130$ primes near $2^{31}$ exceeding $2B_{\mathrm{coeff}}+4$, with Hadamard
+bound $B_{\mathrm{coeff}}=11!\,(6\max_j(\|a_j\|_1+\|b_j\|_1))^{11}(\|q_0\|_1+\|q_1\|_1+\|q_2\|_1)^{10}$.
+Its quadratic norm
+$\Phi_{\mathrm{raw}}(z):=q_2 A_{\mathrm{res}}^2-q_1 A_{\mathrm{res}}B_{\mathrm{res}}+q_0 B_{\mathrm{res}}^2
+=z^{66}\widetilde{\Phi}_{\mathrm{nz}}(z)$ vanishes at $\rho_2$, and exact division in $\mathbb{Z}[z]$
+verifies $\widetilde{\Phi}_{\mathrm{nz}}=\widetilde{G}\cdot\Phi_2$ ($\deg\Phi_2=155$) with
+$\widetilde{G}\mid\widetilde{\Phi}_{\mathrm{nz}}'$, so every irreducible factor of
+$\widetilde{\Phi}_{\mathrm{nz}}$ divides $\Phi_2$ and $\Phi_2(\rho_2)=0$.
+
+\smallskip
+\noindent\emph{Step~3 (Dyadic VCA cover and exclusion of the two isolating boxes).}
+On $t=z/z_0\in(0,1]$, $\Phi_2(z)$ is VCA-certified root-free on each of $47$ half-open dyadic leaves
+covering $(0,z_0]\setminus(I_1\cup I_2)$ (so $\Phi_2(\rho_2)=0$ from Step~2 forces
+$\rho_2\in I_1\cup I_2$), while both depth-$26$ boxes are excluded separately:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Box~1 ($I_1=[\frac{59560652}{2^{26}}z_0,\frac{59560653}{2^{26}}z_0]$, conjugate-$U$
+crossing near $0.1606285$):} VCA sign checks verify $Q_U(\frac{611631}{500000},z)<0<Q_U(\frac{1223267}{1000000},z)$
+and $A_{\mathrm{res}}(z)+u B_{\mathrm{res}}(z)<0$ at both $u\in\{\frac{611631}{500000},\frac{1223267}{1000000}\}$
+across $I_1$, so affine linearity in~$u$ gives $A_{\mathrm{res}}(z)+U_+(z)B_{\mathrm{res}}(z)<0$ on $I_1$.
+\item \emph{Box~2 ($I_2=[\frac{63023240}{2^{26}}z_0,\frac{63023241}{2^{26}}z_0]$, lower-$Y$
+crossing near $0.1699667$):} Exact rational evaluation of~\eqref{eq:Ac-func}--\eqref{eq:At-func} at
+$a_2=\frac{63023240}{2^{26}}z_0$ gives $D_2(z)\ge\sum_{n=0}^{22}d_n^{(2)}a_2^n>\frac{171649}{100000}>\frac{33}{20}$
+on $I_2\cap[0,\rho_2)$ (so $Y^\star\ge\frac{171649}{100000}>\frac{33}{20}$). VCA checks verify
+$Q_U(\frac{621211}{500000},z)<0<Q_U(\frac{1242427}{1000000},z)$ on $I_2$ (so
+$U_+(z)\in(\frac{621211}{500000},\frac{1242427}{1000000})$), and all $6\times 2=12$ $z$-coefficient
+polynomials of $(1+t)^5\partial_Y R_K(\frac{2+\frac{33}{20}t}{1+t},u,z)$ ($t\ge 0$) at both
+$u$-endpoints are VCA-certified strictly negative on $I_2$; continuity as $t\to\infty$
+($Y\downarrow\frac{33}{20}$) and affine linearity in~$u$ give
+$\partial_Y R_K(Y,U_+(z),z)<0$ on $I_2\times[\frac{33}{20},2]$.
+\end{itemize}
+Thus $\rho_2\notin I_1\cup I_2$, contradicting $\rho_2\le z_0$ (and $D_2(z_0)<2$ from Step~1 gives
+$d_n^{(2)}\le D_2(z_0)z_0^{-n}<2 z_0^{-n}$).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main-ub} and \cref{cor:12435-ub}]
+Combining~\eqref{eq:lean-m2k3} ($\lambda=\frac{747874702309}{315907709184}$) with
+\cref{prop:rho2-gt-z0} ($z_0=\frac{90492578381}{500000000000}$) gives
+$L(1324)\le\frac{\lambda}{z_0}=\frac{1460692777947265625000}{111669152869122162309}\le 13.080539616$,
+and substituting into $L(12435)=(1+\sqrt{L(1324)})^2$~\cite{Bona2005,AlbertPantoneVatter2019}
+yields \cref{cor:12435-ub}.
+\end{proof}
+
+%======================================================================
+\section{Periodic-domino floors and why \texorpdfstring{$4$}{4}-letter automata stall above \texorpdfstring{$13.135$}{13.135}}\label{sec:floor}
+%======================================================================
+
+\subsection{Skew-sum test dominoes and the alternating shuffle generating function}
+
+Why can we prove a universal lower bound on $\lambda\cdot\mu_1(x,y)$ in \cref{thm:structural-sep}
+without knowing anything about the lookahead window~$k$ or state graph of a $4$-letter shuffle
+automaton? Because any valid shuffle inequality $\operatorname{validShuffles}(\delta)\le C\lambda^n
+w(\delta)$ must hold for \emph{every individual domino $\delta\in\mathcal{D}_n$}. Evaluating that
+inequality on three simple block anti-diagonal (skew-sum) families of dominoes whose valid shuffles
+we can count by hand immediately forces the three lower bounds on $\lambda$ in~\eqref{eq:m1-floor}
+and~\eqref{eq:m2-floor}.
+
+Specifically, for any $p_B\in\Av_{n_B}(213)$ and $p_R\in\Av_{n_R}(132)$, their skew sum
+$p_B\ominus p_R\in S_{n_B+n_R}$ places $p_B+n_R$ on positions $\{0,\dots,n_B-1\}$ and $p_R$ on
+$\{n_B,\dots,n_B+n_R-1\}$. Every left-block entry exceeds every right-block entry, so no copy of
+$1324$ can straddle the two blocks, while $\Av(213)$ and $\Av(132)$ avoid $1324$ internally; hence
+$\delta=(n_R,p_B\ominus p_R)\in\mathcal{D}_{n_B+n_R}$ is always a valid domino, with upper tape
+$u(\delta)$ determined independently by $p_B$ and lower tape $\ell(\delta)$ by $p_R$.
+
+\begin{lemma}[Exact shuffle generating function of $(\Bone\Bzero)^a$ and $(\Rzero\Rone)^b$]\label[lemma]{lem:periodic-gf}
+For $a,b\ge 0$, let $c_{a,b}$ count interleavings of $(\Bone\Bzero)^a$ and $(\Rzero\Rone)^b$
+accepted by $\delta_{\mathrm{th}}$ from $(2,2)$ \textup{(}equivalently, $\Bone\Rone$-free\textup{)}.
+Then
+\begin{equation}\label{eq:cab-gf}
+  \sum_{a,b\ge 0} c_{a,b}\, s^a t^b \;=\; \frac{(1-s)(1-t)}{1 - 2s - 2t + s^2 + t^2}
+  \qquad \bigl(|s|,|t| < 1-\tfrac{1}{\sqrt{2}}\bigr),
+\end{equation}
+and along the diagonal, $\lim_{m\to\infty} c_{m,m}^{1/(4m)} = \sqrt{2+\sqrt{2}}$.
+\end{lemma}
+
+\begin{proof}
+On $\{\Bzero,\Bone,\Rzero,\Rone\}$, $\delta_{\mathrm{th}}$ keeps $s_2=2$ and identifies $(1,2)$ with
+$(2,2)$, reducing to two states: \emph{safe} ($s_1\ge 1$) and \emph{blocked} ($s_1=0$, entered on
+$\Bone$, forbidding $\Rone$). Classify prefixes by $(i\bmod 2,j\bmod 2,\text{safe/blocked})$, where
+$i,j$ count consumed blue and red letters, and weight each step finishing $\Bone\Bzero$ ($i$ odd
+$\to$ even, reading $\Bzero$, always resetting to safe) by~$s$ and each step finishing $\Rzero\Rone$
+($j$ odd $\to$ even, reading $\Rone$ from a safe state) by~$t$. Then $(0,0,\text{safe})$ has series
+$F(s,t)=\sum c_{a,b}s^a t^b$; $(0,1,\text{safe})$ has series $B_0$ (reading $\Rzero$ clears any
+block); $(1,0)$ splits into $(A_1,A_0)$ (blocked after $\Bone$ from $F$, or safe after $\Rone$ from
+$(1,1,\text{safe})$); and $(1,1)$ splits into $(C_1,C_0)$ (blocked after $\Bone$ from $B_0$, or safe
+after $\Rzero$ from $A_1+A_0$):
+\[
+\begin{aligned}
+  F &= 1 + s(A_1+A_0) + t B_0, &\qquad A_1 &= F, &\qquad A_0 &= t C_0,\\
+  B_0 &= F + s(C_1+C_0),       &\qquad C_1 &= B_0, &\qquad C_0 &= A_1 + A_0.
+\end{aligned}
+\]
+Hence $C_0=A_1+A_0=\frac{F}{1-t}$ and $(1-s)B_0=\frac{1-t+s}{1-t}F$, giving~\eqref{eq:cab-gf} as
+formal power series; since $c_{a,b}\ge 0$ and $1-2s-2t+s^2+t^2=(1-s-t)^2-2st>0$ on
+$[0,1-\tfrac{1}{\sqrt{2}})^2$, the series converges absolutely on the open polydisc.
+
+Every accepted shuffle ends at $(0,0,\text{safe})$, so concatenation gives
+$c_{a_1+a_2,b_1+b_2}\ge c_{a_1,b_1}c_{a_2,b_2}$, while reversal composed with
+$\Bzero\leftrightarrow\Rzero,\Bone\leftrightarrow\Rone$ gives $c_{a,b}=c_{b,a}$ and
+$c_{a,b}^2\le c_{a+b,a+b}$. By Fekete's lemma, $R:=\lim_{m\to\infty}c_{m,m}^{1/m}=
+\sup_{m\ge 1}c_{m,m}^{1/m}$ exists with $c_{a,b}\le R^{(a+b)/2}$. Setting $s=t=u\in(0,u_\star)$
+with $u_\star:=1-\frac{1}{\sqrt{2}}=\frac{1}{2+\sqrt{2}}$ in~\eqref{eq:cab-gf} gives
+$\sum_{a,b\ge 0}c_{a,b}u^{a+b}=\frac{(1-u)^2}{1-4u+2u^2}$: thus $c_{m,m}u^{2m}\le\frac{(1-u)^2}{1-4u+2u^2}$
+forces $R\le u_\star^{-2}=(2+\sqrt{2})^2$, whereas $R<u_\star^{-2}$ would make
+$\sum c_{a,b}u_\star^{a+b}\le\sum_{k\ge 0}(k+1)(\sqrt{R}u_\star)^k<\infty$, contradicting the pole
+at $u_\star$. Hence $R=(2+\sqrt{2})^2$ and $\lim c_{m,m}^{1/(4m)}=R^{1/4}=\sqrt{2+\sqrt{2}}$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:structural-sep}}{Theorem 1.3}}
+
+\begin{proof}[Proof of \cref{thm:structural-sep}]
+\emph{Step 1: Three skew-sum families and part~\ref{it:sep-m2} ($M=2$).}
+Assume $\operatorname{validShuffles}_{M=2}(\delta)\le C\lambda^n x^{i(\delta)}y_1^{r_1(\delta)}
+y_2^{r_{2+}(\delta)}$ for all $n\ge 1$ and $\delta\in\mathcal{D}_n$:
+\begin{enumerate}[label=\textup{Family~\Roman*:},leftmargin=5.2em,itemsep=2pt]
+\item For $1\le n_B\le n$ ($n_R=n-n_B$), $p_B=(0,1,\dots,n_B-1)$ and $p_R=(n_R-1,\dots,0)$ give
+$u(\delta)=\Bone^{n_B-1}\Bzero$ and $\ell(\delta)=\Rzero^{n_R}$, so all $\binom{n}{n_B}$ shuffles
+accept: $\binom{n}{n_B}\le C\lambda^n x^{n_B-1}\max(y_1,1)$. Multiplying by $x^{n-n_B}$ and summing
+over $1\le n_B\le n$ gives $(1+x)^n-x^n\le n C\frac{\max(y_1,1)}{x}(\lambda x)^n$, forcing
+$\lambda\ge 1+\frac{1}{x}$.
+\item For $m\ge 1$ and $n_R\ge 0$, $p^{(m)}=(0,2,\dots,2m,2m-1,2m-3,\dots,1)\in\Av_{2m+1}(213)$ has
+RL-maxima at $2m$ and all odd values $2j+1$, giving each even value $2j$ ($0\le j<m$) two NE maxima
+($2m$ and $2j+1$; \cref{lem:decor-invariance}); paired with $p_R=(n_R-1,\dots,0)$, $u(\delta)=(\Btwo\Bzero)^m\Bzero$
+($i=r_{2+}=m,r_1=0$) and $\ell(\delta)=\Rzero^{n_R}$ accept all $\binom{N}{n_R}$ shuffles of length
+$N=2m+1+n_R$. With $\beta=\sqrt{xy_2}$, multiplying $\binom{N}{n_R}\le C\lambda^N\beta^{2m}$ by
+$\beta^{n_R}$ ($2m+n_R=N-1$) and summing over $0\le n_R\le N-3$ with $n_R\equiv N-1\pmod 2$ gives
+$\frac{1}{2}((1+\beta)^N+(-1)^{N-1}(1-\beta)^N)-N\beta^{N-1}\le N\frac{C}{\beta}(\lambda\beta)^N$
+for $N\ge 3$; since $|1-\beta|,\beta<1+\beta$, taking $N$-th roots yields
+$\lambda\ge 1+\frac{1}{\sqrt{xy_2}}$.
+\item For $m\ge 1$, take $p_B=p_R=12^{\ominus m}=(2m-2,2m-1,\,2m-4,2m-3,\,\dots,\,0,1)$ ($m$
+rising pairs placed northwest to southeast), giving $u(\delta)=(\Bone\Bzero)^m$ and
+$\ell(\delta)=(\Rzero\Rone)^m$ ($n=4m,i=r_1=2m,r_{2+}=0$), where $c_{m,m}\le C\lambda^{4m}(xy_1)^{2m}$
+and \cref{lem:periodic-gf} force $\lambda\ge\frac{\sqrt{2+\sqrt{2}}}{\sqrt{xy_1}}$.
+\end{enumerate}
+This proves~\eqref{eq:m2-floor}. Putting $y_1^\star(x):=\frac{(2+\sqrt{2})x}{(1+x)^2}$ and using
+$r_1(\delta)+r_{2+}(\delta)\le\frac{n}{2}+1$, if $0<y_1<y_1^\star(x)$ then
+$d_n^{(2)}(x,y_1^\star(x),x)\le(y_1^\star(x)/y_1)^{n/2+1}d_n^{(2)}(x,y_1,x)$, so
+$\frac{\sqrt{2+\sqrt{2}}}{\sqrt{xy_1}}\mu_2(x,y_1,x)=(1+\frac{1}{x})\sqrt{y_1^\star(x)/y_1}\,\mu_2(x,y_1,x)
+\ge(1+\frac{1}{x})\mu_2(x,y_1^\star(x),x)$; if instead $y_1\ge y_1^\star(x)$, then
+$\Lambda_{\mathrm{floor}}^{(2)}(x,y_1,x)\ge 1+\frac{1}{x}$ and $\mu_2(x,y_1,x)\ge\mu_2(x,y_1^\star(x),x)$
+by coefficientwise monotonicity. At $(x,y_1)=(\frac{558}{763},\frac{414}{497})$, $(\frac{(1+x)^2 y_1}{x}-2)^2=
+(\frac{16624861}{11755541})^2>2$, so $y_1>y_1^\star(x)$ and
+$\Lambda_{\mathrm{floor}}^{(2)}(x,y_1,x)=1+\frac{1}{x}=\frac{1321}{558}$, proving~\ref{it:sep-m2}.
+
+\smallskip
+\emph{Step 2: Diagonal exact minimum for $M=1$.}
+Since every $M=2$ budget-valid word avoids adjacent $\mathsf{B}_p\mathsf{R}_q$,
+$\operatorname{validShuffles}_{M=2}(\delta)\le\operatorname{validShuffles}_{M=1}(\delta)$ for every
+$\delta\in\mathcal{D}_n$ (with equality on Families~I--III), so the hypothesis of~\ref{it:sep-m1}
+implies that of~\ref{it:sep-m2} at $y_1=y_2=y$, giving
+$\Lambda_{\mathrm{floor}}^{(1)}(x,y)=\max(1+\frac{1}{x},1+\frac{1}{\sqrt{xy}},\frac{\sqrt{2+\sqrt{2}}}{\sqrt{xy}})$
+in~\eqref{eq:m1-floor}. By Brignall~\cite[Theorem~3.4]{Brignall2026},
+$\mu_1(x,y)=1/\rho_1(x,y)$, where $\rho_1(x,y)$ is the unique root in $(0,\frac{1}{2})$ of
+\begin{align}
+  \Phi_1(z;x,y) &\;=\; -4 + (12x-9y+24)z + (-12x^2+72xy-48x+36y-48)z^2 \nonumber\\
+  &\qquad + (4x^3-36x^2y+24x^2+108xy^2-144xy+48x-36y+32)z^3, \label{eq:Phi1}
+\end{align}
+with $\Phi_1<0$ on $[0,\rho_1(x,y))$. At $y=x$, $\Phi_1(z;x,x)=((19x+8)z-4)(1-2(1-x)z)^2$, so
+$\mu_1(x,x)=\frac{19x+8}{4}$~\cite[Section~3.2]{Brignall2026}. With $\alpha_2:=\sqrt{2+\sqrt{2}}$,
+$x_\star:=\alpha_2-1$, and $g(t):=(1+\frac{1}{t})\frac{19t+8}{4}=\frac{19t+27+8/t}{4}$ ($g'(t)>0$ for
+$t>\sqrt{8/19}$), we have $\Lambda_{\mathrm{floor}}^{(1)}(x,x)\mu_1(x,x)=g(x)\ge g(x_\star)$ for
+$x\ge x_\star$, and $\frac{\alpha_2}{x}\frac{19x+8}{4}=\alpha_2(\frac{19}{4}+\frac{2}{x})>g(x_\star)$
+for $0<x<x_\star$. Using $x_\star^2=3+\sqrt{2}-2\alpha_2$, the unique diagonal minimum is
+$g(x_\star)=\frac{38+19\sqrt{2}-11\sqrt{2+\sqrt{2}}}{4(\sqrt{2+\sqrt{2}}-1)}\approx 13.136016413>13.135$.
+
+\smallskip
+\emph{Step 3: Off-diagonal bound across $(x,y)\in(0,\infty)^2$.}
+Put $u:=\sqrt{xy}$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Case~1 ($u\ge x_\star,y\le x$):} Since $i(\delta)\ge r(\delta):=r_1(\delta)+r_{2+}(\delta)$
+and $x/y\ge 1$, $x^{i(\delta)}y^{r(\delta)}=u^{i(\delta)+r(\delta)}(x/y)^{(i(\delta)-r(\delta))/2}
+\ge u^{i(\delta)+r(\delta)}$, giving $\mu_1(x,y)\ge\mu_1(u,u)$ and
+$\Lambda_{\mathrm{floor}}^{(1)}(x,y)\mu_1(x,y)\ge(1+\frac{1}{u})\mu_1(u,u)=g(u)\ge g(x_\star)>13.135$.
+\item \emph{Case~2 ($x\ge x_\star,y\ge x$):} $\mu_1(x,y)\ge\mu_1(x,x)$ gives
+$\Lambda_{\mathrm{floor}}^{(1)}(x,y)\mu_1(x,y)\ge g(x)\ge g(x_\star)>13.135$.
+\item \emph{Case~3 ($u<x_\star$ or $x<x_\star$):} Put $y^\star(x):=\frac{\alpha_2^2 x}{(x+1)^2}$.
+Whenever $y<y^\star(x)$ and $\sqrt{xy}<x_\star$, the active floor term is $\frac{\alpha_2}{\sqrt{xy}}$;
+because $r(\delta)\le\frac{n}{2}+1$ makes $\mu_1(x,y)/\sqrt{y}$ nonincreasing in~$y$, raising $y$ to
+$\widehat{y}:=\min(\frac{x_\star^2}{x},y^\star(x))$ does not increase
+$\frac{\alpha_2}{\sqrt{xy}}\mu_1(x,y)$. If $x\ge x_\star$, then $\widehat{y}=\frac{x_\star^2}{x}\le
+y^\star(x)$ and $\widehat{y}\le x$ reduce directly to Case~1 at $(x,\widehat{y})$ ($u=x_\star$).
+Otherwise $0<x<x_\star$ and we may assume $y\ge y^\star(x)$ (where
+$\Lambda_{\mathrm{floor}}^{(1)}(x,y)\ge 1+\frac{1}{x}$). With
+$\alpha_{2,\mathrm{lo}}:=\frac{18477}{10000}<\alpha_2$ ($((\alpha_{2,\mathrm{lo}})^2-2)^2<2$):
+  \begin{enumerate}[label=\textup{(3\alph*)},leftmargin=2.4em,itemsep=1pt]
+  \item $x\in[\frac{8477}{10000},x_\star)$: $x+1<\alpha_2$ implies $y>x$, so $(1+\frac{1}{x})\mu_1(x,y)\ge
+  g(\frac{8477}{10000})\approx 13.13590>13.135$.
+  \item $x\in(0,\frac{18}{101}]$: the $2^n$ all-extremal dominoes give $\mu_1(x,y)\ge 2$ and
+  $(1+\frac{1}{x})\mu_1(x,y)\ge\frac{119}{9}>13.135$.
+  \item $x\in[\frac{18}{101},\frac{9}{50}]$: position-interleaving an all-decreasing blue cell
+  (weight~$1$) with a skew sum of size-$1$ and size-$2$ red blocks (series $\frac{1}{1-z-xyz^2}$)
+  gives $\mu_1(x,y)\ge 1+\frac{1+\sqrt{1+4xy}}{2}$; since
+  $xy\ge\alpha_{2,\mathrm{lo}}^2(\frac{18}{119})^2>0.078$,
+  $(1+\frac{1}{x})\mu_1(x,y)\ge\frac{59}{9}\cdot\frac{3+\sqrt{1.312}}{2}>13.58>13.135$.
+  \item $x\in[\frac{9}{50},\frac{8477}{10000}]$: with $M_{\mathrm{rat}}:=\frac{13135}{1000}$,
+  $z_{\mathrm{test}}(x):=\frac{x+1}{M_{\mathrm{rat}}x}\in(0,\frac{1}{2})$, and
+  $y_{\mathrm{lo}}(x):=\frac{\alpha_{2,\mathrm{lo}}^2 x}{(x+1)^2}\le y$, all eleven rational
+  M\"obius--Bernstein coefficients of
+  $Q(u):=(1+u)^{10}M_{\mathrm{rat}}^3 x^3(x+1)^4\Phi_1(z_{\mathrm{test}}(x);x,y_{\mathrm{lo}}(x))
+  \big|_{x=(\frac{9}{50}+\frac{8477}{10000}u)/(1+u)}$ ($u\ge 0$) are strictly positive (for
+  $k=0,\dots,10$, $[u^k]Q(u)$ exceeds $10.558$, $345.839$, $4050.399$, $21756.988$, $64321.613$,
+  $113929.628$, $124189.179$, $81592.554$, $29595.348$, $4545.993$, and $3.976>0$, checked in exact
+  rational arithmetic by \code{run\_tests.sh}), forcing
+  $\rho_1(x,y)\le\rho_1(x,y_{\mathrm{lo}}(x))<z_{\mathrm{test}}(x)$ and
+  $(1+\frac{1}{x})\mu_1(x,y)>13.135$.
+  \end{enumerate}
+\end{itemize}
+This covers all $(x,y)\in(0,\infty)^2$ and proves~\eqref{eq:m1-sep}.
+\end{proof}
+
+%======================================================================
+\section{Lean~4 formalization, standalone zero-float verification, and reproducibility}\label{sec:lean}
+%======================================================================
+
+\subsection{The Lean~4.36.0 core formalization}
+
+Our Lean~4 development~\cite{Lean4} in \code{Stats/Permutations/Pattern1324/} (six modules totaling
+$12{,}923$ lines, built on the $453$-line shared permutation and finite-list injection foundation
+\code{Stats/\allowbreak Permutations/\allowbreak Basic.lean} reused across companion permutation
+formalizations in~\cite{Repo1324}) compiles on Lean~4.36.0 using \emph{only} \code{Init} and
+\code{Std}---zero \code{Mathlib}, zero \code{sorry}, and zero \code{native\_decide}. Every
+certificate check reduces directly inside Lean's trusted logical kernel via \code{decide +kernel}
+(without trusting compiled C code). To keep in-kernel evaluation fast, automaton states are stored in
+a binary tree (\code{PTree1324}, keyed by bit-paths \code{BIdx1324}, generated via
+\code{scripts/lib/ptree.py}) so each state lookup takes $O(\text{depth})$ constructor matches rather
+than an $O(|Q|)$ list walk, and \code{PTree1324.all} is split at depth~$5$ across $32$ subtrees for
+\code{CertBudgetM2K3.lean} ($8$ for \code{CertTrack1K4.lean}), keeping clean two-thread builds under
+one minute. Running
+\code{projects/\allowbreak stanley-\allowbreak wilf-\allowbreak 1324/\allowbreak Axioms.lean}
+verifies that all exported theorems depend only on Lean's three standard axioms \code{propext},
+\code{Quot.sound}, and \code{Classical.choice}. \Cref{tab:lean-map} maps the results of
+\cref{sec:staircase,sec:automaton} to their Lean identifiers, and \cref{fig:lean-main} displays the
+exported \code{m2\_k3} dominance theorem proving~\eqref{eq:lean-m2k3} (with
+$\kappa_{\min}=2357979267$, $\kappa_{\max}=10^{11}$, ratio $\approx 42.41$, and
+$91404102548526227712=315907709184\cdot 763\cdot 497\cdot 763$ clearing denominators in \code{Nat}).
+Because the analytic singularity bound $d_n^{(2)}<2 z_0^{-n}$ (\cref{prop:rho2-gt-z0}) is verified
+outside Lean by \code{sw1324\_checker.cpp}, the final all-$n$ rational-power predicate
+\code{StanleyWilfUpperBound1324 p q} ($q>0\;\land\;\exists C,D\in\mathbb{Z}_{>0},\;\forall n,\;D\,q^n
+s_n(1324)\le C\,p^n$, defined in \code{Defs.lean}) is not instantiated inside Lean; rather, combining
+\cref{fig:lean-main} with \cref{prop:rho2-gt-z0} on paper completes \cref{thm:main-ub}.
+
+\begin{table}[t]
+\centering
+\caption{Principal kernel-checked theorems in \code{Stats/Permutations/Pattern1324/}
+(\textsuperscript{$\star$}in \code{namespace ShuffleCert1324}).}\label{tab:lean-map}
+\smallskip
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module (lines) & Lean~4 identifier & Mathematical content \\
+\midrule
+\code{Defs} ($357$) & \code{Avoids1324}, \code{countAv1324} & $1324$-avoidance; $s_n(1324)$ ($n\le 6$) \\
+ & \code{countAv1324\_mul\_le} & $s_m(1324)s_n(1324)\le s_{m+n}(1324)$ \\
+\code{Staircase} ($1{,}690$) & \code{greedyGrid\_isStaircaseColoured} & Greedy staircase (\cref{prop:greedy-staircase}) \\
+ & \code{budgetExtrema\_theorem} & Budgeted extrema (\cref{thm:budget-extrema}) \\
+ & \code{blue\_p\_ne\_monotone} & Run monotonicities (\cref{lem:run-mono}) \\
+ & \code{threatAcceptsM2\_greedyGrid} & $6$-state tracker (\cref{prop:threat-tracker}) \\
+\code{DominoInjection} ($1{,}526$) & \code{encodeDomino\_isDomino} & Domino compression (\cref{lem:decor-invariance}) \\
+ & \code{encodeDomino\_valChi\_injective} & Shuffle injectivity (\cref{prop:domino-inj}) \\
+ & \code{countAv1324\_le\_sum\_domino\_shufflesM2} & $s_n(1324)$ domino--shuffle bound \\
+ & \code{dominoBlueTapeM2\_noB1B2} & Domino tapes avoid $\Bone\Btwo,\Rtwo\Rone$ \\
+\code{ShuffleAutomaton} ($2{,}473$) & \code{dominoStatsM2}, \code{scaledDominoWeightM2} & Split-run weights $(i,r_1,r_{2+})$ \\
+ & \code{weighted\_countAv1324\_bound}\textsuperscript{$\star$} & All-$n$ CW transfer (\cref{thm:cw-transfer}) \\
+ & \code{checkTrack1CubicNegOnIntervalB} & Bernstein cubic sign witness \\
+\code{CertTrack1K4} ($1{,}190$) & \code{countAv1324\_weighted\_bound\_Track1K4} & $M=1,k=4$ ($960$ states) \\
+\code{CertBudgetM2K3} ($5{,}687$) & \code{countAv1324\_weighted\_bound\_BudgetM2K3} & $M=2,k=3$ ($5{,}199$ states) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\begin{lstlisting}
+theorem countAv1324_weighted_bound_BudgetM2K3 (n : Nat) :
+    2357979267 * 91404102548526227712 ^ n * countAv1324 n ≤
+      100000000000 * 747874702309 ^ n *
+        listSum1324 ((allDominoes n).map fun d =>
+          scaledDominoWeightM2 558 763 414 497 558 763 n d.1 d.2)
+\end{lstlisting}
+\caption{The exported all-$n$ weighted domino dominance theorem in \code{CertBudgetM2K3.lean}.}\label{fig:lean-main}
+\end{figure}
+
+\subsection{Standalone zero-float C++17 verifier and negative-mutation tests}
+
+In \code{projects/\allowbreak stanley-\allowbreak wilf-\allowbreak 1324/\allowbreak scripts/}, our
+standalone C++17 verifier \code{sw1324\_\allowbreak checker.cpp} ($2{,}526$ lines, built on our
+$1{,}863$-line verifier-only exact-arithmetic header library
+\code{scripts/\allowbreak cpp/\allowbreak certlib/}, sharing zero code with
+\code{sw1324\_\allowbreak solver.cpp}, using zero floating-point types or operations, and compiled
+with \code{-Iscripts/\allowbreak cpp} for base-$2^{64}$ \code{BigInt}/\code{BigRat} arithmetic)
+independently checks
+every certificate in \cref{tab:certs}: initial-window coverage~\ref{it:c1} and Collatz--Wielandt
+inequalities~\eqref{eq:cw-ineq}, brute-force agreement with all $61{,}417$ dominoes of size
+$n\le 8$ ($49{,}335$ at $n=8$), the characteristic-$0$ pseudo-divisions (C1)--(C4) proving
+$R_K(D_2(z),U_+(z),z)=0$, and the $130$-prime Hadamard resultant, radical divisibility, exact
+\code{BigRat} Box-$2$ degree-$22$ series lower bound, and dyadic VCA/$2$D Bernstein checks proving
+$\rho_2>z_0$ (\cref{prop:rho2-gt-z0}). From the root of the
+released companion repository~\cite{Repo1324}, all checks run via:
+\begin{verbatim}
+  export LEAN_NUM_THREADS=2
+  lake build StanleyWilf1324 StanleyWilf1324Certs
+  lake env lean projects/stanley-wilf-1324/Axioms.lean
+  bash projects/stanley-wilf-1324/scripts/run_tests.sh
+\end{verbatim}
+Verifying \code{sw1324\_m2\_k3.cert} alone takes $\sim 16$~seconds on one core; \code{run\_tests.sh}
+($\sim 2$~minutes) runs small-$n$ enumeration checks, all six certificates, the eleven rational
+M\"obius--Bernstein coefficients of \cref{thm:structural-sep}\ref{it:sep-m1}, and eleven negative
+mutation controls (truncated tables, trailing tokens, injected float literals, non-positive
+potentials, broken Collatz--Wielandt inequalities, $z_0>\rho$ in $M=1$ and $M=2$, perturbed $R_K$, a
+$28$-prime characteristic-$0$ forgery $R_K'=R_K+(\prod_{i=1}^{28}p_i)z^{23}Y^6$ caught by~(C4),
+non-radical $\Phi_2$, and gapped VCA covers).
+
+%======================================================================
+\appendix
+\section{Certificate parameters and reproducibility}\label[appendix]{app:repro}
+%======================================================================
+
+\Cref{tab:exact-rationals,tab:sha256} record the exact rational parameters and SHA-256 digests of the
+primary artifacts in~\cite{Repo1324}.
+
+\begin{table}[!ht]
+\centering
+\caption{Exact rational parameters $\lambda=\lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$ and
+$z_0=z_{0,\mathrm{num}}/z_{0,\mathrm{den}}$ verified by \code{sw1324\_checker.cpp}.}\label{tab:exact-rationals}
+\smallskip
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Certificate & $\lambda=\lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$ & $z_0$ & Reduced upper bound $\lambda/z_0$ \\
+\midrule
+\code{track1\_k3} & $\dfrac{4398192750834}{2037687761899}$ & $\dfrac{327847303}{2000000000}$ & $\dfrac{8796385501668000000000}{668050437094693308397}$ \\[5pt]
+\code{track1\_k4} & $\dfrac{1460249658049}{672287663676}$ & $\dfrac{1651519407}{10000000000}$ & $\dfrac{3650624145122500000000}{277574030911900740033}$ \\[5pt]
+\code{track1\_k6} & $\dfrac{16383320527857}{7540218678506}$ & $\dfrac{826206063}{5000000000}$ & $\dfrac{13652767106547500000000}{1038295731421250830313}$ \\[5pt]
+\code{m2\_k1} & $\dfrac{1736544572329}{703105155477}$ & $\dfrac{90492578381}{500000000000}$ & $\dfrac{868272286164500000000000}{63625798392087613942737}$ \\[5pt]
+\code{m2\_k2} & $\dfrac{5776128084}{2426894375}$ & $\dfrac{90492578381}{500000000000}$ & $\dfrac{4620902467200000000}{351385487123352811}$ \\[5pt]
+\textbf{\code{m2\_k3}} & $\dfrac{747874702309}{315907709184}$ & $\dfrac{90492578381}{500000000000}$ & $\dfrac{1460692777947265625000}{111669152869122162309}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{SHA-256 digests of selected primary verification artifacts (all six certificates in
+\cref{tab:certs} are verified by \code{run\_tests.sh}).}\label{tab:sha256}
+\smallskip
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.62\textwidth}l@{}}
+\toprule
+Artifact path & SHA-256 prefix ($32$ hex chars) \\
+\midrule
+\code{projects/stanley-wilf-1324/scripts/\allowbreak sw1324\_solver.cpp} & \code{618427bcb58a29cedaafd261d48dbd70} \\
+\code{projects/stanley-wilf-1324/scripts/\allowbreak sw1324\_checker.cpp} & \code{4a090459c6058bc5926663958d18c13c} \\
+\code{projects/stanley-wilf-1324/scripts/certs/\allowbreak d2\_558\_763\_414\_497\_witness.json} & \code{702f0c2d9b6b8df9d5f9da5da21a4f3d} \\
+\code{projects/stanley-wilf-1324/scripts/certs/\allowbreak sw1324\_m2\_k3.cert} & \code{6fa8377e733fd9251f1f4dc3ec92630c} \\
+\code{projects/stanley-wilf-1324/scripts/certs/\allowbreak sw1324\_track1\_k4.cert} & \code{c04e1082080193906648928fede8036a} \\
+\code{projects/stanley-wilf-1324/scripts/certs/\allowbreak sw1324\_track1\_k6.cert} & \code{e2b89f61fff58618a8f6e3c9c156a619} \\
+\code{Stats/Permutations/Pattern1324/Staircase.lean} & \code{010713ac16974ee1577a3e1601c59122} \\
+\code{Stats/Permutations/Pattern1324/DominoInjection.lean} & \code{e66610684e0b7e50e9f2bebb1f93d980} \\
+\code{Stats/Permutations/Pattern1324/ShuffleAutomaton.lean} & \code{6c809b4de100af748babb7b521253d39} \\
+\code{Stats/Permutations/Pattern1324/CertBudgetM2K3.lean} & \code{2418163798e75ca09b1c7a33bb76db07} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+
+\end{document}
