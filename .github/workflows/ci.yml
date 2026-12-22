@@ -37,8 +37,9 @@ jobs:
         run: lake build ${{ matrix.targets }}
       - name: Axiom audit
         run: |
-          lake env lean projects/${{ matrix.project }}/Axioms.lean | tee axioms.txt
-          if grep -E 'sorryAx|ofReduceBool|ofReduceNat' axioms.txt; then exit 1; fi
+          scripts/lean/test_axiom_audit.sh
+          lake env lean --run scripts/lean/AxiomAudit.lean projects/${{ matrix.project }}/Axioms.lean
+          lake env lean projects/${{ matrix.project }}/Axioms.lean
       - name: Quick tests
         if: ${{ matrix.tests }}
         run: ${{ matrix.tests }}
