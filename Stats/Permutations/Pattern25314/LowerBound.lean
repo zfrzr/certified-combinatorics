@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern25314.Defs
+module
+
+public import Stats.Permutations.Pattern25314.Defs
 
 /-!
 # Bounded-Slot Insertion Encoding & Kernel-Checked Collatz–Wielandt Engine for `Av(25314)`
@@ -22,6 +24,8 @@ kernel-verifiable lower-bound framework for the open simple length-5 pattern `25
    zero state-table search), establishing for every rational `num / den < p / q`:
    `∃ N, ∀ n ≥ N, num ^ n ≤ den ^ n * countAv25314 n`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

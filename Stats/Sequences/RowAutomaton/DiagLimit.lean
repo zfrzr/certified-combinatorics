@@ -1,5 +1,7 @@
-import Stats.Sequences.RowAutomaton.Sound
-import Stats.Sequences.Expected
+module
+
+public import Stats.Sequences.RowAutomaton.Sound
+public import Stats.Sequences.Expected
 
 /-!
 # Rational fourth-moment bridge from `RowCert` to expected LCS length
@@ -15,6 +17,8 @@ import Stats.Sequences.Expected
 4. `RowCert.asymptotic_total_lower`: for any rational `p / q < 2 * R / S`, there exists `N`
    such that for all `m ≥ N`, `p * 2^(2 * m) * m ≤ q * total 2 m` (i.e. `E[L_m] / m ≥ p / q`).
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

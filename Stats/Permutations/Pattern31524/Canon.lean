@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern31524.LowerBound
+module
+
+public import Stats.Permutations.Pattern31524.LowerBound
 
 /-!
 # Dominance Canonicalization & `CANON`-Mode Collatz–Wielandt Engine for `Av(31524)`
@@ -20,6 +22,8 @@ and **Theorem 4.3 (`CANON` mode)** for `IE_K(35142)` (`Av(31524) ≅ Av(35142)`)
    raw states to `4,889` canonical states) and bridges to `countAv31524`.
 -/
 
+@[expose] public section
+
 namespace Stats.Permutations
 
 /-! ### 1. Declarative Dominance Canonicalizer `canon35142` and `canonStep35142` -/
@@ -33,16 +37,16 @@ def WellFormed35142 (st : RawState35142) : Prop :=
 
 /-- Strict normal-form evaluator for `Bool`, `Nat`, `List`, and `RawState35142` so `decide +kernel`
 never duplicates unreduced `List.map` thunks across `canonLoop35142` passes. -/
-private def forceBool35 {α : Type} (b : Bool) (k : Bool → α) : α :=
+def forceBool35 {α : Type} (b : Bool) (k : Bool → α) : α :=
   match b with
   | true => k true
   | false => k false
 
-private def forceNat35 {α : Type} : Nat → (Nat → α) → α
+def forceNat35 {α : Type} : Nat → (Nat → α) → α
   | 0, k => k 0
   | n + 1, k => forceNat35 n (fun m => k (m + 1))
 
-private def forceList35 {β α : Type} (f : β → (β → α) → α) : List β → (List β → α) → α
+def forceList35 {β α : Type} (f : β → (β → α) → α) : List β → (List β → α) → α
   | [], k => k []
   | x :: xs, k => f x (fun x' => forceList35 f xs (fun xs' => k (x' :: xs')))
 
@@ -78,17 +82,17 @@ private theorem forceList35_eq {β α : Type} (f : β → (β → α) → α)
 
 /-- Pure boolean equality on `RawState35142` using kernel `Nat.beq` primitives (avoiding
 `DecidableEq` proof-term construction inside `decide +kernel`). -/
-private def listBoolEq35 : List Bool → List Bool → Bool
+def listBoolEq35 : List Bool → List Bool → Bool
   | [], [] => true
   | a :: as, b :: bs => (a == b) && listBoolEq35 as bs
   | _, _ => false
 
-private def listNatEq35 : List Nat → List Nat → Bool
+def listNatEq35 : List Nat → List Nat → Bool
   | [], [] => true
   | a :: as, b :: bs => Nat.beq a b && listNatEq35 as bs
   | _, _ => false
 
-private def listListBoolEq35 : List (List Bool) → List (List Bool) → Bool
+def listListBoolEq35 : List (List Bool) → List (List Bool) → Bool
   | [], [] => true
   | a :: as, b :: bs => listBoolEq35 a b && listListBoolEq35 as bs
   | _, _ => false

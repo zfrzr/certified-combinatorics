@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern1324.Defs
+module
+
+public import Stats.Permutations.Pattern1324.Defs
 
 /-!
 # Staircase Decomposition, Budgeted-Extrema Shuffle Lemma, and `M = 2` Threat Automaton
@@ -33,6 +35,8 @@ zero `native_decide`) the combinatorial core of our upper-bound framework for `A
    decorated value word `valueWordM2 n p col` of every `1324`-avoiding staircase-coloured
    permutation `(p, col)`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

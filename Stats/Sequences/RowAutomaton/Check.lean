@@ -1,5 +1,7 @@
-import Stats.Sequences.RowAutomaton.Sound
-import Stats.Sequences.LowerBound.Binary
+module
+
+public import Stats.Sequences.RowAutomaton.Sound
+public import Stats.Sequences.LowerBound.Binary
 
 /-!
 # A kernel-checkable form of row-automaton certificates
@@ -13,6 +15,8 @@ the arm `d`. A stored value `w` encodes the potential `w / 4` and the move `w % 
 stored states into a `RowCert`. `Fast.lean` supplies `g` from a packed trie and the kernel
 check that implies `rowStepOK`.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

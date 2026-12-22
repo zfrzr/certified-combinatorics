@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern1324.Staircase
+module
+
+public import Stats.Permutations.Pattern1324.Staircase
 
 /-!
 # Domino Compression, Value-Shuffle Bijection, and Tape Monotonicity for `Av(1324)`
@@ -29,6 +31,8 @@ Brignall 2026, Section 2.2), upgraded to our `M = 2` Budgeted-Extrema decorated 
    ends with `B0` (when non-empty), while the lower decorated tape `ℓ(δ)` is purely Red,
    `R2 R1`-free, and starts with `R0` (when non-empty).
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

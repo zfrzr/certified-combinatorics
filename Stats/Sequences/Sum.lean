@@ -1,8 +1,12 @@
+module
+
 /-!
 # Sums over all strings of a given length
 
 `sumStr k n f` is the sum of `f s` over all `k ^ n` strings `s : List (Fin k)` of length `n`.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

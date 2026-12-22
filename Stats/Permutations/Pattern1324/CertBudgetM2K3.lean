@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern1324.ShuffleAutomaton
+module
+
+public import Stats.Permutations.Pattern1324.ShuffleAutomaton
 
 /-!
 # In-Kernel Lookahead-3 Shuffle-Automaton Certificate (`BudgetM2K3`)
@@ -9,6 +11,8 @@ import Stats.Permutations.Pattern1324.ShuffleAutomaton
 - Companion C++17 singularity witness (`sw1324_checker.cpp`): `z0 = 90492578381 / 500000000000`
 - Kernel scope (`decide +kernel`, zero `native_decide`, zero `sorry`): all-`n` weighted domino dominance.
 -/
+
+public section
 
 namespace Stats.Permutations
 

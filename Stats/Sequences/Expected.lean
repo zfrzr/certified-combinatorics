@@ -1,5 +1,7 @@
-import Stats.Sequences.LCS.Basic
-import Stats.Sequences.Sum
+module
+
+public import Stats.Sequences.LCS.Basic
+public import Stats.Sequences.Sum
 
 /-!
 # Expected LCS length of two uniform random strings
@@ -7,6 +9,8 @@ import Stats.Sequences.Sum
 `total k n` is the sum of `lcs a b` over all pairs of strings of length `n` on `Fin k`.
 The expected LCS length of two independent uniform strings is `total k n / k ^ (2 * n)`.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

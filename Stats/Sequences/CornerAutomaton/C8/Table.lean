@@ -1,4 +1,8 @@
-import Stats.Sequences.CornerAutomaton.C8.Data0
+module
+
+public import Stats.Sequences.CornerAutomaton.C8.Data0
+
+@[expose] public section
 
 namespace Stats.Sequences.C8
 open Trie (node leaf)

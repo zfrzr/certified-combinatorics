@@ -1,4 +1,6 @@
-import Stats.Sequences.LowerBound.Certificate
+module
+
+public import Stats.Sequences.LowerBound.Certificate
 
 /-!
 # A decidable check for certificates
@@ -6,6 +8,8 @@ import Stats.Sequences.LowerBound.Certificate
 `levelOK … d` checks every state with offset `d`. `cert_of_levels` turns the checks for all
 `d ≤ 2 * B` into a `Cert`. Each level is evaluated by the kernel separately.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

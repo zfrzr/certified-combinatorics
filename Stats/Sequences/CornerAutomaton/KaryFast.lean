@@ -1,5 +1,7 @@
-import Stats.Sequences.CornerAutomaton.KarySound
-import Stats.Sequences.CornerAutomaton.Fast
+module
+
+public import Stats.Sequences.CornerAutomaton.KarySound
+public import Stats.Sequences.CornerAutomaton.Fast
 
 /-!
 # Fast bit-vector kernel checker for `k`-ary balanced corner certificates (`1 ≤ k ≤ 4`)
@@ -17,6 +19,8 @@ Main theorems:
 - `karyCornerCert_of_checkF`: a kernel-checked `ChunkA` table witnesses `KaryCornerCert k S R K`.
 - `start_of_karyCheckF`: a kernel-checked `allKaryStarts` witnesses coverage of all start states.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

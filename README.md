@@ -27,6 +27,7 @@ README gives where, and their SHA-256).
 ## Build
 
 `leanprover/lean4:v4.36.0`, core library only (no Mathlib), no `sorry`, no `native_decide`.
+Every `.lean` file uses Lean's module system (`module` header, `public import`).
 
 ```bash
 lake build                                  # every project's default target

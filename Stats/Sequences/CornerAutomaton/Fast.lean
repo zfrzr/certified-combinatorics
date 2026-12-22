@@ -1,5 +1,7 @@
-import Stats.Sequences.CornerAutomaton.Sound
-import Stats.Sequences.RowAutomaton.Fast
+module
+
+public import Stats.Sequences.CornerAutomaton.Sound
+public import Stats.Sequences.RowAutomaton.Fast
 
 /-!
 # Fast kernel checker for balanced corner-automaton certificates
@@ -23,6 +25,8 @@ On `RIGHT` moves with `ndv < ndh` and `x0 ≠ x1`, the canonical outer key `keyA
 `(dv, dh, x)` (not on `y`), so `lookRightAt` hoists `Trie.sub (3 * w) T keyA'` via `litrec` once
 per leaf rather than once per state.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

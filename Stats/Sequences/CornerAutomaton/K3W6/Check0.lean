@@ -1,4 +1,8 @@
-import Stats.Sequences.CornerAutomaton.K3W6.Table
+module
+
+public import Stats.Sequences.CornerAutomaton.K3W6.Table
+
+public section
 
 namespace Stats.Sequences.K3W6
 open Trie (node leaf)

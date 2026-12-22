@@ -1,4 +1,6 @@
-import Stats.Sequences.LowerBound.Check
+module
+
+public import Stats.Sequences.LowerBound.Check
 
 /-!
 # Certificate tables and a fast checker for the binary alphabet
@@ -11,6 +13,8 @@ alphabet written out. The kernel evaluates them about twice as fast. `levelOK_of
 transfers a fast check to the generic one. The check of one offset is split by a prefix of
 `s` into chunks (`ChunkProp`), so that each kernel evaluation stays small.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

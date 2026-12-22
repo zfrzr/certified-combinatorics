@@ -1,6 +1,8 @@
-import Stats.Sequences.RowAutomaton.Sound
-import Stats.Sequences.RowAutomaton.DiagLimit
-import Stats.Sequences.RowAutomaton.Check
+module
+
+public import Stats.Sequences.RowAutomaton.Sound
+public import Stats.Sequences.RowAutomaton.DiagLimit
+public import Stats.Sequences.RowAutomaton.Check
 
 /-!
 # The balanced corner automaton: soundness of certificates
@@ -29,6 +31,8 @@ at the corner and `cv + ch` grows by `dv0` on `DOWN` and by `dh0` on `RIGHT`, a 
 `DiagLimit.lean`, proving `E[L_m] / m ≥ p / q` for every rational `p / q < 2 * R / S` in Lean 4
 core (no Mathlib, no real numbers, no `native_decide`).
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

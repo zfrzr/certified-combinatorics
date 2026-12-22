@@ -1,4 +1,8 @@
-import Stats.Sequences.CornerAutomaton.Fast
+module
+
+public import Stats.Sequences.CornerAutomaton.Fast
+
+@[expose] public section
 
 namespace Stats.Sequences.C12
 open Trie (node leaf)

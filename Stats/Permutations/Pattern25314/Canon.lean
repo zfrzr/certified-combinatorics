@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern25314.LowerBound
+module
+
+public import Stats.Permutations.Pattern25314.LowerBound
 
 /-!
 # Non-Monotone Dominance Canonicalization & `CANON`-Mode Engine for `Av(25314)`
@@ -24,6 +26,8 @@ and **Theorem 4.3 (`CANON` mode)** for `IE_K(25314)` (`OEIS A256195`):
    (reducing `K = 6` from `4,728` raw states to `1,566` canonical states and `K = 7` from `31,879`
    raw states to `7,096` canonical states) and establishes all-`n` and asymptotic lower bounds on `countAv25314`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 
@@ -52,19 +56,19 @@ def WellFormed25314 (st : RawState25314) : Prop :=
 
 /-- Strict normal-form evaluator for `RawState25314` and `List Nat` so `decide +kernel` never
 duplicates unreduced `foldl` / `map` thunks across `canonMd1Loop25314` and `advMd2Loop25314`. -/
-private def forceBool25 {α : Type} (b : Bool) (k : Bool → α) : α :=
+def forceBool25 {α : Type} (b : Bool) (k : Bool → α) : α :=
   match b with
   | true => k true
   | false => k false
 
-private def forceSmallNat25 {α : Type} : Nat → (Nat → α) → α
+def forceSmallNat25 {α : Type} : Nat → (Nat → α) → α
   | 0, k => k 0
   | n + 1, k => forceSmallNat25 n (fun m => k (m + 1))
 
-private def forceNat25 {α : Type} (n : Nat) (k : Nat → α) : α :=
+def forceNat25 {α : Type} (n : Nat) (k : Nat → α) : α :=
   if Nat.beq n INF25314 then k INF25314 else forceSmallNat25 n k
 
-private def forceList25 {β α : Type} (f : β → (β → α) → α) : List β → (List β → α) → α
+def forceList25 {β α : Type} (f : β → (β → α) → α) : List β → (List β → α) → α
   | [], k => k []
   | x :: xs, k => f x (fun x' => forceList25 f xs (fun xs' => k (x' :: xs')))
 
@@ -108,12 +112,12 @@ private theorem forceList25_eq {β α : Type} (f : β → (β → α) → α)
     simp [forceState25314, forceSmallNat25_eq, forceList25_eq, forceBool25_eq, forceNat25_eq]
 
 /-- Pure boolean equality on `List Nat` and `RawState25314` using kernel `Nat.beq` primitives. -/
-private def listBoolEq25 : List Bool → List Bool → Bool
+def listBoolEq25 : List Bool → List Bool → Bool
   | [], [] => true
   | a :: as, b :: bs => (a == b) && listBoolEq25 as bs
   | _, _ => false
 
-private def listNatEq25 : List Nat → List Nat → Bool
+def listNatEq25 : List Nat → List Nat → Bool
   | [], [] => true
   | a :: as, b :: bs => Nat.beq a b && listNatEq25 as bs
   | _, _ => false
