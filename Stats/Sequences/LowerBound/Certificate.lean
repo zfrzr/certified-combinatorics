@@ -1,5 +1,7 @@
-import Stats.Sequences.LowerBound.SufSum
-import Stats.Sequences.Expected
+module
+
+public import Stats.Sequences.LowerBound.SufSum
+public import Stats.Sequences.Expected
 
 /-!
 # Lower bounds on the expected LCS length from a finite certificate
@@ -14,6 +16,8 @@ what lets the induction run on two strings of the same length.
 that is, expected LCS length of two uniform strings of length `ℓ + n` at least
 `(2 * R / S) * n - K / S`.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

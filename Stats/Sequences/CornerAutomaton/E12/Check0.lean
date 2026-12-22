@@ -1,4 +1,8 @@
-import Stats.Sequences.CornerAutomaton.E12.Table
+module
+
+public import Stats.Sequences.CornerAutomaton.E12.Table
+
+public section
 
 namespace Stats.Sequences.E12
 open Trie (node leaf)

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Core Permutation & Finite-List Counting Foundations (`Stats.Permutations.Basic`)
 
@@ -12,6 +14,8 @@ Shared zero-Mathlib (`Init`/`Std` only) foundations for classical permutation pa
 3. **Skew sum (`skewSum`) & exponential-vs-polynomial amplification (`two_mul_pow_le_succ_pow`, `poly_le_pow2`)**:
    Reusable building blocks for supermultiplicativity and asymptotic rational-power bounds.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

@@ -1,3 +1,5 @@
+module
+
 import Stats.Permutations.SimpleS5
 import Stats.Permutations.Pattern25314.Defs
 import Stats.Permutations.Pattern25314.LowerBound

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Longest common subsequence
 
@@ -5,6 +7,8 @@
 The definition is the textbook recursion; `lcs_spec_exists` and `length_le_lcs` show it
 is the maximum length of a common sublist.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

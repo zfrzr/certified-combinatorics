@@ -1,4 +1,6 @@
-import Stats.Sequences.CornerAutomaton.Sound
+module
+
+public import Stats.Sequences.CornerAutomaton.Sound
 
 /-!
 # Eager contraction of the balanced corner automaton
@@ -30,6 +32,8 @@ Composing with `CornerCert.lower` and `CornerCert.asymptotic_total_lower` from `
 immediately yields both `EagerCornerCert.lower` and `EagerCornerCert.asymptotic_total_lower`,
 using only the Lean 4 core library (`propext`, `Classical.choice`, `Quot.sound`).
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

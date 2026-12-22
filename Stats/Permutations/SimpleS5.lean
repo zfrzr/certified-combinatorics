@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern31524.Defs
+module
+
+public import Stats.Permutations.Pattern31524.Defs
 
 /-!
 # Simple Permutations in `S_5`, `D_4` Symmetries, Wreath-Closure, and Formal Inversion
@@ -24,6 +26,8 @@ Sections 2 and 5 of the paper:
    identical composition coefficients `[y^k] F(g_i(y))` for `1 ≤ k ≤ M`, then `g_1(k) = g_2(k)`
    for every `1 ≤ k ≤ M`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

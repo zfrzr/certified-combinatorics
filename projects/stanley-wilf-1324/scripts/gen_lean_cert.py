@@ -142,7 +142,9 @@ def main() -> None:
     nd_pref = f"nd{tag}_"
 
     lines = []
-    lines.append("import Stats.Permutations.Pattern1324.ShuffleAutomaton")
+    lines.append("module")
+    lines.append("")
+    lines.append("public import Stats.Permutations.Pattern1324.ShuffleAutomaton")
     lines.append("")
     lines.append("/-!")
     lines.append(f"# In-Kernel Lookahead-{k} Shuffle-Automaton Certificate (`{tag}`)")
@@ -157,6 +159,8 @@ def main() -> None:
         lines.append(f"- Companion C++17 singularity witness (`sw1324_checker.cpp`): `z0 = {z0_num} / {z0_den}`")
         lines.append("- Kernel scope (`decide +kernel`, zero `native_decide`, zero `sorry`): all-`n` weighted domino dominance.")
     lines.append("-/")
+    lines.append("")
+    lines.append("public section")
     lines.append("")
     lines.append("namespace Stats.Permutations")
     lines.append("")

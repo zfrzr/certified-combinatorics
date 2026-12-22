@@ -1,4 +1,6 @@
-import Stats.Sequences.CornerAutomaton.KaryDiagLimit
+module
+
+public import Stats.Sequences.CornerAutomaton.KaryDiagLimit
 
 /-!
 # The `k`-ary balanced corner automaton: soundness of certificates (Proposition 8.1)
@@ -18,6 +20,8 @@ Main results (all in Lean 4 core, no Mathlib, no real numbers):
 - `karyCornerStep_perm`, `karyCornerStep_swap`, `karyCornerStep_of_zeroLead1s`:
   exactness of `S_k × Z_2` symmetry and two-sided `Lead1s` dead-letter invariance.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern1324.DominoInjection
+module
+
+public import Stats.Permutations.Pattern1324.DominoInjection
 
 /-!
 # Weighted Lookahead Shuffle-Automaton Transfer Theorem for `Av(1324)`
@@ -20,6 +22,8 @@ Whenever `checkShuffleCert cert = true`, for **every** `n : Nat`,
 `  listSum1324 ((allDominoes n).map fun d =>`
 `    scaledDominoWeightM2 cert.px cert.qx cert.py1 cert.qy1 cert.py2 cert.qy2 n d.1 d.2)`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

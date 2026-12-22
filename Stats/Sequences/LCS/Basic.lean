@@ -1,6 +1,10 @@
-import Stats.Sequences.LCS.Defs
+module
+
+public import Stats.Sequences.LCS.Defs
 
 /-! # Deterministic properties of `lcs` -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

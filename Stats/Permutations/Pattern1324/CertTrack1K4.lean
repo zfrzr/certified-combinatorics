@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern1324.ShuffleAutomaton
+module
+
+public import Stats.Permutations.Pattern1324.ShuffleAutomaton
 
 /-!
 # In-Kernel Lookahead-4 Shuffle-Automaton Certificate (`Track1K4`)
@@ -9,6 +11,8 @@ import Stats.Permutations.Pattern1324.ShuffleAutomaton
 - Cubic negativity parameter: `z0 = 1651519407 / 10000000000` (`track1_cubic_neg_Track1K4` on `[0, z0]`)
 - Kernel scope (`decide +kernel`, zero `native_decide`, zero `sorry`): all-`n` CW dominance and cubic sign.
 -/
+
+public section
 
 namespace Stats.Permutations
 

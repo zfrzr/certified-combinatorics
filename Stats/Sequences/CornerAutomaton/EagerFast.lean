@@ -1,5 +1,7 @@
-import Stats.Sequences.CornerAutomaton.Eager
-import Stats.Sequences.CornerAutomaton.Fast
+module
+
+public import Stats.Sequences.CornerAutomaton.Eager
+public import Stats.Sequences.CornerAutomaton.Fast
 
 /-!
 # Fast kernel checker for eager-contraction corner certificates
@@ -19,6 +21,8 @@ for `DOWN` and `mv = 2` for `RIGHT`), `stepEagerCorner` checks:
 - the exact integer inequality (4.6) holds:
   `2 ^ (w + 1) * u + (2 + L 0 + L 1) * 2 ^ w * R ≤ 2 ^ (w + 1) * rew * S + 2 ^ (w - L 0) * s0 + 2 ^ (w - L 1) * s1`.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

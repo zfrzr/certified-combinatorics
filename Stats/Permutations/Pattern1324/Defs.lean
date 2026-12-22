@@ -1,4 +1,6 @@
-import Stats.Permutations.Basic
+module
+
+public import Stats.Permutations.Basic
 
 /-!
 # Definitions for `1324`-Avoiding Permutations (`sw-1324`, Constant `30a`)
@@ -21,6 +23,8 @@ zero `native_decide`):
    `countAv1324 m * countAv1324 n ≤ countAv1324 (m + n)`.
 4. Exact rational exponential upper-bound predicate `StanleyWilfUpperBound1324 num den`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

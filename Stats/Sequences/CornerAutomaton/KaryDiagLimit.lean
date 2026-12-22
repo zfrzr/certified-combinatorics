@@ -1,5 +1,7 @@
-import Stats.Sequences.RowAutomaton.Sound
-import Stats.Sequences.Expected
+module
+
+public import Stats.Sequences.RowAutomaton.Sound
+public import Stats.Sequences.Expected
 
 /-!
 # General `k`-ary rational fourth-moment bridge to expected LCS length
@@ -17,6 +19,8 @@ alphabets `Fin k` (`0 < k`), completely inside Lean 4 core (no Mathlib, no real 
    rational `p / q < R / S` (`0 < q`), eventually `p * k^(2 * m) * m ≤ q * total k m`,
    i.e., `E[L_{m,k}] / m ≥ p / q`.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

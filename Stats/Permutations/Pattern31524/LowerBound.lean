@@ -1,5 +1,7 @@
-import Stats.Permutations.Pattern31524.Defs
-import Stats.Permutations.Pattern25314.LowerBound
+module
+
+public import Stats.Permutations.Pattern31524.Defs
+public import Stats.Permutations.Pattern25314.LowerBound
 
 /-!
 # Bounded-Slot Insertion Encoding & Kernel-Checked Collatz–Wielandt Engine for `Av(31524)`
@@ -22,6 +24,8 @@ reusing the slotted execution engine (`Op`, `evalSlots`, `evalSlots_spec`, `eval
    Verifies `q * (A v)_u ≥ p * v_u` in `O(edges)` kernel steps and bridges directly via
    `countAv35142_eq_countAv31524` to `countAv31524`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

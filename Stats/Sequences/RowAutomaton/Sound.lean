@@ -1,5 +1,7 @@
-import Stats.Sequences.LCS.Basic
-import Stats.Sequences.Sum
+module
+
+public import Stats.Sequences.LCS.Basic
+public import Stats.Sequences.Sum
 
 /-!
 # The row automaton: soundness of certificates
@@ -20,6 +22,8 @@ average over the revealed letters. `RowCert.lower` turns it into a lower bound f
 total, over all pairs of binary strings, of the largest LCS of two prefixes using `n`
 letters altogether (`diagMax`).
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

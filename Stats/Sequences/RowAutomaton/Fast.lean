@@ -1,4 +1,6 @@
-import Stats.Sequences.RowAutomaton.Check
+module
+
+public import Stats.Sequences.RowAutomaton.Check
 
 /-!
 # A fast kernel check of row-automaton certificates
@@ -26,6 +28,8 @@ first letter in the lowest bit, and everything the kernel evaluates (`Trie.sub`,
 `rowStepOK_of_stepF` shows that `stepF` implies `rowStepOK` for the lookup function `gList`,
 so `rowCert_of_check` applies unchanged.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

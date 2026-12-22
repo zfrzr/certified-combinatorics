@@ -1,3 +1,5 @@
+module
+
 import Stats.Permutations.Pattern1324.Defs
 import Stats.Permutations.Pattern1324.Staircase
 import Stats.Permutations.Pattern1324.DominoInjection

@@ -1,5 +1,7 @@
-import Stats.Sequences.LCS.Basic
-import Stats.Sequences.Sum
+module
+
+public import Stats.Sequences.LCS.Basic
+public import Stats.Sequences.Sum
 
 /-!
 # LCS totals with fixed prefixes
@@ -12,6 +14,8 @@ Three recurrences bound it from below: match equal first letters, drop the first
 `s`, or drop the first letter of `t`. In each case the prefix is refilled from the suffix,
 so its length is preserved.
 -/
+
+@[expose] public section
 
 namespace Stats.Sequences
 

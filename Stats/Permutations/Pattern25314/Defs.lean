@@ -1,4 +1,6 @@
-import Stats.Permutations.Basic
+module
+
+public import Stats.Permutations.Basic
 
 /-!
 # Definitions for `25314`-Avoiding Permutations (`sw-25314`)
@@ -15,6 +17,8 @@ This module defines `Avoids25314`, its decidable checker `avoids25314B`, and the
 `countAv25314 n` over `allPerms n` (`IsPerm n p`), verifying `countAv25314 n` for `n = 0 .. 6`
 (`1, 1, 2, 6, 24, 119, 694`) inside the Lean kernel.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

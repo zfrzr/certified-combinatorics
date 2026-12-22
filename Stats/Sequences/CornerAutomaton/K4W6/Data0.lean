@@ -1,4 +1,8 @@
-import Stats.Sequences.CornerAutomaton.KaryFast
+module
+
+public import Stats.Sequences.CornerAutomaton.KaryFast
+
+@[expose] public section
 
 namespace Stats.Sequences.K4W6
 open Trie (node leaf)

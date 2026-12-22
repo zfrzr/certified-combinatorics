@@ -27,14 +27,17 @@ README gives where, and their SHA-256).
 ## Build
 
 `leanprover/lean4:v4.36.0`, core library only (no Mathlib), no `sorry`, no `native_decide`.
+Every `.lean` file uses Lean's module system (`module` header, `public import`).
 
 ```bash
 lake build                                  # every project's default target
 lake build <Target>                         # one project (targets in the table above)
-lake env lean projects/<project>/Axioms.lean   # its axiom audit
+lake env lean projects/<project>/Axioms.lean   # axioms of its main theorems
+# strict audit: every declaration, only propext, Classical.choice and Quot.sound allowed
+lake env lean --run scripts/lean/AxiomAudit.lean projects/<project>/Axioms.lean
 ```
 
-Continuous integration builds every project and runs its axiom audit on each push, so a
+Continuous integration builds every project and runs its strict axiom audit on each push, so a
 change to the shared library cannot silently break an earlier paper.
 
 ## License

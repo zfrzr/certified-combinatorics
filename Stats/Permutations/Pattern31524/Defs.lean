@@ -1,4 +1,6 @@
-import Stats.Permutations.Pattern25314.Defs
+module
+
+public import Stats.Permutations.Pattern25314.Defs
 
 /-!
 # Definitions for `31524`-Avoiding and `35142`-Avoiding Permutations (`sw-31524`)
@@ -17,6 +19,8 @@ In particular, the value-complement involution `compPerm n p := p.map (fun x => 
 (`p'[i2] < p'[i4] < p'[i1] < p'[i5] < p'[i3]`), establishing `countAv35142 n = countAv31524 n`
 for every `n : Nat`.
 -/
+
+@[expose] public section
 
 namespace Stats.Permutations
 

@@ -1,6 +1,10 @@
-import Stats.Sequences.CornerAutomaton.C12.Data0
-import Stats.Sequences.CornerAutomaton.C12.Data1
-import Stats.Sequences.CornerAutomaton.C12.Data2
+module
+
+public import Stats.Sequences.CornerAutomaton.C12.Data0
+public import Stats.Sequences.CornerAutomaton.C12.Data1
+public import Stats.Sequences.CornerAutomaton.C12.Data2
+
+@[expose] public section
 
 namespace Stats.Sequences.C12
 open Trie (node leaf)

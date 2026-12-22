@@ -1,3 +1,5 @@
+module
+
 import Stats.Sequences.LCS.Defs
 import Stats.Sequences.LCS.Basic
 import Stats.Sequences.Sum
