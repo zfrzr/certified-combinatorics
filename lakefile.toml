@@ -20,7 +20,7 @@ roots = ["Stats.Sequences.CornerAutomaton.C12", "Stats.Sequences.CornerAutomaton
 # projects/sidon-ramsey
 [[lean_lib]]
 name = "SidonRamsey"
-roots = ["Stats.SidonRamsey.Statement", "Stats.SidonRamsey.Check", "Stats.SidonRamsey.Root", "Stats.SidonRamsey.Small", "Stats.SidonRamsey.Split121", "Stats.SidonRamsey.Split141", "Stats.SidonRamsey.Split142", "Stats.SidonRamsey.Split143", "Stats.SidonRamsey.Split144", "Stats.SidonRamsey.Split145", "Stats.SidonRamsey.Split165", "Stats.SidonRamsey.Rules.CostRule", "Stats.SidonRamsey.Rules.Limits", "Stats.SidonRamsey.Rules.Direct", "Stats.SidonRamsey.Rules.TwoClass", "Stats.SidonRamsey.Rules.SmallNode", "Stats.SidonRamsey.Rules.Endpoints", "Stats.SidonRamsey.Rules.Floor", "Stats.SidonRamsey.Rules.ShortestFirst"]
+roots = ["Stats.SidonRamsey.Statement", "Stats.SidonRamsey.Check", "Stats.SidonRamsey.Root", "Stats.SidonRamsey.Small", "Stats.SidonRamsey.Split121", "Stats.SidonRamsey.Split141", "Stats.SidonRamsey.Split142", "Stats.SidonRamsey.Split143", "Stats.SidonRamsey.Split144", "Stats.SidonRamsey.Split145", "Stats.SidonRamsey.Split165", "Stats.SidonRamsey.Split166", "Stats.SidonRamsey.Rules.CostRule", "Stats.SidonRamsey.Rules.Limits", "Stats.SidonRamsey.Rules.Direct", "Stats.SidonRamsey.Rules.TwoClass", "Stats.SidonRamsey.Rules.SmallNode", "Stats.SidonRamsey.Rules.Endpoints", "Stats.SidonRamsey.Rules.Floor", "Stats.SidonRamsey.Rules.ShortestFirst"]
 
 [[lean_exe]]
 name = "costruletest"

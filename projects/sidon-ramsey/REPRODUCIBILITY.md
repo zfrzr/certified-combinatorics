@@ -25,7 +25,7 @@ Trust levels:
 | §5.3 | [123]: no 10-split | search | same | `search_logs_123/` |
 | Thm 3, upper | [122]: no 10-split, SR(10) <= 122 | search | `pack_v3.cpp` with `leaf_cost.h` and `pair_fam.h` | `search_logs_122/` |
 | Thm 4, lower | [145] splits into 11 sets (also [141]–[144]) | kernel | `Stats/SidonRamsey/Split141.lean` ... `Split145.lean`, `scripts/witness/found_n14?_k11.txt` | — |
-| §5.4, App. G | [165] splits into 12 sets, SR(12) >= 166 | kernel | `Stats/SidonRamsey/Split165.lean`, `scripts/witness/found_n165_k12.txt` | — |
+| §5.4, App. G | [166] splits into 12 sets, SR(12) >= 167 (also [165]) | kernel | `Stats/SidonRamsey/Split165.lean`, `Split166.lean`, `scripts/witness/found_n16?_k12.txt` | — |
 | §5.4 | [156]: no 11-split (earlier bound) | search | not part of this release | `search_logs_156/` |
 | Thm 4, upper | [146]: no 11-split, SR(11) <= 146 | search | `scripts/sr11/` (letters s, g, d, e; `rebuild_binaries.sh`) | `search_logs_146/` |
 | §4 | split counts of [64] and [65], the [65] counterexample, the heuristic table | two programs for the counts; the heuristic is used in no proof | not part of this release | — |

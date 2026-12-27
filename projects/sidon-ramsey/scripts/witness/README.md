@@ -9,7 +9,8 @@ Each file is a partition of [n] = {1,...,n} into k Sidon sets, one set per line.
 | `found_n120_k10.txt` | 120 | 10 | SR(10) >= 121 | this work |
 | `found_n121_k10.txt` | 121 | 10 | SR(10) >= 122 | this work; Appendix B |
 | `found_n141_k11.txt` ... `found_n145_k11.txt` | 141 ... 145 | 11 | SR(11) >= 142, ..., 146 | this work; Appendix C has [145] |
-| `found_n165_k12.txt` | 165 | 12 | SR(12) >= 166 | this work; Appendix G |
+| `found_n165_k12.txt` | 165 | 12 | SR(12) >= 166 | this work |
+| `found_n166_k12.txt` | 166 | 12 | SR(12) >= 167 | this work; Appendix G |
 
 - `verify_partition.py n k FILE` checks that FILE is a partition of [n] into at most k Sidon sets (exit 0 iff valid).
 - `lean_split.py n k FILE` writes a Lean file whose theorem `HasSplit n k` the kernel checks
