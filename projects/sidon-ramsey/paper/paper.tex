@@ -25,6 +25,8 @@
 
 \newcommand{\SR}{\operatorname{SR}}
 \newcommand{\iv}[1]{[#1]}
+\newcommand{\twelvesplit}{165}
+\newcommand{\twelvelow}{166}
 \newcommand{\spn}{\operatorname{span}}
 \newcommand{\mask}{\mu}
 \newcommand{\refl}{\rho}
@@ -78,7 +80,8 @@ We give a certified proof that $\SR(9)=103$. The checker shares no code with the
 that if it accepts the certificate, the result holds. We also prove $\SR(10)=122$, using a new partition
 of $\{1,\dots,121\}$ and a search based on a cost-ordered rule due to Stevens. That search writes no
 certificate. A weaker bound of $\SR(10)\le125$ is certified. In the same way we prove $\SR(11)=146$, with a
-new partition of $\{1,\dots,145\}$ and a search that writes no certificate. The partitions, the basic
+new partition of $\{1,\dots,145\}$ and a search that writes no certificate. A partition of
+$\{1,\dots,\twelvesplit\}$ into twelve Sidon sets gives $\SR(12)\ge\twelvelow$. The partitions, the basic
 checking algorithm and the search rules are verified in Lean~4.
 \end{abstract}
 
@@ -147,6 +150,9 @@ $10$ & $119\le{}$ & $\SR(10)$ & ${}\le132$ & Rold\'an-Pensado et al.~\cite{RRG20
 \midrule
 $11$ & $134\le{}$ & $\SR(11)$ & ${}\le158$ & Rold\'an-Pensado et al.~\cite{RRG2026}$^*$ & 2026 & partition, LP-weighted counting\\
  &  & \tb{$\SR(11)$} & \tb{${}=146$} & \tb{this paper$^*$} & \tb{2026} & \tb{new partition, uncertified search}\\
+\midrule
+$12$ & $155\le{}$ & $\SR(12)$ & ${}\le185$ & Rold\'an-Pensado et al.~\cite{RRG2026}$^*$ & 2026 & partition, LP-weighted counting\\
+ & \tb{$\twelvelow\le{}$} & \tb{$\SR(12)$} & & \tb{this paper$^*$} & \tb{2026} & \tb{new partition}\\
 \bottomrule
 \end{tabular}
 \caption{Values and bounds of $\SR(k)$, by $k$ and year. Rows in bold are the results of this paper. $^*$: not refereed.}
@@ -671,8 +677,9 @@ $\SR(11)\le146$.
 \paragraph{Open questions.} The upper bounds $\SR(10)\le122$ and $\SR(11)\le146$ each rest on one run of
 one program. A certificate that an independent checker can read, or a second search written separately,
 would put them on the same footing as $\SR(9)=103$. For twelve classes the known bounds are
-$155\le\SR(12)\le185$~\cite{RRG2026}, and the estimate of \cref{sec:heuristic} suggests
-$\SR(12)=168$.
+$155\le\SR(12)\le185$~\cite{RRG2026}. The partition of $\iv{\twelvesplit}$ in \cref{app:split12}, found in
+the same way as that of $\iv{145}$ and checked by the Lean kernel, gives $\SR(12)\ge\twelvelow$. The
+estimate of \cref{sec:heuristic} suggests $\SR(12)=168$.
 The searches get harder as $n$ comes down towards $\SR(k)$, so excluding the first interval without a
 split is always the most expensive step.
 
@@ -689,9 +696,9 @@ the extra ruler-search bounds for ten classes and checking in parts. The Lean fu
 $n\le126$.
 
 The Lean kernel runs this function on the certificates for $\iv8$ with $k=2$ and $\iv{15}$ with $k=3$,
-so these two cases are checked end to end. It also checks the partitions of $\iv{121}$ and $\iv{145}$
-in \cref{app:split121,app:split145}, so the lower bounds $\SR(10)\ge122$ and $\SR(11)\ge146$ are
-kernel-checked. The certificates for $\iv{103}$ and $\iv{125}$ are far out of reach for the kernel. The
+so these two cases are checked end to end. It also checks the partitions of $\iv{121}$, $\iv{145}$ and $\iv{\twelvesplit}$
+in \cref{app:split121,app:split145,app:split12}, so the lower bounds $\SR(10)\ge122$, $\SR(11)\ge146$ and
+$\SR(12)\ge\twelvelow$ are kernel-checked. The certificates for $\iv{103}$ and $\iv{125}$ are far out of reach for the kernel. The
 $3\times10^{10}$ leaves of the first alone would take around $10^7$ CPU-hours. A compiled run of the
 verified function would take a few thousand CPU-hours, but it would trust the Lean compiler. Finding a
 certificate small enough for the kernel is an open problem.
@@ -804,6 +811,7 @@ class & elements & size\\
 \caption{A partition of $\iv{145}$ into eleven Sidon sets.}
 \label{tab:split145}
 \end{table}
+
 
 %======================================================================
 \section{The search in detail}\label[appendix]{app:rules}
@@ -1171,6 +1179,39 @@ search follows their method, and our lower bound for $k=9$ is their partition of
 S.~Stevens, whose proof that $\SR(8)=83$ contains the ordering arguments of \cref{lem:sf} and of the cost rule in \cref{sec:124}.
 
 % BIBLIOGRAPHY (inlined .bbl; source: references.bib, style plain)
+%======================================================================
+% BEGIN k12 split (written by release/set_k12_split.py; do not edit by hand)
+\section{A partition of \texorpdfstring{$\iv{\twelvesplit}$}{[165]} into twelve Sidon sets}\label[appendix]{app:split12}
+%======================================================================
+
+\Cref{tab:split12} lists a $12$-split of $\iv{\twelvesplit}$, which gives $\SR(12)\ge\twelvelow$. The classes have sizes
+$14,14,14,14,14,14,14,14,14,14,13,12$.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{cll}
+\toprule
+class & elements & size\\
+\midrule
+1 & $2, 3, 35, 39, 45, 60, 63, 79, 90, 129, 131, 138, 143, 160$ & 14\\
+2 & $4, 7, 8, 21, 31, 65, 67, 73, 95, 102, 120, 135, 140, 151$ & 14\\
+3 & $5, 13, 18, 64, 74, 78, 93, 109, 118, 121, 141, 142, 148, 159$ & 14\\
+4 & $6, 17, 20, 50, 55, 82, 86, 98, 105, 111, 139, 156, 157, 165$ & 14\\
+5 & $9, 12, 14, 25, 32, 51, 76, 84, 106, 112, 116, 133, 147, 162$ & 14\\
+6 & $11, 29, 33, 46, 62, 69, 70, 72, 100, 114, 119, 125, 134, 146$ & 14\\
+7 & $15, 27, 36, 42, 47, 61, 89, 91, 92, 99, 115, 128, 132, 150$ & 14\\
+8 & $16, 24, 43, 44, 48, 54, 85, 88, 101, 103, 110, 124, 136, 153$ & 14\\
+9 & $22, 37, 49, 56, 57, 59, 80, 97, 108, 113, 122, 126, 152, 158$ & 14\\
+10 & $28, 30, 34, 52, 53, 68, 96, 104, 107, 117, 137, 149, 154, 163$ & 14\\
+11 & $10, 23, 38, 40, 41, 75, 83, 87, 94, 123, 145, 155, 161$ & 13\\
+12 & $1, 19, 26, 58, 66, 71, 77, 81, 127, 130, 144, 164$ & 12\\
+\bottomrule
+\end{tabular}
+\caption{A partition of $\iv{\twelvesplit}$ into twelve Sidon sets.}
+\label{tab:split12}
+\end{table}
+% END k12 split
+
 \begin{thebibliography}{12}
 
 \bibitem{Dimitromanolakis2002}
@@ -1201,8 +1242,8 @@ M.~A. Espinosa-Garc{\'i}a and D.~Pellicer.
 \bibitem{Code}
 Z.~Frazier.
 \newblock Search, checker and Lean development for the Sidon--Ramsey numbers, release
-  \texttt{sidon-ramsey/v1}.
-\newblock \url{https://github.com/zfrzr/certified-combinatorics/tree/sidon-ramsey/v1/projects/sidon-ramsey}, 2026.
+  \texttt{sidon-ramsey/v2}.
+\newblock \url{https://github.com/zfrzr/certified-combinatorics/tree/sidon-ramsey/v2/projects/sidon-ramsey}, 2026.
 
 \bibitem{Data}
 Z.~Frazier.

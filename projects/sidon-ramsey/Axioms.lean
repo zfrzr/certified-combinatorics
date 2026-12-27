@@ -7,6 +7,7 @@ import Stats.SidonRamsey.Split142
 import Stats.SidonRamsey.Split143
 import Stats.SidonRamsey.Split144
 import Stats.SidonRamsey.Split145
+import Stats.SidonRamsey.Split165
 import Stats.SidonRamsey.Rules.CostRule
 import Stats.SidonRamsey.Rules.Limits
 import Stats.SidonRamsey.Rules.Direct
@@ -35,6 +36,7 @@ Run after `lake build SidonRamsey`:
 #print axioms Stats.SidonRamsey.hasSplit_143_11
 #print axioms Stats.SidonRamsey.hasSplit_144_11
 #print axioms Stats.SidonRamsey.hasSplit_145_11
+#print axioms Stats.SidonRamsey.hasSplit_165_12
 -- The search rules of the paper, for every n.
 #print axioms Stats.SidonRamsey.search_complete
 #print axioms Stats.SidonRamsey.cost_rule

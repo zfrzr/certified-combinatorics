@@ -19,6 +19,7 @@ SR(k) is the least n such that {1,...,n} cannot be partitioned into k Sidon sets
 | SR(10) <= 125 | search with certificate, accepted by the checker |
 | SR(10) = 122 | new partition of [121], checked by the Lean kernel; [122] by one run of the cost-rule search, no certificate |
 | SR(11) = 146 | new partitions of [141], ..., [145], checked by the Lean kernel; [146] by one run of the search, no certificate |
+| SR(12) >= 166 | new partition of [165], checked by the Lean kernel |
 
 ## What is in this folder
 
@@ -58,8 +59,8 @@ To check the [103] or [125] certificate, download it from Zenodo and follow `REP
   the basic checking algorithm and runs it on two small cases end to end.
 - SR(10) <= 122 and SR(11) <= 146 rest on one run of one search program each. The search rules they use
   are proved in Lean for every n, but the runs write no certificate.
-- The lower bounds are partitions. Each is checked by `verify_partition.py`, and those of [121] and
-  [141] to [145] also by the Lean kernel.
+- The lower bounds are partitions. Each is checked by `verify_partition.py`, and those of [121],
+  [141] to [145] and [165] also by the Lean kernel.
 
 ## License
 
