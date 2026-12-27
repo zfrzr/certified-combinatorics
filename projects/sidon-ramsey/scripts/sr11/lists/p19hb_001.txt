@@ -1,0 +1,9 @@
+# profile 19, top cap 560 to 599: 8 subtasks; columns: task sid least_sum families
+7 10 2702 401
+11 2 2709 311
+12 3 2696 401
+13 2 2709 311
+15 7 2716 325
+17 7 2708 465
+32 0 2708 295
+36 0 2698 140

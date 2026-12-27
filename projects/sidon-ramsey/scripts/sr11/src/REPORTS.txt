@@ -1,0 +1,96 @@
+REPORTS.txt -- what pack_192s_big5 / pack_192g_big5 print at the end of a unit, and what a job has to check.
+
+Lines are on standard output unless "log" is said (the file of --log). The formats are the printf formats of the source; %lld etc. stand for numbers.
+A "unit" is one process: one profile (--profile P) and any selection of its tasks, subtasks and rows.
+
+0. EXIT STATUS
+   0      the search ended by itself: a split was found and verified, or the selected part was searched to its end.
+   2      wrong arguments or a bad input file; a message says which. Nothing was searched.
+   3      a split was printed but its verification FAILED ("RESULT exists .. verified=NO"). Alarm: keep all output.
+   other  (124 time limit, 137 killed, 134 abort / no memory, ..) the unit did not finish. No RESULT line is printed.
+
+1. THE RESULT LINE: exactly one line of standard output starts with "RESULT ".
+   "RESULT none-in-this-part nodes %lld leaves %lld time %.3f tasks_run %lld/%lld"
+        The selected part was searched to its end and holds no split. This is the line of every unit that uses a selecting switch:
+        --profile, --tasks, --part/--nparts, --subpart with m > 1, --famrow, --sublist, --subskip, --hotrows, --coldrows, --rowlist, --rowskip,
+        --leaflist, or --resume with at least one finished task or subtask read from the old log.
+   "RESULT none nodes %lld leaves %lld time %.3f tasks_run %lld/%lld"
+        Only for a run of all profiles without any selecting switch: the board has no split into this number of classes.
+   "RESULT exists nodes %lld leaves %lld time %.3f verified=yes"
+        A split was found. The next k lines are its classes, "  {x1,x2,..} size s"; with --sol FILE they are also written to FILE, one class per
+        line. The search stops at the first split, so all counters of such a unit are partial. In the log the unit of work that found it has
+        "result FOUND" instead of "result none".
+   tasks_run A/B: B = number of tasks of the profile; A = tasks this process took and ran to their end. A task that the selection leaves out is not
+        counted: outside --tasks a b (ids a <= id < b) or --part i --nparts m (id mod m = i), without a line in a --sublist or --rowlist file, or
+        finished in a --resume log. A task is counted also when the subtask or row selection leaves nothing to do inside it.
+   The line before it, "profile %zu (..) done: tasks %lld/%lld packing nodes %lld leaves %lld time %.2fs", carries the same A/B per profile.
+
+2. A UNIT IS COMPLETE iff all of the following hold. Anything else: run the unit again.
+   a. exit status 0;
+   b. the RESULT line is "RESULT none-in-this-part .." (or "RESULT none .." for a run without selection);
+   c. tasks_run A/B: B is the profile's task count known from the plan, and A is the number of tasks the unit's selection holds (see 1);
+   d. no line starts with "WARNING" or with "rows: WARNING" (section 6);
+   e. with --sublist / --subskip: the report line of section 4 is present with "NOT FOUND 0 " and the numbers named there;
+   f. with --hotrows / --coldrows: the line of section 5 is present;
+   g. every list was read: the "cost:" and "GEN size" lines name the limits and set counts that the plan expects for the unit's list files
+      (a list file that does not fit the board or the size ends the run with status 2 and a "cost: .." message);
+   h. with --log: the log holds the line "end profile %zu tasks %lld tasks_run %lld result none", and the leaves of its unit lines (section 3:
+      the task lines, or the sub lines, or the "leaves L" of the quiet nsub lines) add up to the "leaves" of the RESULT line.
+   A found split is not a complete unit but a result: line "RESULT exists ..", see 1.
+
+3. LOG LINES (--log FILE), one per finished unit of work, written when it ends
+   without --sub2:               "task %lld/%zu done nodes %lld colnodes %lld time %.3f result %s | leaves %lld"        (task id / tasks of the profile)
+   with --sub2, per subtask:     "sub %lld:%lld done nodes %lld time %.3f result %s | leaves %lld"                      (task:sid)
+   with --sub2, per task:        "nsub %lld %lld subpart %d/%d finished time %.3f result %s"                            (task, number of its subtasks, r/m)
+   with --sub2 --quietsub:       "nsub %lld %lld subpart %d/%d finished time %.3f result %s | run %lld leaves %lld"
+        no "sub" lines are written (except for a subtask with result FOUND); "run R" = subtasks of this task that this process ran after all
+        selections (--subpart, --sublist, --subskip, --resume), "leaves L" = their leaves. The sum of L over the nsub lines is the unit's leaf count.
+   at the end:                   "end profile %zu tasks %lld tasks_run %lld result %s"
+   result is "none" or "FOUND". --resume FILE skips the tasks with a "task .. result none" line and the subtasks with a "sub .. result none" line
+   of FILE; nsub lines are not read, so a --quietsub log does not shorten a rerun (the rerun is still correct).
+   With --subhash the line "subhash: subtask (task, sid) selected iff splitmix64(task * 2^32 + sid) mod %d == %d" is printed on standard output.
+
+4. --sublist FILE / --subskip FILE (the prefix of every line is "sublist: " or "subskip: ")
+   at the start:  "sublist: %zu pairs 'task sid' from FILE (%zu repeated lines dropped); a subtask is run iff it is listed"
+                  ("subskip: .. iff it is NOT listed"; with --subpart r m both end with " and in the chosen subpart")
+   as soon as the profile's task count is known, for every listed pair whose task does not exist:
+                  "sublist: NOT FOUND %lld:%lld (profile %zu has %lld tasks)"
+   at the end:    "sublist: %zu pairs listed; met in the numbering %lld; NOT FOUND %lld (task run, no child with that number: %lld; no such task:
+                   %lld); in tasks this run did not do %lld"
+                  and for every pair of the first kind "sublist: NOT FOUND %lld:%lld (its task was run and has no child with that number)"
+                  (the NOT FOUND lines are also written to the log).
+   N pairs listed = met + NOT FOUND + "in tasks this run did not do".
+   met:        the pair's task was run here and the task has a subtask with that number. With --sublist the pair was then run, with --subskip it was
+               skipped. With --subpart r m a pair counts as met in every part that runs its task; only the part that owns it runs it.
+   NOT FOUND:  the pair cannot belong to this profile's numbering: a wrong list. Must be 0.
+   in tasks this run did not do: pairs whose task is outside this unit's --tasks / --part selection. Normal for --subskip units that cover a part
+               of the tasks; 0 for a --sublist unit without --tasks and --part, where also met = N must hold.
+   --sublist needs --sub2; --sublist together with --subskip ends with status 2.
+
+5. --hotrows S / --coldrows S
+   at the end:    "hotrows %d: rows run %lld, rows skipped by the rule %lld (a row is hot iff the cost of the full sets above the node + the row's set
+                   + its cheapest partner is <= %d)"       ("coldrows %d: .." for --coldrows; the first two numbers are also written to the log)
+   rows run + rows skipped = the rows with at least one partner that this unit met after its other selections (--famrow, --rowlist, --tasks, ..).
+   For the hot and the cold unit of the same selection: rows run (hot) = rows skipped (cold) and rows skipped (hot) = rows run (cold), and their
+   leaves add up to the leaves of the same selection without the switch. --hotrows together with --coldrows ends with status 2.
+
+6. GUARD LINES. Any of these means the unit does not count:
+   "rows: WARNING %lld leaves were solved outside the family form; the row switches do not apply there"
+        with a row switch on, some leaves did not go through a node with two full sets left (for example --sub2 on a shape with three full sets):
+        those leaves were solved in the hot unit AND in the cold unit; the split into rows is then not the one planned.
+   "WARNING: --leafskip: leaves were NOT tested, result is meaningless"       (counting runs only)
+   "cost: .." lines that end the run with status 2: "short file", "bad file", "bad set in file", "a set is listed twice in ..", ".. does not fit ..".
+
+7. OTHER FINAL LINES (information; equal for equal work, whatever the number of threads)
+   "fam: nodes %lld pairs %lld sets scanned %lld hits %lld nodes handed to the stock solver %lld"
+        pairs = leaves that went through the family form; handed = nodes of the leaf rule given to the general solver.
+   "big: family nodes above the old candidate limit %lld (limits: early branch %d, clique %d, family form %d)"
+   "chain: lists kept from depth %d (CHAIN); .."
+   "cost rule: leaves %lld nodes %lld sets scanned %lld nodes handed to the stock solver %lld (whole leaves %lld)"
+
+8. --rowlist FILE / --rowskip FILE, --leaflist FILE (controls; not used by the production units)
+   "rowlist: %zu pairs listed; reached %lld; NOT FOUND %lld (task run, row not reached: %lld; no such task: %lld); in tasks this run did not do %lld"
+   "rowlist: NOT FOUND %lld:%lld (its task was run and no kernel node reached a row with that number: past the end of the list or past the span
+    cut, no leaves there)"         (prefix "rowskip: " for --rowskip)
+   "leaflist: %zu leaves listed; met and solved %lld; not met %lld; leaves skipped %lld"
+   "leaflist: NOT MET line %lld of FILE"       (at most 50 such lines, then "leaflist: .. and %lld more not met")

@@ -1,0 +1,15 @@
+# A split of [142] into 11 Sidon sets (sizes 14 x 4, 13 x 4, 12, 11 x 2): SR(11) >= 143.
+# Found 2026-12-25 20:05 UTC by the cost-ordered exact solver in line mode (find run on the richest lines of the first-moment formula:
+# four fixed 14-point sets, line 1 of the list for 4x14 + 4x13 + 12 + 2x11; 14.5 CPU-seconds).
+# Checked: verify_partition.py 142 11.
+1 18 30 44 51 53 66 69 100 106 110 111 130 138
+2 14 23 29 34 48 76 78 79 86 102 115 119 137
+4 22 26 39 55 62 63 65 93 107 112 118 127 139
+5 13 32 33 37 43 74 77 90 92 99 113 125 142
+3 28 36 57 64 68 70 73 87 88 114 126 136
+7 11 19 40 42 45 67 82 91 121 134 135 141
+8 10 21 31 59 75 83 84 89 101 116 120 123
+16 17 38 46 52 56 71 80 97 117 124 129 140
+6 12 25 27 41 58 85 96 108 128 132 133
+9 15 47 49 50 61 94 104 109 122 131
+20 24 35 54 60 72 81 95 98 103 105

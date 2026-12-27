@@ -1,0 +1,457 @@
+REPORTS.txt -- what pack_192s_big5e prints at the end of a unit, and what a job has to check.
+(big5e = big5d + the sections 12 to 16, the statuses 6, 7, 8 and the items k, l of section 2. With no new switch the program prints what big5d prints plus the two
+lines of the sections 12 and 13. Where this text names pack_192g or -DFINDRUN it describes pack_192g_big5d of the big5d package: this folder has no such source.)
+
+Lines are on standard output unless "log" is said (the file of --log). The formats are the printf formats of the source; %lld etc. stand for numbers.
+A "unit" is one process: one profile (--profile P) and any selection of its tasks, subtasks and rows.
+
+0. EXIT STATUS
+   0      the search ended by itself: a split was found and verified, or the selected part was searched to its end.
+   2      wrong arguments or a bad input file; a message says which. Nothing was searched.
+   3      a split was printed but its verification FAILED ("RESULT exists .. verified=NO"). Alarm: keep all output.
+   4      in a unit that decides leaves: a leaf that the leaf rule found feasible was NOT confirmed by the second solve (section 10): the
+          line "HIT NOT CONFIRMED by the second solve .." is printed, and no RESULT line. Alarm: keep all output.
+          In a dump unit (--leafskip --dump, nothing is decided there): the dump could not be written completely: "dump: .. -- WRITE ERROR,
+          the file is NOT complete". Run the unit again.
+   5      only the compare build (-DPACKCHECK) with --leafkernel check: the two leaf kernels differ on at least one leaf (section 11).
+          The line "KERNELS DIFFER on %lld leaves (..): exit status 5" is printed; the RESULT line is printed too. Alarm: keep all output.
+          (A run that prints a HIT line ends with the status of that path, 0, 3 or 4, also when leaves differed before it.)
+   6      (big5e) only with --leafsplit M > 1: a guard of section 14 failed: a task without all its parts, a wrong number of parts, leaves decided
+          unequal to the pairs of the rows, or different position sums. The line "LEAFSPLIT %d: .. NO RESULT, exit status 6" is printed (also
+          to the log) and no RESULT line. It means a defect of the program, not of the unit's input. Alarm: keep all output. The task lines
+          of such a log must not be used for --resume: run the unit whole again.
+   7      (big5e) only with --smallnodes direct|check: a line "SMALL NODES DIFFER (..): .." was printed (also to the log) followed by "exit status 7",
+          and the run ended at once, without a RESULT line (section 12). Alarm: keep all output.
+   8      (big5e) only with --limits check in the leaf-file build, or in a search run that goes on after a hit (--famlog): the two limit rules gave
+          different answers on at least one leaf: "LIMIT RULES DIFFER on %lld leaves: exit status 8" after the RESULT line (section 13). Alarm.
+          In an ordinary search run such a leaf is treated as a hit: the line "LIMIT RULES DIFFER on a leaf of cap ..", then a HIT line and
+          the second solve, so the run ends with status 4 or with a split, never with "none".
+   other  (124 time limit, 137 killed, 134 abort / no memory, ..) the unit did not finish. No RESULT line is printed.
+
+1. THE RESULT LINE: exactly one line of standard output starts with "RESULT ".
+   "RESULT none-in-this-part nodes %lld leaves %lld time %.3f tasks_run %lld/%lld"
+        The selected part was searched to its end and holds no split. This is the line of every unit that uses a selecting switch:
+        --profile, --tasks, --part/--nparts, --subpart with m > 1, --famrow, --sublist, --subskip, --hotrows, --coldrows, --rowlist, --rowskip,
+        --hotleaves, --coldleaves, --leaflist, or --resume with at least one finished task or subtask read from the old log.
+   "RESULT none nodes %lld leaves %lld time %.3f tasks_run %lld/%lld"
+        Only for a run of all profiles without any selecting switch: the board has no split into this number of classes.
+   "RESULT exists nodes %lld leaves %lld time %.3f verified=yes"
+        A split was found. The next k lines are its classes, "  {x1,x2,..} size s"; with --sol FILE they are also written to FILE, one class per
+        line. The search stops at the first split, so all counters of such a unit are partial. In the log the unit of work that found it has
+        "result FOUND" instead of "result none". If the split was found in the family form, the line "HIT .." of section 10 stands before
+        the RESULT line (standard output) and before the "result FOUND" line (log).
+   tasks_run A/B: B = number of tasks of the profile; A = tasks this process took and ran to their end. A task that the selection leaves out is not
+        counted: outside --tasks a b (ids a <= id < b) or --part i --nparts m (id mod m = i), without a line in a --sublist or --rowlist file, or
+        finished in a --resume log. A task is counted also when the subtask or row selection leaves nothing to do inside it.
+   The line before it, "profile %zu (..) done: tasks %lld/%lld packing nodes %lld leaves %lld time %.2fs", carries the same A/B per profile.
+   nodes: the packing nodes. This number depends on --threads (every worker thread counts where it starts): compare it only between runs with
+        the same number of threads. "leaves" and the counters of the "fam:" line do not depend on the threads.
+
+2. A UNIT IS COMPLETE iff all of the following hold. Anything else: run the unit again.
+   a. exit status 0;
+   b. the RESULT line is "RESULT none-in-this-part .." (or "RESULT none .." for a run without selection);
+   c. tasks_run A/B: B is the profile's task count known from the plan, and A is the number of tasks the unit's selection holds (see 1);
+   d. no line starts with "WARNING" or with "rows: WARNING" (section 6);
+   e. with --sublist / --subskip: the report line of section 4 is present with "NOT FOUND 0 " and the numbers named there;
+   f. with --hotrows / --coldrows: the line of section 5 is present; with --hotleaves / --coldleaves: the final line of section 5 for the leaf
+      switch is present, with the S of the plan;
+   g. every list was read, and with the lists the plan expects: each line "cost: checksum %016llx of the %zu sets of size %d, their costs and
+      the cost index (..)" carries the checksum known for that catalogue: it depends on the board, the size, the cost limit and the sets, not
+      on the loader, the threads or the CPU variant. The bracket is "list file read by the fast loader, %d threads", "list file read by the old
+      loader" (SLOWLOAD=1, or a file not in the plain format) or "no list file" (a catalogue taken from the ruler table alone). Also: the "cost:" and "GEN size" lines name the limits and set counts that the plan expects for the unit's list files
+      (for a size with a ruler table, a list file that cannot be opened or is for another board ends the run with status 2 and a
+      "cost: .." message, and one for another size of the same board is passed over with "cost: FILE is for t = %d, not used for
+      t = %d". For a size WITHOUT a ruler table (13 on [146]) a list file that is missing or is for another board or size is not an
+      error for the program: it prints "cost: no table for t = %d, every leaf of this size goes to the stock solver", no checksum
+      line, and runs without the list, exact but far slower. Such a unit is not the planned one: the checksum line must be there);
+   h. with --log: the log holds the line "end profile %zu tasks %lld tasks_run %lld result none", and the leaves of its unit lines (section 3:
+      the task lines, or the sub lines, or the "leaves L" of the quiet nsub lines) add up to the "leaves" of the RESULT line.
+   i. no line of standard output or of the log starts with "HIT" (section 10).
+   j. (big5d) the line "leaf kernel: .." of section 11 is present and names the kernel that the plan expects for the unit; no line
+      starts with "KERNELS DIFFER".
+   k. (big5e) the lines "limits of the two-size rule: .." (section 13) and "small nodes: .." (section 12) are present, in every unit that reached a
+      node of the family form and is not a dump unit, and name the rule and the program that the plan expects for the unit; no line starts
+      with "SMALL NODES DIFFER", "LIMIT RULES DIFFER" or "LEAFSPLIT" (the test switch --smallcut prints a WARNING line: item d);
+   l. (big5e) with --leafsplit M: the line "leafsplit M: .." of section 14 is present; its "parts run" is M times its "tasks finished";
+      "tasks finished" is the A of tasks_run; its two position sums are the same 16 hex digits.
+   A found split is not a complete unit but a result: line "RESULT exists ..", see 1. A line that starts with "HIT" is a result too (or, with
+   "NOT CONFIRMED", an alarm), whatever follows it: never a finished unit.
+
+3. LOG LINES (--log FILE), one per finished unit of work, written when it ends
+   without --sub2:               "task %lld/%zu done nodes %lld colnodes %lld time %.3f result %s | leaves %lld"        (task id / tasks of the profile)
+   with --sub2, per subtask:     "sub %lld:%lld done nodes %lld time %.3f result %s | leaves %lld"                      (task:sid)
+   with --sub2, per task:        "nsub %lld %lld subpart %d/%d finished time %.3f result %s"                            (task, number of its subtasks, r/m)
+   with --sub2 --quietsub:       "nsub %lld %lld subpart %d/%d finished time %.3f result %s | run %lld leaves %lld"
+        no "sub" lines are written (except for a subtask with result FOUND); "run R" = subtasks of this task that this process ran after all
+        selections (--subpart, --sublist, --subskip, --resume), "leaves L" = their leaves. The sum of L over the nsub lines is the unit's leaf count.
+   at the end:                   "end profile %zu tasks %lld tasks_run %lld result %s"
+   result is "none" or "FOUND". --resume FILE skips the tasks with a "task .. result none" line and the subtasks with a "sub .. result none" line
+   of FILE; nsub lines are not read, so a --quietsub log does not shorten a rerun (the rerun is still correct).
+   With --subhash the line "subhash: subtask (task, sid) selected iff splitmix64(task * 2^32 + sid) mod %d == %d" is printed on standard output.
+
+4. --sublist FILE / --subskip FILE (the prefix of every line is "sublist: " or "subskip: ")
+   at the start:  "sublist: %zu pairs 'task sid' from FILE (%zu repeated lines dropped); a subtask is run iff it is listed"
+                  ("subskip: .. iff it is NOT listed"; with --subpart r m both end with " and in the chosen subpart")
+   as soon as the profile's task count is known, for every listed pair whose task does not exist:
+                  "sublist: NOT FOUND %lld:%lld (profile %zu has %lld tasks)"
+   at the end:    "sublist: %zu pairs listed; met in the numbering %lld; NOT FOUND %lld (task run, no child with that number: %lld; no such task:
+                   %lld); in tasks this run did not do %lld"
+                  and for every pair of the first kind "sublist: NOT FOUND %lld:%lld (its task was run and has no child with that number)"
+                  (the NOT FOUND lines are also written to the log).
+   N pairs listed = met + NOT FOUND + "in tasks this run did not do".
+   met:        the pair's task was run here and the task has a subtask with that number. With --sublist the pair was then run, with --subskip it was
+               skipped. With --subpart r m a pair counts as met in every part that runs its task; only the part that owns it runs it.
+   NOT FOUND:  the pair cannot belong to this profile's numbering: a wrong list. Must be 0.
+   in tasks this run did not do: pairs whose task is outside this unit's --tasks / --part selection. Normal for --subskip units that cover a part
+               of the tasks; 0 for a --sublist unit without --tasks and --part, where also met = N must hold.
+   --sublist needs --sub2; --sublist together with --subskip ends with status 2.
+
+5. --hotrows S / --coldrows S
+   at the end:    "hotrows %d: rows run %lld, rows skipped by the rule %lld (a row is hot iff the cost of the full sets above the node + the row's set
+                   + its cheapest partner is <= %d)"       ("coldrows %d: .." for --coldrows; the first two numbers are also written to the log)
+   rows run + rows skipped = the rows with at least one partner that this unit met after its other selections (--famrow, --rowlist, --tasks, ..).
+   For the hot and the cold unit of the same selection: rows run (hot) = rows skipped (cold) and rows skipped (hot) = rows run (cold), and their
+   leaves add up to the leaves of the same selection without the switch. --hotrows together with --coldrows ends with status 2.
+
+   --hotleaves S / --coldleaves S (the leaf cost switch)
+   at the start:  "hotleaves %d: in every node with two full sets left only the leaves whose full sets cost <= %d together are decided"
+                  "coldleaves %d: in every node with two full sets left only the leaves whose full sets cost more than %d together are decided"
+   at the end:    "hotleaves %d: leaves run %lld, leaves skipped by the rule %lld (a leaf is hot iff the cost of its full sets is <= %d)"
+                  "coldleaves %d: leaves run %lld, leaves skipped by the rule %lld (a leaf is hot iff the cost of its full sets is <= %d)"
+                  (both %d are S; the log gets the line up to the second number: "hotleaves %d: leaves run %lld, leaves skipped by the rule %lld")
+   A leaf is a row's set c with one partner dd; the cost of its full sets = cost(full sets above the node) + cost(c) + cost(dd).
+   leaves run + leaves skipped = the leaves of the rows that this unit met after its other selections (--famrow, --tasks, --part, --subpart, ..).
+   In a unit that ended without a split: leaves run = "pairs" of the "fam:" line, and = "leaves" of the RESULT line unless the guard line of
+   section 6 is printed. (A unit that found a split stops inside a row: its "pairs" and "leaves" also count the rest of that row.)
+   For the hot and the cold unit of the same selection and the same S: leaves run (hot) = leaves skipped (cold), leaves skipped (hot) = leaves run
+   (cold); the leaves of their log lines add up, line by line, to those of the same selection without the switch, and so do "pairs", "hits" and
+   "nodes handed to the stock solver" of the "fam:" line.
+   Status 2, nothing searched: both switches or one of them twice ("hotleaves: --hotleaves and --coldleaves cannot be combined (and each only
+   once)"); with --rowlist or --rowskip ("hotleaves: --hotleaves / --coldleaves cannot be combined with --rowlist or --rowskip");
+   --dump without --leafskip ("hotleaves: --dump with --hotleaves / --coldleaves needs --leafskip (the leaves are written, not decided)");
+   --dumpstride ("hotleaves: --dumpstride cannot be combined with --hotleaves / --coldleaves").
+
+   ROW SWITCH AND LEAF SWITCH TOGETHER: --hotrows S or --coldrows S with --hotleaves S2 or --coldleaves S2 (all four pairs, any S and S2)
+   The row switch selects the rows by S as it does alone; inside the rows it selects, the leaf switch selects the leaves by S2 as it does alone.
+   Each switch prints its opening line and its closing line (the closing lines also in the log). "rows run" and "rows skipped by the rule"
+   are those of the row switch alone: a row that passes the row test counts as run also when the leaf switch then leaves none of its leaves. "leaves run" +
+   "leaves skipped by the rule" = the leaves of the rows run; the leaves of the rows that the row switch skipped are in neither number.
+   For one selection and one S, in the leaves of the log lines (line by line) and in "pairs", "hits" and "nodes handed to the stock solver"
+   of the "fam:" line:
+        (row switch alone)      = (row switch with --hotleaves S2) + (row switch with --coldleaves S2)         for every S2;
+        (--hotleaves S2 alone)  = (--hotrows S with --hotleaves S2) + (--coldrows S with --hotleaves S2),      and the same with --coldleaves;
+        S2 <= S: --coldrows S with --hotleaves S2 runs no leaf (a cold row has no leaf of cost <= S), and --hotrows S with --hotleaves S2
+        runs the leaves of --hotleaves S2 alone.
+   What does not add up: "nodes" of the "fam:" line and the lines "big:" and "chain:". They count nodes and list fills, and each of the
+   runs visits every node of the selection (in the test: node fills 623 for the row switch alone, 623 and 619 for its two parts).
+   The "leaf solver:" line counts the work of the hand-overs and added up with them in the tests.
+   With --leafskip (and --dump FILE) the leaves selected by both switches are counted (written) as described below; the dump of --hotrows S
+   --hotleaves S2 and the dump of --coldrows S --hotleaves S2 together are the dump of --hotleaves S2 alone, line for line.
+
+   THE LEAF DUMP: --hotleaves S (or --coldleaves S) with --leafskip, and --dump FILE
+   Nothing is decided. Every leaf that the switch selects is counted and written to FILE as one line
+        "0 d T1 .. Td | x1 x2 .. | task row cost"
+   d = number of short classes, T = their sizes (largest first), x = the points of the leaf in increasing order, task = the task id of the log's
+   task lines, row = the number of the row in its node (the number --famrow and --rowlist count), cost = the cost of the leaf's full sets (<= S in
+   a hot dump, > S in a cold dump). A line is written whole; the order of the lines depends on the threads, the set of lines does not, nor does it
+   depend on the CPU variant or on the cost limits of the lists.
+   at the start:  the line of the switch ends with "written to the dump file (--leafskip: nothing is decided)", without --dump FILE with
+                  "counted (--leafskip: nothing is decided)"; "dump: cannot write FILE" ends the run with status 2.
+   at the end:    "hotleaves %d: leaves run %lld, leaves skipped by the rule %lld (..)"      leaves run = lines written
+                  "dump: %lld leaf lines written to FILE"                                     (also written to the log)
+                  "dump: %lld leaves counted, no --dump file"                                 (without --dump FILE)
+                  "dump: %lld leaf lines written to FILE -- WRITE ERROR, the file is NOT complete"      and exit status 4
+                  "WARNING: --leafskip: leaves were NOT tested, result is meaningless"        (always: no leaf was decided)
+                  "RESULT none-in-this-part nodes %lld leaves %lld .."                        leaves = lines written
+   The log's task (or sub) lines carry the number of lines per task (or subtask) in "leaves".
+   A dump unit is complete iff: exit status 0; the line "dump: N leaf lines written to FILE" without WRITE ERROR; N = leaves run = the lines of
+   FILE; tasks_run as planned (section 1); no "rows: WARNING" line. The WARNING line of --leafskip is expected here (rule 2d does not apply to it).
+   The hot dump and the cold unit of the same selection and S: lines of the dump + leaves run (cold) = leaves of the selection without the switch.
+   FILE is accepted as it is by --leaflist and by the leaf-file build (section 9).
+
+6. GUARD LINES. Any of these means the unit does not count:
+   "rows: WARNING %lld leaves were solved outside the family form; the row switches do not apply there"
+        with a row switch on, some leaves did not go through a node with two full sets left (for example --sub2 on a shape with three full sets):
+        those leaves were solved in the hot unit AND in the cold unit; the split into rows is then not the one planned.
+   "rows: WARNING %lld leaves were solved outside the family form; the leaf cost switch does not apply there"
+        the same with --hotleaves / --coldleaves: those leaves were decided whatever their cost, in the hot unit AND in the cold unit. In a
+        dump unit (--leafskip) they are the leaves that are neither written nor counted as run. (Also written to the log.)
+   "WARNING: --leafskip: leaves were NOT tested, result is meaningless"       (counting runs only)
+   "cost: .." lines that end the run with status 2: "short file", "bad file", "bad set in file", "a set is listed twice in ..", ".. does not fit ..".
+
+7. OTHER FINAL LINES (information; equal for equal work, whatever the number of threads)
+   "fam: nodes %lld pairs %lld sets scanned %lld hits %lld nodes handed to the stock solver %lld"
+        pairs = leaves that went through the family form; handed = nodes of the leaf rule given to the general solver.
+   "big: family nodes above the old candidate limit %lld (limits: early branch %d, clique %d, family form %d)"
+   "chain: lists kept from depth %d (CHAIN); .."
+   "cost rule: leaves %lld nodes %lld sets scanned %lld nodes handed to the stock solver %lld (whole leaves %lld)"
+   "leaf kernel: .."   (big5d; after the "fam:" line; section 11)
+   "limits of the two-size rule: .."   (big5e; after the "leaf kernel:" line; standard output and log; section 13)
+   "small nodes: .."   (big5e; after the limits line; standard output and log; section 12)
+   "leafsplit %d: .."   (big5e; only with --leafsplit M > 1; standard output only, before the HS lines and the RESULT line; section 14)
+   "leaf solver: nodes %lld table tests %lld; weight prunes %lld, leaves cut by weight %lld; sf nodes %lld aborts %lld"
+        table tests = entries of the ruler tables tested by the general solver; the same number on every CPU variant (BUILD.txt).
+
+8. --rowlist FILE / --rowskip FILE, --leaflist FILE (controls; not used by the production units)
+   "rowlist: %zu pairs listed; reached %lld; NOT FOUND %lld (task run, row not reached: %lld; no such task: %lld); in tasks this run did not do %lld"
+   "rowlist: NOT FOUND %lld:%lld (its task was run and no kernel node reached a row with that number: past the end of the list or past the span
+    cut, no leaves there)"         (prefix "rowskip: " for --rowskip)
+   "leaflist: %zu leaves listed; met and solved %lld; not met %lld; leaves skipped %lld"
+   "leaflist: NOT MET line %lld of FILE"       (at most 50 such lines, then "leaflist: .. and %lld more not met")
+
+9. THE LEAF-FILE BUILD (-DLEAFBENCH: pack_192s_big5d_leaf, pack_192g_big5d_leaf; with -DPACKCHECK also pack_192s_big5d_leaf_chk)
+   (big5d) The s build decides a leaf line with 8 classes of 13 points by the packed kernel unless --leafkernel lists is given; the leaf
+   is taken as a row without a partner set. Its kernel line and status 5 of the compare build: section 11.
+   Call: board, classes and the options and environment of a production unit of the shape (--split 1 --sflast 1 --fam --layer 1 --cost K
+   --costlong FILE --rulerdir --tabdir, K2 / LONG2 / K<t> / LONG<t>), and --leaffile FILE. --threads T decides T leaves at a time. No search is
+   run: --profile, --tasks and the unit switches have no effect.
+   FILE: one leaf per line, "id m T1 .. Tm | x1 x2 ..": m classes with the sizes T1 >= .. >= Tm, then the points of the leaf (their number is
+   T1 + .. + Tm). A second '|' and everything behind it is ignored, so the lines of a leaf dump are accepted. Lines that start with '#' and empty
+   lines are skipped and not counted.
+   Each leaf is decided by the leaf rule of the family form on the unit's lists restricted to the points of the leaf (the calls node2, row2, leaf2
+   that the search makes below a node with two full sets left) and, where the rule hands a node over, by the general solver: the code of this
+   source that a unit runs on such a leaf, not a copy. A leaf with one class is answered by the Sidon test of its points.
+   first:         "leaf file FILE: %zu leaf lines, %zu shapes, %d threads"            (a shape = m with its sizes; the lists are set up per shape)
+   per leaf line: "RULE line %lld id %lld classes %d points %d cost %d answer %d hits %lld handed %lld sec %.3f | so far %lld lines, %lld feasible,
+                   hits %lld, handed %lld"
+                  line = number of the line in FILE (from 1, counting every line); id = the first number of the line; cost = weight of the
+                  leaf's points (a line with one class shows -1 if no list was set up before it; the field is information only); answer 1 =
+                  the points split into Sidon sets of the given sizes, 0 = they do not; hits, handed = what the leaf
+                  adds to "hits" and "nodes handed to the stock solver" of a unit's "fam:" line; sec = CPU seconds of the deciding thread.
+                  With several threads the lines come in the order in which the leaves finish.
+   answer 1:      first, before the second solve and flushed: "HIT line %lld id %lld cost %d cap %d : id m T1 .. Tm | x1 x2 .." (line, id and
+                  cost as in the RULE line; cap = cost div m; the text after " : " is the leaf line). Then
+                  "RULE line %lld FEASIBLE classes verified=yes", then m lines "  {x1,x2,..} size s": the leaf was solved once more for its classes
+                  and they were checked (Sidon, disjoint, the given sizes, union = the points of the leaf). If the second solve gives no
+                  classes: "HIT NOT CONFIRMED by the second solve line %lld id %lld .." (the same fields), then "verified=NO" and exit status 3.
+                  A feasible leaf is a result, not a finished line: the node it came from has a split.
+   not decided:   "RULE line %lld NOT DECIDED: %s" with one of
+                  "not a leaf line 'id m T1 .. Tm | points'" / "not a leaf line 'id m T1 .. Tm | points' with m sizes, largest first" /
+                  "bad points (distinct numbers of the board are needed)" / "the number of points is not the sum of the sizes" /
+                  "no leaf rule for this shape with these options" (the condition under which the search uses the family form: one size with
+                  --cost; two sizes t,..,t,r,..,r with at least two t; with -DFINDRUN any mix of sizes).
+   at the end:    "leaf solver: nodes %lld table tests %lld; sf nodes %lld aborts %lld", the "HS .." lines of the hand-overs, and
+                  "RULE: %zu leaf lines, %lld decided, %lld feasible, %lld NOT DECIDED; hits %lld, nodes handed to the general solver %lld; %.1f s"
+   EXIT STATUS:   0 every leaf line was decided; 1 at least one line NOT DECIDED; 2 usage ("leaf file build: no leaf file ..", "leaf file: cannot
+                  open FILE", "leaf file build: --layer 1 is needed ..") or a "cost: .." message that ends the run (LISTS); 3 a leaf answered 1
+                  without verified classes.
+   LISTS:         set up per shape as in a unit, and checked as in a unit (section 2g): for every list the shape needs, the line
+                  "cost: checksum .." must be there with the value known for that list. The cases (run on [123] unless marked):
+                  - a size with a ruler table, list file cannot be opened or is for another board: status 2, "cost: FILE does not fit ..";
+                  - a size with a ruler table, list file for another size of the same board: passed over with "cost: FILE is for t = %d, not
+                    used for t = %d"; the built-in listing with its lower limit is used (checksum line with "no list file"); same answers;
+                  - a size WITHOUT a ruler table (13 on [146]), list file missing or for another board or size: not an error for the program.
+                    It prints "cost: no table for t = %d, every leaf of this size goes to the stock solver" and no checksum line, and every
+                    line is decided by the general solver alone: the answers are exact and the status is 0, but the run is far slower and
+                    is not the planned one (run: no list file given, and a list file that does not exist; a file for another board or
+                    size takes the same branch of the program and was read in the source only);
+                  - a size without a ruler table, list file of the long sets only: status 2, "cost: FILE holds spans >= %d only ..".
+   LIMITS:        at most 15 classes in a line (more: NOT DECIDED). A class size above 15 in a line with two or more classes is outside the
+                  program's tables and is not checked for: do not send such a line (no leaf of a board up to [177] has one; the lines of a
+                  dump and lines that take their sizes from the shape never do).
+   A leaf file is done iff: exit status 0; the "RULE:" line says decided = leaf lines = the lines sent, NOT DECIDED 0; and the checksum lines are
+   those of the unit's lists (LISTS; a file with one-class lines only sets up no list). Read "feasible" in the "RULE:" line.
+
+10. THE HIT LINE (big5c)
+   When the leaf rule of the family form finds a leaf feasible, one line is printed at once on standard output and in the log, flushed, before
+   the leaf is solved a second time for its classes:
+        "HIT task %lld sub %lld row %d cost %d cap %d fullcost %d : 0 %d T1 .. Td | x1 x2 .. | full {..} {..} .."
+   task, sub = the numbers of the log's task and sub lines (sub is -1 without --sub2); row = the number of the row in its node (the number
+   --famrow and --rowlist count); cost = W, the weight of the leaf's points; cap = W div d, d = number of short classes; fullcost = the cost of
+   the full sets of the branch (weight of the board - W), the number --hotleaves / --coldleaves compare with their limit; the row of the leaf
+   is hot for every row limit at or above it. The text after " : " up to the second
+   '|' is a leaf line in the format of --dump (accepted by --leaflist and by the leaf-file build); after "| full" the full sets of the branch.
+   Then one of two things happens:
+     the second solve confirms the leaf: "RESULT exists .. verified=yes" and the classes follow as in section 1 (status 0; 3 if verified=NO);
+     it does not: "HIT NOT CONFIRMED by the second solve task %lld sub %lld row %d .." (the same fields, standard output and log), and the
+        process ends at once with exit status 4. No RESULT line, no "end profile" line in the log, no split file.
+   So a unit whose output or log holds a line starting with "HIT" is never a finished "none" unit (rule 2i), also when it was killed between
+   the HIT line and the RESULT line.
+   With --famlog FILE (a test switch: every feasible leaf is written to FILE as a leaf line and the search goes on to the end of the unit, with
+   "RESULT none-in-this-part" and status 0) the HIT line is printed for each such leaf as well: a unit run with --famlog is "none" only if it
+   has no HIT line and FILE is empty.
+   A split that is found outside the family form (a run without --fam; the guard case of section 6) has no HIT line: there the leaf is solved
+   once, and the RESULT line reports it.
+   The leaf-file builds: section 9.
+
+11. THE LEAF KERNEL LINE (big5d)
+   Every run that reaches its final lines prints one line that starts with "leaf kernel: ", after the "fam:" line, and writes the same line
+   to the log (--log). pack_192s_big5d, a unit that decides leaves in the family form:
+     "leaf kernel: <name>[ with the TEST SWITCH PACKANY (..)]; packed kernel: rows %lld leaves %lld; list kernels: rows %lld leaves %lld, of
+      these rows %lld did not fit the packed form[; classes chosen by level %lld x 8; lists moved to memory %lld]"
+        <name>: "packed" (default), "lists" (--leafkernel lists) or "check (packed rows: both kernels on every leaf)".
+        packed kernel: rows / leaves decided by the packed kernel. list kernels: rows / leaves decided by the old kernel (rec2, also the
+        two-size rule). rows: the rows in which the kernel was started, i.e. the rows run minus, with --hotleaves, the rows without a hot
+        leaf. "did not fit": rows with 8 classes of 13 points (the shape the packed kernel takes) whose free points or list limit are outside
+        the packed form (64 to 118 points, limit at most 1000); they are part of the list rows. The bracket with the counts by level is
+        printed when the packed kernel decided at least one leaf: level j = classes chosen as j-th class (level 8 is always 0: the last
+        class is tested, not chosen); "lists moved to memory" = nodes that outgrew the two registers.
+        Identities of a finished unit: packed leaves + list leaves = "pairs" of the "fam:" line; if no row went to the list kernels, the sum
+        of the counts by level = "hits" of the "fam:" line; packed rows + list rows = "rows run" of the --hotrows / --coldrows line when
+        the unit has a row switch and no --hotleaves.
+     the same build when no node of the family form was reached:  "leaf kernel: none (no node of the family form in this run)"
+     a dump unit (--leafskip):                                    "leaf kernel: none (the leaves were written, not decided)"
+     a build without the kernel (no AVX-512 or BMI2 at compile time): "leaf kernel: lists; list kernels: rows %lld leaves %lld (this build has
+        no packed kernel)"; --leafkernel packed and --leafkernel check end with status 2 there ("--leafkernel <name>: this build has no
+        packed kernel .."), without a log file. (Run with a -march=znver3 build on the test host: without the switch it prints the lines
+        of the host build; both switches are refused.)
+     pack_192g_big5d: "leaf kernel: lists (this build has no packed kernel)" (or one of the two "none" lines); --leafkernel packed or check
+        ends with status 2.
+   The compare build with --leafkernel check adds "; by the list kernel %lld x 8; leaves that differ %lld" (the list kernel's counts in the
+   same order, level 1 first) and, per differing leaf (first 20 of each thread):
+     "KERNELS DIFFER (<answers|hand-overs|counts by level|free points of the nodes>): cap %d answer %d %d handed %lld %lld by level a:b .."
+        (list kernel : packed kernel per level; a star marks a level whose node sums differ), and at the end
+     "KERNELS DIFFER on %lld leaves (answers %lld, hand-overs %lld, counts by level %lld, free points of the nodes %lld): exit status 5".
+   In a compare run the "fam:" line counts the list kernel's work, and every hand-over is made twice: the call counts of the HS lines and
+   the counters of the "leaf solver:" line (nodes, table tests, sf nodes) are exactly twice those of a run of one kernel on the same unit
+   (so in every test; with the wrong-unpack fault and with a dropped hand-over they are not). A job that has both runs of a slice should
+   check this factor.
+   The leaf-file builds print before the "leaf solver:" line
+     "leaf kernel: <name>[ with the TEST SWITCH ..]; packed kernel: leaves %lld; list kernels: leaves %lld; lists moved to memory %lld[; leaves
+      that differ %lld]", then "KERNELS DIFFER on %lld leaves: exit status 5" if any (status 5 unless a witness failed, which is status 3).
+
+   RULE FOR A JOB THAT COMPARES A UNIT DECIDED BY THE PACKED KERNEL WITH THE SAME UNIT DECIDED BY THE LIST KERNEL (--leafkernel lists, or
+   big5c, big5b, big5 with the same selection, list and limit), when neither run has a HIT line:
+     must be equal:   the RESULT line apart from "time" (and apart from "nodes" if the thread counts differ); "tasks_run"; in the "fam:" line
+                      nodes, pairs, hits and the hand-overs; every line of the log apart from its times (so: the leaves per task); the
+                      lines "cost rule:", "loc:", the row and leaf switch lines; the "leaf solver:" line and the call and yes counts
+                      of the HS lines; the "cost:" checksum lines.
+     not compared:    "leaf kernel:" (it differs by its purpose), "chain:" (the packed kernel fills the shared row and node lists further
+                      and in fewer steps; the compare build has a third value), "big:" (equal in every test, since it counts nodes of
+                      the packing, but announced as not compared), all times, and the memory use.
+   When a run has a HIT line the leaf with the split may count differently in the two kernels (the packed kernel counts the children of a
+   node before it enters the first): then "hits", the hand-overs and the leaf solver's counters are not comparable. The HIT line of a
+   given leaf (task, row, costs, points) is the same with both kernels; with several threads the leaf that is found first can be another
+   one from run to run, as in big5c.
+   The kernel line itself does not depend on the number of threads (rows, leaves, counts by level, lists moved to memory).
+   PACKANY: a kernel line that names the test switch belongs to a test, never to a production unit.
+
+   WHAT THE COUNTS SHOW AND DO NOT SHOW (from the tests with deliberate faults; BUILD.txt, D).
+   A packed kernel that hands a node to the general solver with a wrong point set (one point changed when the node is unpacked) gave the
+   same pairs, hits, hand-overs and HS call counts as the correct program on every test unit. The "leaf solver:" line did move: with 109
+   hand-overs on [133] (no table for the class size, as on [146]) nodes 200,739,435 instead of 195,659,025 and sf nodes 161 instead of 164;
+   with 170 hand-overs on [123] nodes, table tests and sf nodes all moved; with 4 hand-overs only sf nodes, by one. So the "leaf solver:"
+   line is the count that checks what is handed over, PROVIDED the reference comes from the list kernel (big5, big5b, big5c, or
+   --leafkernel lists) on the same unit: two runs of the packed kernel agree with each other whatever they hand over. It is a strong check, not
+   a proof (another point set could take the same number of nodes).
+   A packed kernel that visits other nodes with the same counts per level was seen too (11 leaves of one fault build); no count of a plain run
+   shows that on those leaves, only the compare build (reason "free points of the nodes"). A wrong answer on a leaf with a split is seen by
+   planted leaves. The checks of the kernel itself are therefore the compare build on slices of the same shape and the planted leaves of
+   the leaf-file build; the comparison of counts with a list-kernel run of the same unit checks the bookkeeping and the hand-overs.
+   A packed kernel that answers "no" on a whole leaf whose cap is above the list limit, instead of handing it over, ends a plain run with
+   status 0: in the test (leaves with five classes of 13 points on [133], 12 of 42 above the limit) it found 9 of 14 feasible leaves and
+   printed 0 hand-overs instead of 12; the compare build ended with status 5 on those 12 leaves, and its general-solver counters were once,
+   not twice, those of the list run. On the top shape of [146] that line of the kernel is never executed: a Sidon 14-set of [146] costs at
+   least 506, so a leaf costs at most 5564 - 3 x 506 = 4046 and its cap is at most 505, below a list limit of 545 or more. On shapes
+   with dearer leaves it can be executed.
+
+12. THE SMALL NODES LINE (big5e, --smallnodes)
+   Every unit that reached a node of the family form and is not a dump unit prints one line that starts with "small nodes: ", after the limits
+   line, and writes it to the log. The leaf-file build prints it before its "leaf solver:" line.
+     "small nodes: general solver"
+        --smallnodes stock (default): every node that a cost rule hands over goes to the general solver, as in big5d.
+     "small nodes: direct, up to %d classes left: %lld nodes, %lld feasible, %.2f Gcycles;[ %d+%d classes %lld (%.1f us each);].. direct searches %lld,
+      sets found %lld, listed sets tried %lld, nodes with two classes %lld[, searches point by point only %lld]"
+        --smallnodes direct. nodes: the nodes handed over that were decided without the general solver (2 to --smallmax classes left, at most 64
+        points); feasible: those with a split; "a+b classes N": N of them had a classes of the larger and b of the smaller size left (largest
+        first); direct searches: searches for all Sidon subsets of a node in a cost window; sets found: their results; listed sets tried: sets
+        tried as a class that were known without a search (from the node's own list, or found by the search one level above); nodes with
+        two classes: calls of the two-class program, also below a larger node; "point by point only": direct searches that the second
+        search program made alone (points that do not fit the form of the first).
+     "small nodes: check (direct, and the general solver for comparison), up to %d classes left: .. (the same fields) ..; compared with the general
+      solver %lld (every %d-th node of a thread), differences 0"
+        --smallnodes check. A difference never reaches this line: it ends the run (below).
+     with --smallcut N (TEST SWITCH) the line ends with "; TEST SWITCH smallcut %lld: the direct searches are cut short, NOT a complete search", and
+        the line "WARNING: --smallcut: small nodes were NOT searched completely, result is meaningless" is printed (standard output and log):
+        such a unit does not count (section 2, d); a run of all profiles prints "none-in-this-part" in place of "none".
+   A unit without a HIT line has "feasible 0" (a small node with a split makes its leaf a hit).
+   The node counts by classes left do not depend on the threads. "direct searches", "sets found" and "listed sets tried" depend on the kernel that
+   hands the node over (the packed leaf kernel passes no list of its own, the list kernel does), not on the threads. Gcycles and us are times.
+   What --smallnodes does NOT change, in a unit without a HIT line: the RESULT line, tasks_run, the log's task lines, "pairs", "hits" and the
+   hand-overs of the "fam:" line, the "leaf kernel:" line, the limits line apart from its last two numbers, the call and yes counts of the HS
+   lines. What it changes: the "leaf
+   solver:" line (it counts the general solver's work only, so it is lower with direct; with check and --smallevery 1 it is that of stock), the times of the
+   HS lines, and possibly "chain:" (a small node may read the lists of its node further).
+   The line of a difference, printed at once on standard output and in the log, followed by a line "exit status 7"; the process then ends with
+   status 7 and prints nothing more:
+     "SMALL NODES DIFFER (<what>): %d x %d + %d x %d points, cost %d : <the points of the node>"
+        <what> = "the points do not have the cost of the node" (direct and check: the node was handed over with points that do not weigh what
+        the rule says; this catches a node unpacked wrongly), "the two direct searches found different sets", "general solver: yes, direct: no"
+        or "general solver: no, direct: yes" (check only).
+   A build without the direct search (no AVX-512 F, DQ, BW, VL or no BMI2 at compile time, or -DFINDRUN) ends with status 2 on --smallnodes direct
+   or check: "--smallnodes <name>: this build has no direct search (..)".
+
+13. THE LIMITS LINE (big5e, --limits)
+   Printed where the small nodes line is printed, before it (standard output and log; in the leaf-file build before the small nodes line).
+     "limits of the two-size rule: max (as many of the larger sets as the least cost of the smaller ones allows)"
+        --limits max (default): the two-size cost rule of big5d. Printed also by units of a shape with one short size, where no two-size rule runs.
+     "limits of the two-size rule: free (look-ahead %d and %d, up to %d of the larger sets alone); rows %lld leaves %lld, rows without packed form
+      (rule max) %lld; hits %lld + %lld, hand-overs %lld[ (classes left: %d: %lld ..)]; root lists set up %lld, catalogue sets read for them %lld"
+        --limits free. The three numbers of the bracket are those of --limith (default 8, 8, 16). rows / leaves: decided by the packed two-size
+        rule; rows without packed form: rows of a two-size shape that the rule max decided in spite of the switch (their node has more than
+        118 free points; no shape of [146] has such nodes); hits a + b: sets of the larger and of the smaller size tried as classes;
+        hand-overs: nodes given to the small nodes / the general solver, with their number by classes left; root lists, catalogue sets: the work
+        of setting up the packed lists.
+     "limits of the two-size rule: check (free and max on every leaf) (look-ahead ..) .. (the same fields) ..; leaves with different answers %lld"
+        --limits check.
+   With --limits free or check the "fam:" line counts the hits and hand-overs of the free rule on the rows it decided (in check mode the work of
+   the rule max on these rows is not counted there; its hand-overs are in the HS lines, as with the compare build). These numbers differ from
+   those of the rule max by design: another choice of limits visits other nodes. They depend on the lists, their limits and the three numbers
+   of --limith, not on the threads and not on the CPU variant. Equal to a run with --limits max, in a unit without a HIT line: the RESULT
+   line, tasks_run, the leaves of every task line, "pairs".
+   Identities of a finished unit with --limits free: leaves of the limits line + packed leaves + list leaves of the "leaf kernel:" line = "pairs"
+   (the rows and leaves of the free rule are NOT in the kernel line); if every row went to the free rule, "hits" of the "fam:" line = a + b
+   and its hand-overs = the hand-overs of the limits line.
+   "root lists set up" and "catalogue sets read" depend on the threads (every thread keeps its own lists) and on --leafsplit; they are information.
+   Lines of a difference (--limits check): "LIMIT RULES DIFFER on a leaf of cap %d: free %d max %d" (the first 20 of each thread), and see status 8.
+   A build without the packed two-size rule ends with status 2 on --limits free or check: "--limits <name>: this build has no packed two-size kernel (..)".
+   The program prints "packtwo: a listed set does not have %d points inside the root, or its cost is above 1000: stop" on standard error and
+   aborts (status 134) if a catalogue set that it packs has another size than its list or a cost above 1000; not possible with list limits of at
+   most 1000 (the free rule has no test of the list limit per row, as the packed leaf kernel has: keep --cost and K2 at or below 1000).
+
+14. --leafsplit M (big5e)
+   With M > 1 every task of the run is handed out in M parts; part q decides, in every row, the leaves at the positions q mod M of the row's
+   list (README.md). A finished unit prints the lines of the same unit without the option, with these differences:
+     - one more line on standard output, after the guard lines of section 6 and before the HS lines and the RESULT line (not in the log):
+       "leafsplit %d: every task in %d parts (part q: the leaves at the positions q mod %d of each row's list); parts run %lld, tasks finished
+        %lld, position sums %016llx %016llx[; split found in part %d of task %lld]"
+          parts run = M x tasks finished in a unit without a split; the two position sums must be equal (the first is what the rows ask
+          for, counted in part 0; the second is what the parts decided).
+     - times; the packing node count of the RESULT line and of the "profile .. done" line where it depends on the threads, as before;
+     - the "chain:" line (every part fills its own lists: its counts grow with M and are not comparable);
+     - with --limits free: "root lists set up" and "catalogue sets read" of the limits line (they grow with M too).
+   Equal to the plain run of the unit: the RESULT line apart from time (same threads), tasks_run, every task line of the log apart from its
+   time (one line per task, written when the last part of the task has ended: nodes and colnodes of part 0, leaves and time summed over the
+   parts), the "fam:" line (nodes, pairs, hits, hand-overs), the row switch line (rows run / skipped), the "leaf kernel:" line (rows, leaves,
+   classes by level, lists moved to memory), the limits line apart from its last two numbers, the small nodes line apart from times, "big:",
+   "cost rule:", "leaf solver:", the HS call and yes counts.
+   The guard line, in place of the RESULT line (standard output and log), with status 6:
+     "LEAFSPLIT %d: tasks without all their parts %lld; parts run %lld for %lld tasks; leaves decided %lld, pairs of the rows %lld; position sums
+      <equal|DIFFERENT>: NO RESULT, exit status 6"
+   A split: the HIT line is printed at once by the part that finds it; the other parts stop before their next leaf, and a part that is inside a
+   leaf finishes that leaf first, so the lines after the HIT line can come much later (as long as that leaf takes). The task line of the
+   log has "result FOUND". With M > 1, as with several threads, the leaf that is found first can be another one than in the plain run.
+   --resume: a task without its line is run again with all its parts. A log written with --leafsplit can be resumed with any M or without the
+   option, and the other way round: the task lines are the same.
+   Refused with status 2 and a line "--leafsplit %d: <reason>" on standard error, before any list is read: M outside 1 .. 1024; no --split 1,
+   --fam, --layer 1 or --cost; together with --part / --nparts, --sub2, --subpart, --subhash, --sublist, --subskip, --leaflist, --rowlist,
+   --rowskip, --hotleaves, --coldleaves, --leafskip, --dump, --dumpstride, --famlog, --trace, --weights, --lp, --loc, --share1/2/3, the test
+   modes LEAFBENCH and FAMROOT of the environment; in the leaf-file build. --leafsplit 1 is the program without the option (no extra line).
+
+15. --listwalk 0 (big5e)
+   The catalogues are the same sets in the same order as with the walk: the lines "cost: checksum .." must be equal to those of the unit
+   without the switch (section 2, g). Two other "cost:" lines read differently and must not be compared as text:
+     - a size whose list file is complete alone by its header is read from the file before any walk, also when a ruler table of that size
+       exists: its line is the "no table, read from FILE alone (..)" form;
+     - the least cost of the smaller size is not walked for when its list follows: the line reads "cost: every Sidon %d-set costs >= %d (least
+       in the table 268435456)" with a weaker bound; the first cost of the list then takes its place, as before.
+   If the list of the smaller size is empty the weaker bound stays; hits and hand-overs can then differ from a unit with the walk (both are exact).
+
+16. RULE FOR A JOB THAT COMPARES A UNIT OF BIG5E WITH THE SAME UNIT OF BIG5D (same selection, lists, limits and threads; neither has a HIT line)
+     no new switch:          every line of big5d must be there unchanged apart from times (the "chain:" line too); two more lines on standard
+                             output and in the log: "limits of the two-size rule: max (..)" and "small nodes: general solver".
+     --smallnodes direct:    as section 12: all counts but the "leaf solver:" line; "chain:" not compared.
+     --limits free:          as section 13: the RESULT line, tasks_run, the leaves of the task lines and "pairs"; not "hits", not the
+                             hand-overs, not the HS lines, not "leaf solver:", not the kernel line's rows and leaves on two-size shapes.
+     --leafsplit M:          as section 14, against the plain run of big5e with the same other switches (or of big5d when no other new switch is on).
+     --listwalk 0:           the checksum lines; then as without it.

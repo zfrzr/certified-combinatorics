@@ -32,6 +32,18 @@ projects/chvatal-sankoff/scripts/corner_automaton/export_kcert
 *.kcert
 *.efidx
 
+# projects/sidon-ramsey
+projects/sidon-ramsey/scripts/exact_cover/data/
+projects/sidon-ramsey/scripts/exact_cover/pack_v3
+projects/sidon-ramsey/scripts/exact_cover/mktab
+projects/sidon-ramsey/scripts/exact_cover/rulers
+projects/sidon-ramsey/scripts/exact_cover/tabc
+projects/sidon-ramsey/scripts/exact_cover/solver
+projects/sidon-ramsey/scripts/trace/check_trace
+projects/sidon-ramsey/scripts/trace/enum_sidon
+projects/sidon-ramsey/scripts/trace/pack_v3
+*.trc
+
 # projects/stanley-wilf-1324
 projects/stanley-wilf-1324/scripts/work/
 projects/stanley-wilf-1324/scripts/sw1324_solver

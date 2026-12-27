@@ -1,0 +1,23 @@
+# profile	tasks	families	source   (tasks: as printed by the solver in the pricing runs; families: - = no independent count yet)
+0	2147	0	independent counter count_families (families of 10 disjoint 14-sets)
+1	3839	0	independent counter count_families (families of 9 disjoint 14-sets)
+2	3839	0	independent counter count_families (families of 9 disjoint 14-sets)
+3	6311	0	independent counter count_families (families of 8 disjoint 14-sets)
+4	3839	0	independent counter count_families (families of 9 disjoint 14-sets)
+5	6311	0	independent counter count_families (families of 8 disjoint 14-sets)
+6	10868	14870	independent counter count_families (families of 7 disjoint 14-sets), per task in expected_tasks_6.tsv
+7	3839	0	independent counter count_families (families of 9 disjoint 14-sets)
+8	6311	0	independent counter count_families (families of 8 disjoint 14-sets)
+9	6311	0	independent counter count_families (families of 8 disjoint 14-sets)
+10	10868	14870	independent counter count_families (families of 7 disjoint 14-sets), per task in expected_tasks_10.tsv
+11	17462	819256214	independent counter count_families (families of 6 disjoint 14-sets), per task in expected_tasks_11.tsv
+12	6311	0	independent counter count_families (families of 8 disjoint 14-sets)
+13	10868	14870	independent counter count_families (families of 7 disjoint 14-sets), per task in expected_tasks_13.tsv
+14	10868	14870	independent counter count_families (families of 7 disjoint 14-sets), per task in expected_tasks_14.tsv
+15	17462	819256214	independent counter count_families (families of 6 disjoint 14-sets), per task in expected_tasks_15.tsv
+16	27277	458037985645	independent counter count_families (families of 5 disjoint 14-sets), per task in expected_tasks_16.tsv
+17	10868	14870	independent counter count_families (families of 7 disjoint 14-sets), per task in expected_tasks_17.tsv
+18	17462	819256214	independent counter count_families (families of 6 disjoint 14-sets), per task in expected_tasks_18.tsv
+19	27277	458037985645	independent counter count_families (families of 5 disjoint 14-sets), per task in expected_tasks_19.tsv
+20	40585	3112038360877	independent counter count_families (families of 4 disjoint 14-sets), per task in expected_tasks_20.tsv
+21	58417	330838368623	independent counter count14h (families of three 14-sets), per task in expected_tasks_21.tsv

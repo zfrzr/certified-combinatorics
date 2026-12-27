@@ -1,0 +1,896 @@
+# units of the [146] exclusion run
+#! bin_d=bin/pack_192s_big5d
+#! bin_e=bin/pack_192s_big5e
+#! neutral=--limits:1,--smallnodes:1,--smallmax:1,--listwalk:1,--leafsplit:1
+# name	cls	prio	profile	bin	mem_gb	cat	env	args	est
+e_p00	D	0	0	s	3	-	-	-	0.01
+e_p01	D	0	1	s	3	-	-	-	0.01
+e_p02	D	0	2	s	3	-	-	-	0.01
+e_p03	D	0	3	s	3	-	-	-	0.01
+e_p04	D	0	4	s	3	-	-	-	0.01
+e_p05	D	0	5	s	3	-	-	-	0.01
+e_p07	D	0	7	s	3	-	-	-	0.01
+e_p08	D	0	8	s	3	-	-	-	0.01
+e_p09	D	0	9	s	3	-	-	-	0.01
+e_p12	D	0	12	s	3	-	-	-	0.01
+s_p06_0	D	1	6	s	3	-	-	--part 0 --nparts 2	0.35
+s_p06_1	D	1	6	s	3	-	-	--part 1 --nparts 2	0.35
+s_p10_0	D	1	10	s	3	-	-	--part 0 --nparts 2	0.45
+s_p10_1	D	1	10	s	3	-	-	--part 1 --nparts 2	0.45
+s_p13_0	D	1	13	s	3	-	-	--part 0 --nparts 8	1.55
+s_p13_1	D	1	13	s	3	-	-	--part 1 --nparts 8	1.55
+s_p13_2	D	1	13	s	3	-	-	--part 2 --nparts 8	1.55
+s_p13_3	D	1	13	s	3	-	-	--part 3 --nparts 8	1.55
+s_p13_4	D	1	13	s	3	-	-	--part 4 --nparts 8	1.55
+s_p13_5	D	1	13	s	3	-	-	--part 5 --nparts 8	1.55
+s_p13_6	D	1	13	s	3	-	-	--part 6 --nparts 8	1.55
+s_p13_7	D	1	13	s	3	-	-	--part 7 --nparts 8	1.55
+s_p14_0	D	1	14	s	3	-	-	--part 0 --nparts 2	0.65
+s_p14_1	D	1	14	s	3	-	-	--part 1 --nparts 2	0.65
+s_p17_0	D	1	17	s	3	-	-	--part 0 --nparts 2	0.25
+s_p17_1	D	1	17	s	3	-	-	--part 1 --nparts 2	0.25
+p18o_00	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 0 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_01	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 1 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_02	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 2 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_03	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 3 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_04	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 4 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_05	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 5 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_06	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 6 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_07	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 7 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_08	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 8 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_09	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 9 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_11	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 11 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_12	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 12 16 --subskip lists/hot6.txt --quietsub	2.60
+p18o_13	D	8	18	s	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 13 16 --subskip lists/hot6.txt --quietsub	2.60
+p15_0	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 0 8 --quietsub	2.50
+p15_1	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 1 8 --quietsub	2.50
+p15_2	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 2 8 --quietsub	2.50
+p15_3	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 3 8 --quietsub	2.50
+p15_4	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 4 8 --quietsub	2.50
+p15_5	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 5 8 --quietsub	2.50
+p15_6	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 6 8 --quietsub	2.50
+p15_7	D	9	15	g	16	600	K12=390 LONG12=c12_146_390.txt K11=230 LONG11=c11_146_230.txt	--sub2 --subhash --subpart 7 8 --quietsub	2.50
+p11e_0	D	10	11	e	4	545	K2=170 LONG2=c10_146_170.txt	--sub2 --subhash --subpart 0 4 --quietsub --limits free --smallnodes direct --listwalk 0	0.97
+p11e_1	D	10	11	e	4	545	K2=170 LONG2=c10_146_170.txt	--sub2 --subhash --subpart 1 4 --quietsub --limits free --smallnodes direct --listwalk 0	0.97
+p11e_2	D	10	11	e	4	545	K2=170 LONG2=c10_146_170.txt	--sub2 --subhash --subpart 2 4 --quietsub --limits free --smallnodes direct --listwalk 0	0.97
+p11e_3	D	10	11	e	4	545	K2=170 LONG2=c10_146_170.txt	--sub2 --subhash --subpart 3 4 --quietsub --limits free --smallnodes direct --listwalk 0	0.97
+p16_00	D	12	16	s	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 0 16 --quietsub	3.50
+p16_01	D	12	16	s	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 1 16 --quietsub	3.50
+p21he_00000_02_0	D	13	21	e	24	600	-	--tasks 0 30 --famrow 2 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	13.39
+p21he_00000_00_0	D	13	21	e	22	600	-	--tasks 0 30 --famrow 0 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	12.83
+p21he_00000_09_0	D	13	21	e	22	600	-	--tasks 0 30 --famrow 9 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	11.65
+p21he_00000_08_0	V	13	21	e	22	600	-	--tasks 0 30 --famrow 8 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	9.63
+p21he_00000_05_0	V	13	21	e	22	600	-	--tasks 0 30 --famrow 5 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	9.56
+p21he_00000_04_0	V	13	21	e	22	600	-	--tasks 0 30 --famrow 4 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	9.44
+p19xl_000	D	1	19	e	15	600	K2=400 LONG2=c12_146_400.txt	--sub2 --sublist lists/p19x_0.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.00
+p21he_00000_01_0	B	14	21	e	28	600	-	--tasks 0 30 --famrow 1 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.60
+p21he_00000_18_2	B	14	21	e	28	600	-	--tasks 0 30 --famrow 66 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.79
+p18oe_000	D	15	18	e	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 10 16 --subskip lists/hot6.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.42
+p18oe_001	D	15	18	e	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 14 16 --subskip lists/hot6.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.42
+p18oe_002	D	15	18	e	6	545	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 15 16 --subskip lists/hot6.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.42
+p16e_02	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 2 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_03	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 3 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_04	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 4 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_05	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 5 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_06	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 6 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_07	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 7 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_08	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 8 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_09	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 9 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_10	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 10 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_11	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 11 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_12	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 12 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_13	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 13 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_14	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 14 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p16e_15	B	15	16	e	12	600	K2=230 LONG2=c11_146_230.txt	--sub2 --subhash --subpart 15 16 --quietsub --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.06
+p19xe_001	B	16	19	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p19x_1.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	2.65
+p19xe_002	B	16	19	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p19x_2.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	3.16
+p20he_000	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20ha_00.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.14
+p20he_001	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_00.txt --famrow 0 4 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.05
+p20he_002	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_00.txt --famrow 1 4 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.05
+p18he_000	B	16	18	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p18he_000.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	0.37
+p20hf_000	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_000.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_001	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_001.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_002	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_002.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_003	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_003.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_004	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_004.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_005	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_005.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_006	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_006.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_007	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_007.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_008	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_008.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_009	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_009.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_010	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_010.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_011	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_011.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_012	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_012.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_013	V	16	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --sublist lists/p20hf_013.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_014	V	16	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --sublist lists/p20hf_014.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_015	V	16	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --sublist lists/p20hf_015.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_016	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_016.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_017	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hf_017.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	5.08
+p20hf_018	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_00.txt --famrow 2 4 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.05
+p20hf_019	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_00.txt --famrow 3 4 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.05
+p20hf_020	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_01.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.16
+p20hf_021	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_02.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.20
+p20hf_022	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_03.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.20
+p20hf_023	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_04.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.20
+p20hf_024	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_05.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.20
+p20hf_025	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_06.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.16
+p20hf_026	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_07.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.16
+p20hf_027	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_08.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.16
+p20hf_028	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_09.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.20
+p20hf_029	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_10.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.20
+p20hf_030a	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_11.txt --famrow 0 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.39
+p20hf_030b	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_11.txt --famrow 1 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.39
+p20hf_030c	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_11.txt --famrow 2 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.39
+p20hf_031a	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_12.txt --famrow 0 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_031b	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_12.txt --famrow 1 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_031c	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_12.txt --famrow 2 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_032a	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_13.txt --famrow 0 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_032b	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_13.txt --famrow 1 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_032c	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_13.txt --famrow 2 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_033a	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_14.txt --famrow 0 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_033b	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_14.txt --famrow 1 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_033c	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_14.txt --famrow 2 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_034a	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_15.txt --famrow 0 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_034b	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_15.txt --famrow 1 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_034c	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_15.txt --famrow 2 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_035a	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_16.txt --famrow 0 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_035b	V	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_16.txt --famrow 1 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_035c	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20hb_16.txt --famrow 2 3 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.40
+p20hf_036a	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 0 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_036b	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 4 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_036c	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 8 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_037a	D	15	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 1 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_037b	D	15	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 5 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_037c	D	15	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 9 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_038a	D	15	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 2 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_038b	D	15	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 6 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_038c	D	15	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 10 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_039a	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 3 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_039b	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 7 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p20hf_039c	B	16	20	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20xr_0.txt --famrow 11 12 --limits free --smallnodes direct --smallmax 4 --listwalk 0	1.63
+p19hf_000	V	15	19	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p19hf_000.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.80
+p19hf_001	V	15	19	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p19hf_001.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.80
+p19hf_002	V	15	19	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p19hf_002.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.80
+p19hf_003	V	15	19	e	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p19hf_003.txt --limits free --smallnodes direct --smallmax 4 --listwalk 0	4.80
+p21cd_00000_02	B	17	21	d	9	570	-	--tasks 0 30 --famrow 2 80 --coldrows 1644	2.00
+p21cd_00000_03	B	17	21	d	9	570	-	--tasks 0 30 --famrow 3 80 --coldrows 1644	2.00
+p21cd_00000_04	B	17	21	d	9	570	-	--tasks 0 30 --famrow 4 80 --coldrows 1644	2.00
+p21cd_00000_05	B	17	21	d	9	570	-	--tasks 0 30 --famrow 5 80 --coldrows 1644	2.00
+p21cd_00000_06	B	17	21	d	9	570	-	--tasks 0 30 --famrow 6 80 --coldrows 1644	2.00
+p21cd_00000_07	B	17	21	d	9	570	-	--tasks 0 30 --famrow 7 80 --coldrows 1644	2.00
+p21cd_00000_08	B	17	21	d	9	570	-	--tasks 0 30 --famrow 8 80 --coldrows 1644	2.00
+p21cd_00000_09	B	17	21	d	9	570	-	--tasks 0 30 --famrow 9 80 --coldrows 1644	2.00
+p21cd_00000_10	B	17	21	d	9	570	-	--tasks 0 30 --famrow 10 80 --coldrows 1644	2.00
+p21cd_00000_11	B	17	21	d	9	570	-	--tasks 0 30 --famrow 11 80 --coldrows 1644	2.00
+p21cd_00000_12	B	17	21	d	9	570	-	--tasks 0 30 --famrow 12 80 --coldrows 1644	2.00
+p21cd_00000_13	B	17	21	d	9	570	-	--tasks 0 30 --famrow 13 80 --coldrows 1644	2.00
+p21cd_00000_14	B	17	21	d	9	570	-	--tasks 0 30 --famrow 14 80 --coldrows 1644	2.00
+p21cd_00000_15	B	17	21	d	9	570	-	--tasks 0 30 --famrow 15 80 --coldrows 1644	2.00
+p21cd_00000_16	B	17	21	d	9	570	-	--tasks 0 30 --famrow 16 80 --coldrows 1644	2.00
+p21cd_00000_17	B	17	21	d	9	570	-	--tasks 0 30 --famrow 17 80 --coldrows 1644	2.00
+p21cd_00000_18	B	17	21	d	9	570	-	--tasks 0 30 --famrow 18 80 --coldrows 1644	2.00
+p21cd_00000_19	B	17	21	d	9	570	-	--tasks 0 30 --famrow 19 80 --coldrows 1644	2.00
+p21cd_00000_20	B	17	21	d	9	570	-	--tasks 0 30 --famrow 20 80 --coldrows 1644	2.00
+p21cd_00000_21	B	17	21	d	9	570	-	--tasks 0 30 --famrow 21 80 --coldrows 1644	2.00
+p21cd_00000_22	B	17	21	d	9	570	-	--tasks 0 30 --famrow 22 80 --coldrows 1644	2.00
+p21cd_00000_23	B	17	21	d	9	570	-	--tasks 0 30 --famrow 23 80 --coldrows 1644	2.00
+p21cd_00000_24	B	17	21	d	9	570	-	--tasks 0 30 --famrow 24 80 --coldrows 1644	2.00
+p21cd_00000_25	B	17	21	d	9	570	-	--tasks 0 30 --famrow 25 80 --coldrows 1644	2.00
+p21cd_00000_26	B	17	21	d	9	570	-	--tasks 0 30 --famrow 26 80 --coldrows 1644	2.00
+p21cd_00000_27	B	17	21	d	9	570	-	--tasks 0 30 --famrow 27 80 --coldrows 1644	2.00
+p21cd_00000_28	B	17	21	d	9	570	-	--tasks 0 30 --famrow 28 80 --coldrows 1644	2.00
+p21cd_00000_29	B	17	21	d	9	570	-	--tasks 0 30 --famrow 29 80 --coldrows 1644	2.00
+p21cd_00000_30	B	17	21	d	9	570	-	--tasks 0 30 --famrow 30 80 --coldrows 1644	2.00
+p21cd_00000_31	B	17	21	d	9	570	-	--tasks 0 30 --famrow 31 80 --coldrows 1644	2.00
+p21cd_00000_32	B	17	21	d	9	570	-	--tasks 0 30 --famrow 32 80 --coldrows 1644	2.00
+p21cd_00000_33	B	17	21	d	9	570	-	--tasks 0 30 --famrow 33 80 --coldrows 1644	2.00
+p21cd_00000_34	B	17	21	d	9	570	-	--tasks 0 30 --famrow 34 80 --coldrows 1644	2.00
+p21cd_00000_35	B	17	21	d	9	570	-	--tasks 0 30 --famrow 35 80 --coldrows 1644	2.00
+p21cd_00000_36	B	17	21	d	9	570	-	--tasks 0 30 --famrow 36 80 --coldrows 1644	2.00
+p21cd_00000_37	B	17	21	d	9	570	-	--tasks 0 30 --famrow 37 80 --coldrows 1644	2.00
+p21cd_00000_38	B	17	21	d	9	570	-	--tasks 0 30 --famrow 38 80 --coldrows 1644	2.00
+p21cd_00000_39	B	17	21	d	9	570	-	--tasks 0 30 --famrow 39 80 --coldrows 1644	2.00
+p21cd_00000_40	B	17	21	d	9	570	-	--tasks 0 30 --famrow 40 80 --coldrows 1644	2.00
+p21cd_00000_41	B	17	21	d	9	570	-	--tasks 0 30 --famrow 41 80 --coldrows 1644	2.00
+p21cd_00000_42	B	17	21	d	9	570	-	--tasks 0 30 --famrow 42 80 --coldrows 1644	2.00
+p21cd_00000_43	B	17	21	d	9	570	-	--tasks 0 30 --famrow 43 80 --coldrows 1644	2.00
+p21cd_00000_44	B	17	21	d	9	570	-	--tasks 0 30 --famrow 44 80 --coldrows 1644	2.00
+p21cd_00000_45	B	17	21	d	9	570	-	--tasks 0 30 --famrow 45 80 --coldrows 1644	2.00
+p21cd_00000_46	B	17	21	d	9	570	-	--tasks 0 30 --famrow 46 80 --coldrows 1644	2.00
+p21cd_00000_47	B	17	21	d	9	570	-	--tasks 0 30 --famrow 47 80 --coldrows 1644	2.00
+p21cd_00000_48	B	17	21	d	9	570	-	--tasks 0 30 --famrow 48 80 --coldrows 1644	2.00
+p21cd_00000_49	B	17	21	d	9	570	-	--tasks 0 30 --famrow 49 80 --coldrows 1644	2.00
+p21cd_00000_50	B	17	21	d	9	570	-	--tasks 0 30 --famrow 50 80 --coldrows 1644	2.00
+p21cd_00000_51	B	17	21	d	9	570	-	--tasks 0 30 --famrow 51 80 --coldrows 1644	2.00
+p21cd_00000_52	B	17	21	d	9	570	-	--tasks 0 30 --famrow 52 80 --coldrows 1644	2.00
+p21cd_00000_53	B	17	21	d	9	570	-	--tasks 0 30 --famrow 53 80 --coldrows 1644	2.00
+p21cd_00000_54	B	17	21	d	9	570	-	--tasks 0 30 --famrow 54 80 --coldrows 1644	2.00
+p21cd_00000_55	B	17	21	d	9	570	-	--tasks 0 30 --famrow 55 80 --coldrows 1644	2.00
+p21cd_00000_56	B	17	21	d	9	570	-	--tasks 0 30 --famrow 56 80 --coldrows 1644	2.00
+p21cd_00000_57	B	17	21	d	9	570	-	--tasks 0 30 --famrow 57 80 --coldrows 1644	2.00
+p21cd_00000_58	B	17	21	d	9	570	-	--tasks 0 30 --famrow 58 80 --coldrows 1644	2.00
+p21cd_00000_59	B	17	21	d	9	570	-	--tasks 0 30 --famrow 59 80 --coldrows 1644	2.00
+p21cd_00000_60	B	17	21	d	9	570	-	--tasks 0 30 --famrow 60 80 --coldrows 1644	2.00
+p21cd_00000_61	B	17	21	d	9	570	-	--tasks 0 30 --famrow 61 80 --coldrows 1644	2.00
+p21cd_00000_62	B	17	21	d	9	570	-	--tasks 0 30 --famrow 62 80 --coldrows 1644	2.00
+p21cd_00000_63	B	17	21	d	9	570	-	--tasks 0 30 --famrow 63 80 --coldrows 1644	2.00
+p21cd_00000_64	B	17	21	d	9	570	-	--tasks 0 30 --famrow 64 80 --coldrows 1644	2.00
+p21cd_00000_65	B	17	21	d	9	570	-	--tasks 0 30 --famrow 65 80 --coldrows 1644	2.00
+p21cd_00000_66	B	17	21	d	9	570	-	--tasks 0 30 --famrow 66 80 --coldrows 1644	2.00
+p21cd_00000_67	B	17	21	d	9	570	-	--tasks 0 30 --famrow 67 80 --coldrows 1644	2.00
+p21cd_00000_68	B	17	21	d	9	570	-	--tasks 0 30 --famrow 68 80 --coldrows 1644	2.00
+p21cd_00000_69	B	17	21	d	9	570	-	--tasks 0 30 --famrow 69 80 --coldrows 1644	2.00
+p21cd_00000_70	B	17	21	d	9	570	-	--tasks 0 30 --famrow 70 80 --coldrows 1644	2.00
+p21cd_00000_71	B	17	21	d	9	570	-	--tasks 0 30 --famrow 71 80 --coldrows 1644	2.00
+p21cd_00000_72	B	17	21	d	9	570	-	--tasks 0 30 --famrow 72 80 --coldrows 1644	2.00
+p21cd_00000_73	B	17	21	d	9	570	-	--tasks 0 30 --famrow 73 80 --coldrows 1644	2.00
+p21cd_00000_74	B	17	21	d	9	570	-	--tasks 0 30 --famrow 74 80 --coldrows 1644	2.00
+p21cd_00000_75	B	17	21	d	9	570	-	--tasks 0 30 --famrow 75 80 --coldrows 1644	2.00
+p21cd_00000_76	B	17	21	d	9	570	-	--tasks 0 30 --famrow 76 80 --coldrows 1644	2.00
+p21cd_00000_77	B	17	21	d	9	570	-	--tasks 0 30 --famrow 77 80 --coldrows 1644	2.00
+p21cd_00000_78	B	17	21	d	9	570	-	--tasks 0 30 --famrow 78 80 --coldrows 1644	2.00
+p21cd_00000_79	B	17	21	d	9	570	-	--tasks 0 30 --famrow 79 80 --coldrows 1644	2.00
+p21cd_00030_02	B	17	21	d	9	570	-	--tasks 30 100 --famrow 2 32 --coldrows 1644	2.22
+p21cd_00030_03	B	17	21	d	9	570	-	--tasks 30 100 --famrow 3 32 --coldrows 1644	2.22
+p21cd_00030_04	B	17	21	d	9	570	-	--tasks 30 100 --famrow 4 32 --coldrows 1644	2.22
+p21cd_00030_05	B	17	21	d	9	570	-	--tasks 30 100 --famrow 5 32 --coldrows 1644	2.22
+p21cd_00030_06	B	17	21	d	9	570	-	--tasks 30 100 --famrow 6 32 --coldrows 1644	2.22
+p21cd_00030_07	B	17	21	d	9	570	-	--tasks 30 100 --famrow 7 32 --coldrows 1644	2.22
+p21cd_00030_08	B	17	21	d	9	570	-	--tasks 30 100 --famrow 8 32 --coldrows 1644	2.22
+p21cd_00030_09	B	17	21	d	9	570	-	--tasks 30 100 --famrow 9 32 --coldrows 1644	2.22
+p21cd_00030_10	B	17	21	d	9	570	-	--tasks 30 100 --famrow 10 32 --coldrows 1644	2.22
+p21cd_00030_11	B	17	21	d	9	570	-	--tasks 30 100 --famrow 11 32 --coldrows 1644	2.22
+p21cd_00030_12	B	17	21	d	9	570	-	--tasks 30 100 --famrow 12 32 --coldrows 1644	2.22
+p21cd_00030_13	B	17	21	d	9	570	-	--tasks 30 100 --famrow 13 32 --coldrows 1644	2.22
+p21cd_00030_14	B	17	21	d	9	570	-	--tasks 30 100 --famrow 14 32 --coldrows 1644	2.22
+p21cd_00030_15	B	17	21	d	9	570	-	--tasks 30 100 --famrow 15 32 --coldrows 1644	2.22
+p21cd_00030_16	B	17	21	d	9	570	-	--tasks 30 100 --famrow 16 32 --coldrows 1644	2.22
+p21cd_00030_17	B	17	21	d	9	570	-	--tasks 30 100 --famrow 17 32 --coldrows 1644	2.22
+p21cd_00030_18	B	17	21	d	9	570	-	--tasks 30 100 --famrow 18 32 --coldrows 1644	2.22
+p21cd_00030_19	B	17	21	d	9	570	-	--tasks 30 100 --famrow 19 32 --coldrows 1644	2.22
+p21cd_00030_20	B	17	21	d	9	570	-	--tasks 30 100 --famrow 20 32 --coldrows 1644	2.22
+p21cd_00030_21	B	17	21	d	9	570	-	--tasks 30 100 --famrow 21 32 --coldrows 1644	2.22
+p21cd_00030_22	B	17	21	d	9	570	-	--tasks 30 100 --famrow 22 32 --coldrows 1644	2.22
+p21cd_00030_23	B	17	21	d	9	570	-	--tasks 30 100 --famrow 23 32 --coldrows 1644	2.22
+p21cd_00030_24	B	17	21	d	9	570	-	--tasks 30 100 --famrow 24 32 --coldrows 1644	2.22
+p21cd_00030_25	B	17	21	d	9	570	-	--tasks 30 100 --famrow 25 32 --coldrows 1644	2.22
+p21cd_00030_26	B	17	21	d	9	570	-	--tasks 30 100 --famrow 26 32 --coldrows 1644	2.22
+p21cd_00030_27	B	17	21	d	9	570	-	--tasks 30 100 --famrow 27 32 --coldrows 1644	2.22
+p21cd_00030_28	B	17	21	d	9	570	-	--tasks 30 100 --famrow 28 32 --coldrows 1644	2.22
+p21cd_00030_29	B	17	21	d	9	570	-	--tasks 30 100 --famrow 29 32 --coldrows 1644	2.22
+p21cd_00030_30	B	17	21	d	9	570	-	--tasks 30 100 --famrow 30 32 --coldrows 1644	2.22
+p21cd_00030_31	B	17	21	d	9	570	-	--tasks 30 100 --famrow 31 32 --coldrows 1644	2.22
+p21cd_00100_02	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 2 96 --coldrows 1644	2.48
+p21cd_00100_03	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 3 96 --coldrows 1644	2.48
+p21cd_00100_04	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 4 96 --coldrows 1644	2.48
+p21cd_00100_05	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 5 96 --coldrows 1644	2.48
+p21cd_00100_06	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 6 96 --coldrows 1644	2.48
+p21cd_00100_07	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 7 96 --coldrows 1644	2.48
+p21cd_00100_08	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 8 96 --coldrows 1644	2.48
+p21cd_00100_09	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 9 96 --coldrows 1644	2.48
+p21cd_00100_10	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 10 96 --coldrows 1644	2.48
+p21cd_00100_11	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 11 96 --coldrows 1644	2.48
+p21cd_00100_12	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 12 96 --coldrows 1644	2.48
+p21cd_00100_13	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 13 96 --coldrows 1644	2.48
+p21cd_00100_14	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 14 96 --coldrows 1644	2.48
+p21cd_00100_15	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 15 96 --coldrows 1644	2.48
+p21cd_00100_16	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 16 96 --coldrows 1644	2.48
+p21cd_00100_17	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 17 96 --coldrows 1644	2.48
+p21cd_00100_18	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 18 96 --coldrows 1644	2.48
+p21cd_00100_19	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 19 96 --coldrows 1644	2.48
+p21cd_00100_20	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 20 96 --coldrows 1644	2.48
+p21cd_00100_21	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 21 96 --coldrows 1644	2.48
+p21cd_00100_22	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 22 96 --coldrows 1644	2.48
+p21cd_00100_23	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 23 96 --coldrows 1644	2.48
+p21cd_00100_24	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 24 96 --coldrows 1644	2.48
+p21cd_00100_25	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 25 96 --coldrows 1644	2.48
+p21cd_00100_26	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 26 96 --coldrows 1644	2.48
+p21cd_00100_27	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 27 96 --coldrows 1644	2.48
+p21cd_00100_28	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 28 96 --coldrows 1644	2.48
+p21cd_00100_29	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 29 96 --coldrows 1644	2.48
+p21cd_00100_30	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 30 96 --coldrows 1644	2.48
+p21cd_00100_31	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 31 96 --coldrows 1644	2.48
+p21cd_00100_32	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 32 96 --coldrows 1644	2.48
+p21cd_00100_33	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 33 96 --coldrows 1644	2.48
+p21cd_00100_34	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 34 96 --coldrows 1644	2.48
+p21cd_00100_35	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 35 96 --coldrows 1644	2.48
+p21cd_00100_36	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 36 96 --coldrows 1644	2.48
+p21cd_00100_37	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 37 96 --coldrows 1644	2.48
+p21cd_00100_38	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 38 96 --coldrows 1644	2.48
+p21cd_00100_39	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 39 96 --coldrows 1644	2.48
+p21cd_00100_40	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 40 96 --coldrows 1644	2.48
+p21cd_00100_41	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 41 96 --coldrows 1644	2.48
+p21cd_00100_42	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 42 96 --coldrows 1644	2.48
+p21cd_00100_43	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 43 96 --coldrows 1644	2.48
+p21cd_00100_44	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 44 96 --coldrows 1644	2.48
+p21cd_00100_45	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 45 96 --coldrows 1644	2.48
+p21cd_00100_46	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 46 96 --coldrows 1644	2.48
+p21cd_00100_47	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 47 96 --coldrows 1644	2.48
+p21cd_00100_48	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 48 96 --coldrows 1644	2.48
+p21cd_00100_49	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 49 96 --coldrows 1644	2.48
+p21cd_00100_50	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 50 96 --coldrows 1644	2.48
+p21cd_00100_51	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 51 96 --coldrows 1644	2.48
+p21cd_00100_52	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 52 96 --coldrows 1644	2.48
+p21cd_00100_53	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 53 96 --coldrows 1644	2.48
+p21cd_00100_54	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 54 96 --coldrows 1644	2.48
+p21cd_00100_55	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 55 96 --coldrows 1644	2.48
+p21cd_00100_56	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 56 96 --coldrows 1644	2.48
+p21cd_00100_57	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 57 96 --coldrows 1644	2.48
+p21cd_00100_58	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 58 96 --coldrows 1644	2.48
+p21cd_00100_59	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 59 96 --coldrows 1644	2.48
+p21cd_00100_60	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 60 96 --coldrows 1644	2.48
+p21cd_00100_61	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 61 96 --coldrows 1644	2.48
+p21cd_00100_62	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 62 96 --coldrows 1644	2.48
+p21cd_00100_63	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 63 96 --coldrows 1644	2.48
+p21cd_00100_64	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 64 96 --coldrows 1644	2.48
+p21cd_00100_65	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 65 96 --coldrows 1644	2.48
+p21cd_00100_66	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 66 96 --coldrows 1644	2.48
+p21cd_00100_67	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 67 96 --coldrows 1644	2.48
+p21cd_00100_68	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 68 96 --coldrows 1644	2.48
+p21cd_00100_69	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 69 96 --coldrows 1644	2.48
+p21cd_00100_70	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 70 96 --coldrows 1644	2.48
+p21cd_00100_71	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 71 96 --coldrows 1644	2.48
+p21cd_00100_72	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 72 96 --coldrows 1644	2.48
+p21cd_00100_73	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 73 96 --coldrows 1644	2.48
+p21cd_00100_74	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 74 96 --coldrows 1644	2.48
+p21cd_00100_75	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 75 96 --coldrows 1644	2.48
+p21cd_00100_76	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 76 96 --coldrows 1644	2.48
+p21cd_00100_77	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 77 96 --coldrows 1644	2.48
+p21cd_00100_78	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 78 96 --coldrows 1644	2.48
+p21cd_00100_79	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 79 96 --coldrows 1644	2.48
+p21cd_00100_80	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 80 96 --coldrows 1644	2.48
+p21cd_00100_81	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 81 96 --coldrows 1644	2.48
+p21cd_00100_82	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 82 96 --coldrows 1644	2.48
+p21cd_00100_83	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 83 96 --coldrows 1644	2.48
+p21cd_00100_84	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 84 96 --coldrows 1644	2.48
+p21cd_00100_85	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 85 96 --coldrows 1644	2.48
+p21cd_00100_86	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 86 96 --coldrows 1644	2.48
+p21cd_00100_87	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 87 96 --coldrows 1644	2.48
+p21cd_00100_88	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 88 96 --coldrows 1644	2.48
+p21cd_00100_89	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 89 96 --coldrows 1644	2.48
+p21cd_00100_90	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 90 96 --coldrows 1644	2.48
+p21cd_00100_91	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 91 96 --coldrows 1644	2.48
+p21cd_00100_92	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 92 96 --coldrows 1644	2.48
+p21cd_00100_93	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 93 96 --coldrows 1644	2.48
+p21cd_00100_94	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 94 96 --coldrows 1644	2.48
+p21cd_00100_95	B	17	21	d	9	570	-	--tasks 100 1000 --famrow 95 96 --coldrows 1644	2.48
+p21cd_01000_002	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 2 112 --coldrows 1644	2.57
+p21cd_01000_003	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 3 112 --coldrows 1644	2.57
+p21cd_01000_004	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 4 112 --coldrows 1644	2.57
+p21cd_01000_005	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 5 112 --coldrows 1644	2.57
+p21cd_01000_006	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 6 112 --coldrows 1644	2.57
+p21cd_01000_007	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 7 112 --coldrows 1644	2.57
+p21cd_01000_008	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 8 112 --coldrows 1644	2.57
+p21cd_01000_009	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 9 112 --coldrows 1644	2.57
+p21cd_01000_010	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 10 112 --coldrows 1644	2.57
+p21cd_01000_011	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 11 112 --coldrows 1644	2.57
+p21cd_01000_012	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 12 112 --coldrows 1644	2.57
+p21cd_01000_013	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 13 112 --coldrows 1644	2.57
+p21cd_01000_014	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 14 112 --coldrows 1644	2.57
+p21cd_01000_015	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 15 112 --coldrows 1644	2.57
+p21cd_01000_016	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 16 112 --coldrows 1644	2.57
+p21cd_01000_017	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 17 112 --coldrows 1644	2.57
+p21cd_01000_018	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 18 112 --coldrows 1644	2.57
+p21cd_01000_019	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 19 112 --coldrows 1644	2.57
+p21cd_01000_020	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 20 112 --coldrows 1644	2.57
+p21cd_01000_021	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 21 112 --coldrows 1644	2.57
+p21cd_01000_022	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 22 112 --coldrows 1644	2.57
+p21cd_01000_023	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 23 112 --coldrows 1644	2.57
+p21cd_01000_024	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 24 112 --coldrows 1644	2.57
+p21cd_01000_025	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 25 112 --coldrows 1644	2.57
+p21cd_01000_026	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 26 112 --coldrows 1644	2.57
+p21cd_01000_027	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 27 112 --coldrows 1644	2.57
+p21cd_01000_028	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 28 112 --coldrows 1644	2.57
+p21cd_01000_029	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 29 112 --coldrows 1644	2.57
+p21cd_01000_030	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 30 112 --coldrows 1644	2.57
+p21cd_01000_031	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 31 112 --coldrows 1644	2.57
+p21cd_01000_032	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 32 112 --coldrows 1644	2.57
+p21cd_01000_033	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 33 112 --coldrows 1644	2.57
+p21cd_01000_034	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 34 112 --coldrows 1644	2.57
+p21cd_01000_035	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 35 112 --coldrows 1644	2.57
+p21cd_01000_036	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 36 112 --coldrows 1644	2.57
+p21cd_01000_037	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 37 112 --coldrows 1644	2.57
+p21cd_01000_038	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 38 112 --coldrows 1644	2.57
+p21cd_01000_039	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 39 112 --coldrows 1644	2.57
+p21cd_01000_040	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 40 112 --coldrows 1644	2.57
+p21cd_01000_041	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 41 112 --coldrows 1644	2.57
+p21cd_01000_042	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 42 112 --coldrows 1644	2.57
+p21cd_01000_043	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 43 112 --coldrows 1644	2.57
+p21cd_01000_044	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 44 112 --coldrows 1644	2.57
+p21cd_01000_045	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 45 112 --coldrows 1644	2.57
+p21cd_01000_046	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 46 112 --coldrows 1644	2.57
+p21cd_01000_047	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 47 112 --coldrows 1644	2.57
+p21cd_01000_048	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 48 112 --coldrows 1644	2.57
+p21cd_01000_049	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 49 112 --coldrows 1644	2.57
+p21cd_01000_050	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 50 112 --coldrows 1644	2.57
+p21cd_01000_051	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 51 112 --coldrows 1644	2.57
+p21cd_01000_052	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 52 112 --coldrows 1644	2.57
+p21cd_01000_053	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 53 112 --coldrows 1644	2.57
+p21cd_01000_054	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 54 112 --coldrows 1644	2.57
+p21cd_01000_055	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 55 112 --coldrows 1644	2.57
+p21cd_01000_056	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 56 112 --coldrows 1644	2.57
+p21cd_01000_057	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 57 112 --coldrows 1644	2.57
+p21cd_01000_058	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 58 112 --coldrows 1644	2.57
+p21cd_01000_059	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 59 112 --coldrows 1644	2.57
+p21cd_01000_060	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 60 112 --coldrows 1644	2.57
+p21cd_01000_061	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 61 112 --coldrows 1644	2.57
+p21cd_01000_062	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 62 112 --coldrows 1644	2.57
+p21cd_01000_063	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 63 112 --coldrows 1644	2.57
+p21cd_01000_064	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 64 112 --coldrows 1644	2.57
+p21cd_01000_065	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 65 112 --coldrows 1644	2.57
+p21cd_01000_066	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 66 112 --coldrows 1644	2.57
+p21cd_01000_067	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 67 112 --coldrows 1644	2.57
+p21cd_01000_068	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 68 112 --coldrows 1644	2.57
+p21cd_01000_069	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 69 112 --coldrows 1644	2.57
+p21cd_01000_070	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 70 112 --coldrows 1644	2.57
+p21cd_01000_071	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 71 112 --coldrows 1644	2.57
+p21cd_01000_072	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 72 112 --coldrows 1644	2.57
+p21cd_01000_073	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 73 112 --coldrows 1644	2.57
+p21cd_01000_074	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 74 112 --coldrows 1644	2.57
+p21cd_01000_075	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 75 112 --coldrows 1644	2.57
+p21cd_01000_076	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 76 112 --coldrows 1644	2.57
+p21cd_01000_077	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 77 112 --coldrows 1644	2.57
+p21cd_01000_078	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 78 112 --coldrows 1644	2.57
+p21cd_01000_079	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 79 112 --coldrows 1644	2.57
+p21cd_01000_080	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 80 112 --coldrows 1644	2.57
+p21cd_01000_081	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 81 112 --coldrows 1644	2.57
+p21cd_01000_082	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 82 112 --coldrows 1644	2.57
+p21cd_01000_083	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 83 112 --coldrows 1644	2.57
+p21cd_01000_084	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 84 112 --coldrows 1644	2.57
+p21cd_01000_085	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 85 112 --coldrows 1644	2.57
+p21cd_01000_086	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 86 112 --coldrows 1644	2.57
+p21cd_01000_087	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 87 112 --coldrows 1644	2.57
+p21cd_01000_088	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 88 112 --coldrows 1644	2.57
+p21cd_01000_089	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 89 112 --coldrows 1644	2.57
+p21cd_01000_090	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 90 112 --coldrows 1644	2.57
+p21cd_01000_091	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 91 112 --coldrows 1644	2.57
+p21cd_01000_092	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 92 112 --coldrows 1644	2.57
+p21cd_01000_093	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 93 112 --coldrows 1644	2.57
+p21cd_01000_094	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 94 112 --coldrows 1644	2.57
+p21cd_01000_095	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 95 112 --coldrows 1644	2.57
+p21cd_01000_096	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 96 112 --coldrows 1644	2.57
+p21cd_01000_097	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 97 112 --coldrows 1644	2.57
+p21cd_01000_098	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 98 112 --coldrows 1644	2.57
+p21cd_01000_099	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 99 112 --coldrows 1644	2.57
+p21cd_01000_100	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 100 112 --coldrows 1644	2.57
+p21cd_01000_101	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 101 112 --coldrows 1644	2.57
+p21cd_01000_102	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 102 112 --coldrows 1644	2.57
+p21cd_01000_103	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 103 112 --coldrows 1644	2.57
+p21cd_01000_104	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 104 112 --coldrows 1644	2.57
+p21cd_01000_105	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 105 112 --coldrows 1644	2.57
+p21cd_01000_106	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 106 112 --coldrows 1644	2.57
+p21cd_01000_107	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 107 112 --coldrows 1644	2.57
+p21cd_01000_108	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 108 112 --coldrows 1644	2.57
+p21cd_01000_109	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 109 112 --coldrows 1644	2.57
+p21cd_01000_110	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 110 112 --coldrows 1644	2.57
+p21cd_01000_111	B	17	21	d	9	570	-	--tasks 1000 6321 --famrow 111 112 --coldrows 1644	2.57
+p21cd_06321_00	B	17	21	d	9	570	-	--tasks 6321 20000 --famrow 0 42 --coldrows 1644	2.83
+p21cd_06321_01	B	17	21	d	9	570	-	--tasks 6321 20000 --famrow 1 42 --coldrows 1644	2.83
+p21cd_06321_02	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 2 42 --coldrows 1644	2.83
+p21cd_06321_03	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 3 42 --coldrows 1644	2.83
+p21cd_06321_04	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 4 42 --coldrows 1644	2.83
+p21cd_06321_05	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 5 42 --coldrows 1644	2.83
+p21cd_06321_06	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 6 42 --coldrows 1644	2.83
+p21cd_06321_07	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 7 42 --coldrows 1644	2.83
+p21cd_06321_08	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 8 42 --coldrows 1644	2.83
+p21cd_06321_09	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 9 42 --coldrows 1644	2.83
+p21cd_06321_10	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 10 42 --coldrows 1644	2.83
+p21cd_06321_11	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 11 42 --coldrows 1644	2.83
+p21cd_06321_12	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 12 42 --coldrows 1644	2.83
+p21cd_06321_13	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 13 42 --coldrows 1644	2.83
+p21cd_06321_14	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 14 42 --coldrows 1644	2.83
+p21cd_06321_15	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 15 42 --coldrows 1644	2.83
+p21cd_06321_16	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 16 42 --coldrows 1644	2.83
+p21cd_06321_17	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 17 42 --coldrows 1644	2.83
+p21cd_06321_18	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 18 42 --coldrows 1644	2.83
+p21cd_06321_19	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 19 42 --coldrows 1644	2.83
+p21cd_06321_20	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 20 42 --coldrows 1644	2.83
+p21cd_06321_21	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 21 42 --coldrows 1644	2.83
+p21cd_06321_22	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 22 42 --coldrows 1644	2.83
+p21cd_06321_23	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 23 42 --coldrows 1644	2.83
+p21cd_06321_24	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 24 42 --coldrows 1644	2.83
+p21cd_06321_25	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 25 42 --coldrows 1644	2.83
+p21cd_06321_26	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 26 42 --coldrows 1644	2.83
+p21cd_06321_27	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 27 42 --coldrows 1644	2.83
+p21cd_06321_28	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 28 42 --coldrows 1644	2.83
+p21cd_06321_29	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 29 42 --coldrows 1644	2.83
+p21cd_06321_30	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 30 42 --coldrows 1644	2.83
+p21cd_06321_31	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 31 42 --coldrows 1644	2.83
+p21cd_06321_32	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 32 42 --coldrows 1644	2.83
+p21cd_06321_33	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 33 42 --coldrows 1644	2.83
+p21cd_06321_34	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 34 42 --coldrows 1644	2.83
+p21cd_06321_35	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 35 42 --coldrows 1644	2.83
+p21cd_06321_36	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 36 42 --coldrows 1644	2.83
+p21cd_06321_37	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 37 42 --coldrows 1644	2.83
+p21cd_06321_38	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 38 42 --coldrows 1644	2.83
+p21cd_06321_39	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 39 42 --coldrows 1644	2.83
+p21cd_06321_40	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 40 42 --coldrows 1644	2.83
+p21cd_06321_41	V	17	21	d	9	570	-	--tasks 6321 20000 --famrow 41 42 --coldrows 1644	2.83
+p21cd_20000_00	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 0 12 --coldrows 1644	2.83
+p21cd_20000_01	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 1 12 --coldrows 1644	2.83
+p21cd_20000_02	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 2 12 --coldrows 1644	2.83
+p21cd_20000_03	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 3 12 --coldrows 1644	2.83
+p21cd_20000_04	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 4 12 --coldrows 1644	2.83
+p21cd_20000_05	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 5 12 --coldrows 1644	2.83
+p21cd_20000_06	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 6 12 --coldrows 1644	2.83
+p21cd_20000_07	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 7 12 --coldrows 1644	2.83
+p21cd_20000_08	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 8 12 --coldrows 1644	2.83
+p21cd_20000_09	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 9 12 --coldrows 1644	2.83
+p21cd_20000_10	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 10 12 --coldrows 1644	2.83
+p21cd_20000_11	V	17	21	d	9	570	-	--tasks 20000 58417 --famrow 11 12 --coldrows 1644	2.83
+p18h_0	B	18	18	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p18h_0.txt	2.58
+p19ha_560_0	B	18	19	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p19ha_560_0.txt	48.07
+p20ma_00	B	18	20	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p20ma_00.txt	9.42
+p21c_00000_00	B	18	21	s	28	600	-	--tasks 0 30 --famrow 0 80 --coldrows 1644	6.25
+p21c_00000_01	B	18	21	s	16	570	-	--tasks 0 30 --famrow 1 80 --coldrows 1644	6.25
+p21c_00030_00	B	18	21	s	28	600	-	--tasks 30 100 --famrow 0 32 --coldrows 1644	6.18
+p21c_00030_01	B	18	21	s	16	570	-	--tasks 30 100 --famrow 1 32 --coldrows 1644	6.18
+p21c_00100_00	B	18	21	s	28	600	-	--tasks 100 1000 --famrow 0 96 --coldrows 1644	6.21
+p21c_00100_01	B	18	21	s	16	570	-	--tasks 100 1000 --famrow 1 96 --coldrows 1644	6.21
+p21c_01000_000	B	18	21	s	28	600	-	--tasks 1000 6321 --famrow 0 112 --coldrows 1644	6.43
+p21c_01000_001	B	18	21	s	16	570	-	--tasks 1000 6321 --famrow 1 112 --coldrows 1644	6.43
+p21hl_06321_0	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 0 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21hl_06321_1	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 1 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21hl_06321_2	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 2 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21hl_06321_3	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 3 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21hl_06321_4	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 4 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21hl_06321_5	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 5 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21hl_06321_6	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 6 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21hl_06321_7	V	10	21	e	9	570	-	--tasks 6321 58417 --famrow 7 8 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21he_00030_00_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 0 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	8.61
+p21he_00000_03_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 3 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	8.26
+p21he_00000_06_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 6 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	7.82
+p21he_00000_10_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 10 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	7.76
+p21he_00030_06_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 20 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	6.98
+p21he_01000_3_3	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 15 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	5.93
+p21he_00030_04_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 46 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	5.54
+p21he_00000_11_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 11 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	5.25
+p21he_00030_03_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 31 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	5.11
+p21he_00030_01_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 1 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	5.09
+p21he_00030_10_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 24 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	5.06
+p21he_00030_11_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 25 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	5.02
+p21he_00030_10_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 10 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.95
+p21he_00000_07_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 7 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.93
+p21he_01000_0_0	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 0 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.86
+p21he_00030_13_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 13 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.57
+p21he_01000_2_1	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 6 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.36
+p21he_00000_13_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 13 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.24
+p21he_00030_09_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 23 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.18
+p21he_00000_12_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 12 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	4.13
+p21he_00000_21_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 21 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.89
+p21he_00030_08_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 22 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.84
+p21he_00030_01_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 43 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.64
+p21he_00030_00_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 42 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.53
+p21he_00030_10_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 52 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.50
+p21he_00030_05_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 47 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.44
+p21he_00000_12_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 84 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.38
+p21he_01000_3_2	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 11 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.38
+p21he_00030_02_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 2 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.37
+p21he_00030_10_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 38 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.33
+p21he_00030_06_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 6 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.31
+p21he_00000_01_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 25 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.25
+p21he_00030_03_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 3 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.24
+p21he_00000_21_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 93 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.22
+p21he_00030_01_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 15 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.22
+p21he_00030_09_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 51 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.11
+p21he_00000_01_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 49 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.11
+p21he_00000_13_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 85 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.08
+p21he_00000_18_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 90 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.07
+p21he_00000_14_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 14 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	3.04
+p21he_00030_08_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 36 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.98
+p21he_00000_16_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 40 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.96
+p21he_00030_01_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 29 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.89
+p21he_00000_19_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 67 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.87
+p21he_00030_02_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 30 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.83
+p21he_01000_1_3	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 13 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.82
+p21he_00000_05_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 53 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.80
+p21he_01000_2_2	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 10 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.79
+p21he_00030_00_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 28 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.78
+p21he_00030_09_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 9 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.78
+p21he_00000_06_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 54 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.77
+p21he_01000_0_1	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 4 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.76
+p21he_00030_07_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 35 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.75
+p21he_00000_11_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 59 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.73
+p21he_00000_16_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 16 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.70
+p21he_01000_0_2	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 8 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.67
+p21he_00000_15_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 15 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.64
+p21he_01000_3_0	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 3 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.61
+p21he_00030_11_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 53 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.61
+p21he_00000_23a	B	18	21	e	28	600	-	--tasks 0 30 --famrow 23 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.61
+p21he_00000_16_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 88 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.61
+p21he_00030_12_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 40 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.60
+p21he_00030_05_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 19 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.58
+p21he_00030_13_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 55 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.55
+p21he_00030_03_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 45 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.55
+p21he_00000_20_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 68 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.53
+p21he_01000_0_3	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 12 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.48
+p21he_00000_04_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 52 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.48
+p21he_00000_20_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 92 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.46
+p21he_00000_09_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 57 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.41
+p21he_00030_11_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 39 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.41
+p21he_00000_12_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 60 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.41
+p21he_00000_04_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 76 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.41
+p21he_00030_13_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 27 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.39
+p21he_01000_3_1	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 7 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.36
+p21he_01000_1_1	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 5 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.33
+p21he_00030_02_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 44 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.31
+p21he_00030_06_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 48 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.23
+p21he_00030_09_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 37 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.22
+p21he_00000_12_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 36 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.21
+p21he_00000_06_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 78 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.19
+p21he_00030_04_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 18 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.19
+p21he_01000_1_0	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 1 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.17
+p21he_00030_05_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 33 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.15
+p21he_00000_03_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 27 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.14
+p21he_00030_02_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 16 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.13
+p21he_00000_05_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 77 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.11
+p21he_00000_18_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 18 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.10
+p21he_00000_02_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 50 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.10
+p21he_00030_07_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 21 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.09
+p21he_00000_22_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 46 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.06
+p21he_00030_08_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 8 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.06
+p21he_00000_10_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 82 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.04
+p21he_00000_10_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 58 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.03
+p21he_00030_07_3	V	18	21	e	28	600	-	--tasks 30 1000 --famrow 49 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.01
+p21he_00030_00_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 14 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.01
+p21he_00000_20_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 20 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	2.01
+p21he_00000_17_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 17 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.93
+p21he_00000_00_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 24 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.91
+p21he_00030_12_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 26 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.90
+p21he_00000_21_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 69 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.87
+p21he_00000_18_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 42 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.86
+p21he_00000_15_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 39 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.84
+p21he_00000_15_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 87 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.83
+p21he_00000_03_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 75 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.82
+p21he_00000_08_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 32 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.82
+p21he_00030_07_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 7 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.78
+p21he_00030_12_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 12 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.77
+p21he_01000_2_0	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 2 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.75
+p21he_00000_16_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 64 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.73
+p21he_00000_10_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 34 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.72
+p21he_00030_11_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 11 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.68
+p21he_01000_1_2	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 9 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.67
+p21he_00030_08_3	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 50 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.65
+p21he_00000_08_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 80 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.65
+p21he_01000_2_3	B	18	21	e	28	600	-	--tasks 1000 6321 --famrow 14 16 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.60
+p21he_00000_23b	B	18	21	e	28	600	-	--tasks 0 30 --famrow 47 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.59
+p21he_00000_00_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 48 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.59
+p21he_00030_04_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 4 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.59
+p21he_00000_13_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 37 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.58
+p21he_00000_08_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 56 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.57
+p21he_00000_02_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 26 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.56
+p21he_00030_04_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 32 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.55
+p21he_00030_05_0	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 5 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.52
+p21he_00000_14_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 38 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.51
+p21he_00000_19_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 43 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.46
+p21he_00000_07_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 31 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.42
+p21he_00000_07_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 55 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.42
+p21he_00000_21_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 45 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.42
+p21he_00000_14_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 62 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.41
+p21he_00000_09_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 81 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.38
+p21he_00000_14_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 86 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.37
+p21he_00030_06_2	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 34 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.36
+p21he_00000_19_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 19 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.32
+p21he_00000_22_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 70 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.31
+p21he_00000_02_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 74 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.28
+p21he_00030_03_1	B	18	21	e	28	600	-	--tasks 30 1000 --famrow 17 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.27
+p21he_00000_22_0	B	18	21	e	28	600	-	--tasks 0 30 --famrow 22 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.25
+p21he_00000_03_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 51 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.22
+p21he_00000_22_3b	W	14	21	e	28	600	-	--tasks 0 30 --famrow 94 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.18
+p21he_00000_17_2	D	15	21	e	28	600	-	--tasks 0 30 --famrow 65 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.14
+p21he_00000_01_3	D	15	21	e	28	600	-	--tasks 0 30 --famrow 73 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.10
+p21he_00000_20_1	W	14	21	e	28	600	-	--tasks 0 30 --famrow 44 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.06
+p21he_00030_13_2	W	15	21	e	28	600	-	--tasks 30 1000 --famrow 41 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	1.02
+p21he_00000_19_3	W	15	21	e	28	600	-	--tasks 0 30 --famrow 91 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.97
+p21he_00000_06_1	W	15	21	e	28	600	-	--tasks 0 30 --famrow 30 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.96
+p21he_00000_13_2	W	15	21	e	28	600	-	--tasks 0 30 --famrow 61 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.96
+p21he_00000_09_1	W	15	21	e	28	600	-	--tasks 0 30 --famrow 33 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.93
+p21he_00030_12_3	W	15	21	e	28	600	-	--tasks 30 1000 --famrow 54 56 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.92
+p21he_00000_07_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 79 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.89
+p21he_00000_17_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 41 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.87
+p21he_00000_17_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 89 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.84
+p21he_00000_11_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 35 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.83
+p21he_00000_23c	B	18	21	e	28	600	-	--tasks 0 30 --famrow 71 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.77
+p21he_00000_15_2	B	18	21	e	28	600	-	--tasks 0 30 --famrow 63 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.76
+p21he_00000_05_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 29 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.75
+p21he_00000_00_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 72 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.72
+p21he_00000_11_3	B	18	21	e	28	600	-	--tasks 0 30 --famrow 83 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.58
+p21he_00000_04_1	B	18	21	e	28	600	-	--tasks 0 30 --famrow 28 96 --hotrows 1644 --leafsplit 8 --smallnodes direct --listwalk 0	0.49
+p18h_1	B	19	18	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p18h_1.txt	2.54
+p18h_2	B	19	18	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p18h_2.txt	2.39
+p18h_3	B	19	18	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p18h_3.txt	2.41
+p18h_4	B	19	18	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p18h_4.txt	2.23
+p18h_5	B	19	18	s	14	600	K2=390 LONG2=c12_146_390.txt	--sub2 --sublist lists/p18h_5.txt	2.33
+p19o_00	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 0 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_01	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 1 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_02	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 2 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_03	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 3 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_04	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 4 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_05	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 5 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_06	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 6 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_07	B	19	19	s	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 7 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_08	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 8 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_09	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 9 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_10	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 10 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_11	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 11 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_12	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 12 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_13	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 13 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_14	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 14 96 --subskip lists/hot5.txt --quietsub	7.00
+p19o_15	B	19	19	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 15 96 --subskip lists/hot5.txt --quietsub	7.00
+p20o_000	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 0 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_001	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 1 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_002	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 2 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_003	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 3 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_004	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 4 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_005	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 5 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_006	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 6 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_007	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 7 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_008	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 8 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_009	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 9 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_010	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 10 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_011	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 11 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_012	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 12 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_013	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 13 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_014	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 14 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_015	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 15 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_016	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 16 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_017	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 17 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_018	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 18 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_019	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 19 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_020	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 20 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_021	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 21 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_022	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 22 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_023	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 23 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_024	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 24 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_025	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 25 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_026	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 26 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_027	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 27 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_028	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 28 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_029	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 29 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_030	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 30 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_031	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 31 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_032	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 32 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_033	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 33 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_034	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 34 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_035	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 35 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_036	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 36 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_037	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 37 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_038	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 38 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_039	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 39 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_040	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 40 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_041	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 41 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_042	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 42 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_043	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 43 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_044	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 44 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_045	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 45 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_046	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 46 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_047	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 47 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_048	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 48 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_049	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 49 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_050	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 50 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_051	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 51 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_052	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 52 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_053	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 53 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_054	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 54 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_055	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 55 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_056	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 56 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_057	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 57 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_058	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 58 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_059	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 59 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_060	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 60 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_061	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 61 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_062	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 62 128 --subskip lists/hot4.txt --quietsub	6.30
+p20o_063	B	20	20	s	14	600	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 63 128 --subskip lists/hot4.txt --quietsub	6.30
+p20oe_000	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 64 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_001	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 65 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_002	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 66 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_003	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 67 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_004	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 68 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_005	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 69 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_006	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 70 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_007	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 71 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_008	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 72 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_009	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 73 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_010	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 74 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_011	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 75 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_012	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 76 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_013	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 77 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_014	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 78 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_015	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 79 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_016	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 80 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_017	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 81 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_018	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 82 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_019	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 83 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_020	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 84 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_021	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 85 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_022	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 86 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_023	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 87 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_024	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 88 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_025	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 89 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_026	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 90 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_027	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 91 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_028	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 92 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_029	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 93 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_030	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 94 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_031	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 95 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_032	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 96 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_033	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 97 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_034	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 98 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_035	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 99 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_036	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 100 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_037	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 101 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_038	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 102 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_039	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 103 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_040	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 104 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_041	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 105 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_042	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 106 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_043	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 107 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_044	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 108 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_045	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 109 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_046	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 110 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_047	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 111 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_048	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 112 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_049	V	23	20	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 113 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_050	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 114 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_051	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 115 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_052	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 116 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_053	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 117 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_054	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 118 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_055	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 119 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_056	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 120 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_057	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 121 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_058	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 122 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_059	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 123 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_060	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 124 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_061	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 125 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_062	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 126 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p20oe_063	D	15	20	e	5	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 127 128 --subskip lists/hot4.txt --quietsub --limits free --smallnodes direct --listwalk 0	4.06
+p19oe_000	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 16 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_001	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 17 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_002	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 18 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_003	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 19 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_004	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 20 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_005	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 21 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_006	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 22 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_007	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 23 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_008	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 24 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_009	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 25 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_010	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 26 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_011	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 27 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_012	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 28 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_013	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 29 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_014	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 30 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_015	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 31 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_016	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 32 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_017	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 33 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_018	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 34 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_019	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 35 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_020	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 36 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_021	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 37 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_022	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 38 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_023	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 39 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_024	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 40 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_025	V	23	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 41 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_026	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 42 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_027	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 43 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_028	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 44 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_029	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 45 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_030	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 46 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_031	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 47 48 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.81
+p19oe_032	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 48 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_033	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 49 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_034	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 50 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_035	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 51 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_036	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 52 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_037	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 53 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_038	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 54 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_039	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 55 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_040	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 56 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_041	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 57 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_042	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 58 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_043	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 59 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_044	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 60 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_045	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 61 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_046	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 62 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p19oe_047	B	17	19	e	8	570	K2=370 LONG2=c12_146_370.txt	--sub2 --subhash --subpart 63 96 --subskip lists/hot5.txt --quietsub --limits free --smallnodes direct --listwalk 0	0.40
+p21h_00000_95	B	45	21	s	28	600	-	--tasks 0 30 --famrow 95 96 --hotrows 1644	7.06

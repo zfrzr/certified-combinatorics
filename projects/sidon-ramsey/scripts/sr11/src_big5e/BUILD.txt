@@ -1,0 +1,84 @@
+BUILD.txt -- big5e, first build ("b1" of the merged source): how the binaries are made, and their checksums.
+
+Build line, from this folder (no other include path is needed). It is the only line of this file that starts with "g++":
+
+  g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5e pack_v3w_big5e.cpp
+
+The compare build (a test build: with --leafkernel check both leaf kernels decide every leaf of a packed row; REPORTS.txt, section 11):
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DPACKCHECK -o pack_192s_big5e_chk pack_v3w_big5e.cpp
+
+The leaf-file builds (they decide the leaves of a file and run no search; REPORTS.txt, section 9): the same source with -DLEAFBENCH
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DLEAFBENCH -o pack_192s_big5e_leaf pack_v3w_big5e.cpp
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DLEAFBENCH -DPACKCHECK -o pack_192s_big5e_leaf_chk pack_v3w_big5e.cpp
+
+The production binary for the five cloud processor types, one line per target:
+
+  not built by a task: g++ -O3 -march=skylake-avx512 -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5e_skylake-avx512 pack_v3w_big5e.cpp
+
+  not built by a task: g++ -O3 -march=icelake-server -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5e_icelake-server pack_v3w_big5e.cpp
+
+  not built by a task: g++ -O3 -march=graniterapids -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5e_graniterapids pack_v3w_big5e.cpp
+
+  not built by a task: g++ -O3 -march=sapphirerapids -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5e_sapphirerapids pack_v3w_big5e.cpp
+
+  not built by a task: g++ -O3 -march=znver4 -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5e_znver4 pack_v3w_big5e.cpp
+
+and for each target the three test builds: -DPACKCHECK (pack_192s_big5e_chk_<target>), -DLEAFBENCH (pack_192s_big5e_leaf_<target>),
+-DLEAFBENCH -DPACKCHECK (pack_192s_big5e_leaf_chk_<target>). This folder has no -DFINDRUN source (README.md): shapes with three short
+sizes keep pack_192g_big5d of the big5d package.
+
+Compiler of the binaries below: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux x86-64. The test host is a Zen 5 (Ryzen 9 9950X): -march=native
+resolves to znver4 there, and the four znver4 binaries are byte for byte the four host binaries (same checksums below).
+
+CPU variants. The source switches on the compiler macros __AVX512F__, __AVX512VBMI__, __AVX2__ and __BMI2__ exactly as big5b, big5c and big5d do.
+The packed leaf kernel (packrow.h), the direct search for small nodes (smallnode.h) and the packed two-size rule (packtwo.h) are compiled in
+if and only if __AVX512F__, __AVX512DQ__, __AVX512BW__, __AVX512VL__ and __BMI2__ are all defined and neither -DFINDRUN nor -DWSTOCK is given.
+The host and the five targets define all five. A build for a processor without them has the list kernels and the general solver only: it says
+"(this build has no packed kernel)" in its kernel line and ends with status 2 on --leafkernel packed|check, --smallnodes direct|check and
+--limits free|check; no such build was made for big5e. The program has no run-time test of the processor: a binary runs the same
+instructions wherever it runs.
+
+big5e against big5d. Changed: pack_v3w_big5e.cpp (was pack_v3w_big5d.cpp), pair_famw_s.h, packrow.h (five lines: the hand-over calls),
+leaf_costw.h and wide_cat.h (--listwalk). New: smallnode.h, packtwo.h. Byte for byte those of big5d: wideset.h, wide_main.h, linemode_sf.h.
+Where the changes come from:
+  part 1 (small nodes, --listwalk) and part 2 (free limits, second version): two patches with written proofs, taken as they came;
+  --leafsplit: added separately; the changed places are marked BIG5E-L (59 lines added and 6 removed in the .cpp; 20 added and 9
+    removed in pair_famw_s.h, the safeguard line included: there only FamKernel::node(), the loop over rows and leaves, and its members);
+  one safeguard line in FreeRule::node of pair_famw_s.h, marked BIG5E-M, asked for by both readings of part 2: a list that becomes a root
+    list is reset completely. Nothing read the fields in question, so no count changes.
+The diff files of the merge are not part of this folder.
+
+WHAT WAS TESTED: the record is not part of this folder. When this folder was written, parts 1 and 2 had been read and run as binaries
+built from the patches (boards [102], [120], [123], [133]); the option --leafsplit had been run on top of big5d ([123], [102]);
+the merged source of this folder had been built for the host and the five targets, and its test runs had just started. Units of [146]
+were run with these builds in the run itself.
+
+Checksums (sha256) of the binaries built from this folder with the lines above on the test host; a build on another host or with another compiler
+differs. A binary is one of these only if its checksum is here.
+  8d9475166fdbbc044a669aee0ecabab1c5d3f2bd4c1f940b6c44601d9b64a076  pack_192s_big5e
+  3b08c8a4d38d61bd5c68c1e60fddbda580cfe6b4ad04316f011f4d052c628f60  pack_192s_big5e_chk
+  af6f041b717c981aa8d108fae64cc165fbe4063447ef9aef05f5fa6665fef563  pack_192s_big5e_leaf
+  ff9bb93d9784ce5c65938053f4249d206baffca9cc2e25a2b2020303db604f1c  pack_192s_big5e_leaf_chk
+  95c5a1306253b8868c873600bccaab30cdff2616404886fc53af1b5f3d13d264  pack_192s_big5e_skylake-avx512
+  6fb9ba4fef1453d48170d948c880c219a971295735db17360ef821f30063cd70  pack_192s_big5e_chk_skylake-avx512
+  4aaa178822136c2637c3b220c6c3d14f815d4e95035e040c9605418d76f2ee0a  pack_192s_big5e_leaf_skylake-avx512
+  9bdc60eef82fd17f799ab9f0ef3b5d750ad085dc5701f3f022938170f959b645  pack_192s_big5e_leaf_chk_skylake-avx512
+  e484dea796c3380154bc1ff14e608992ef687f0b9edc507bc2296c31f0f107da  pack_192s_big5e_icelake-server
+  d1d1fca76d54de3ca2b53eca4d2b3b599d970c73f6dbe7f29417d82e13955825  pack_192s_big5e_chk_icelake-server
+  edc5bb90261e69569c03b4f23bd4bc586168ed5b6ced850399af1ddbbbf1854c  pack_192s_big5e_leaf_icelake-server
+  dcacc65008d9455a6c8c0de5b9578617f6641221e9d3a5254aa6bb6c6ab64291  pack_192s_big5e_leaf_chk_icelake-server
+  3db72a1b0437f882429e1b77d3fdcfda5b1ca1320debb6be05c8731f331a3266  pack_192s_big5e_graniterapids
+  448d5dc60e6aa63a59f297b1161d872f2fd8aba94b2db4ca119e608e4a818ae0  pack_192s_big5e_chk_graniterapids
+  3251910791fd7243bc9f0076670c016dbae8cf6ccef995424bbf02e9ccc49a35  pack_192s_big5e_leaf_graniterapids
+  7a432ec98723d4589509f7e0d731a686078c12604b1c1b7d9fce8b6c84bb56ea  pack_192s_big5e_leaf_chk_graniterapids
+  c909959bca720fa4c911703e4c57a43ae9183c35d68b327e4e00b6690d5a3bf2  pack_192s_big5e_sapphirerapids
+  bc42c581b981b0f515a42ea0dd72442dcac245365d395261cdb408e424229b68  pack_192s_big5e_chk_sapphirerapids
+  4151c90289b44f4836cd600d30e548968d8823b83e80a52013c2359549df3fbb  pack_192s_big5e_leaf_sapphirerapids
+  25c4889be0e89682dc1864e0cd28c39150259f82f040b28fa3d3642d1abc2b2a  pack_192s_big5e_leaf_chk_sapphirerapids
+  8d9475166fdbbc044a669aee0ecabab1c5d3f2bd4c1f940b6c44601d9b64a076  pack_192s_big5e_znver4
+  3b08c8a4d38d61bd5c68c1e60fddbda580cfe6b4ad04316f011f4d052c628f60  pack_192s_big5e_chk_znver4
+  af6f041b717c981aa8d108fae64cc165fbe4063447ef9aef05f5fa6665fef563  pack_192s_big5e_leaf_znver4
+  ff9bb93d9784ce5c65938053f4249d206baffca9cc2e25a2b2020303db604f1c  pack_192s_big5e_leaf_chk_znver4

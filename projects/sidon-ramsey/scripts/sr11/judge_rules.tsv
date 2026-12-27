@@ -1,0 +1,5 @@
+bin=d	final	^leaf kernel: packed; packed kernel: rows (?P<rows>\d+) leaves (?P<L>\d+); list kernels: rows (?P<lr>\d+) leaves (?P<ll>\d+), of these rows (?P<nf>\d+) did not fit the packed form	L == leaves; lr == 0; ll == 0; nf == 0
+bin=d	forbid	^KERNELS DIFFER
+bin=e	forbid	^(?:KERNELS|SMALL NODES|LIMIT RULES) DIFFER|^LEAFSPLIT \d
+bin=e	final	^(?:small nodes: (?:general solver$|direct, )|leaf kernel: none \(no node of the family form in this run\))
+bin=e&profile=21	final	^leaf kernel: packed; packed kernel: rows (?P<rows>\d+) leaves (?P<L>\d+); list kernels: rows (?P<lr>\d+) leaves (?P<ll>\d+), of these rows (?P<nf>\d+) did not fit the packed form	L == leaves; lr == 0; ll == 0; nf == 0

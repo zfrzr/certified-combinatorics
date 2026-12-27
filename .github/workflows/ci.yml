@@ -17,6 +17,9 @@ jobs:
           - project: chvatal-sankoff
             targets: ChvatalSankoff ChvatalSankoffCerts
             tests: "cd projects/chvatal-sankoff/scripts/corner_automaton/checker && ./test_checker.sh && ./test_kary_checker.sh"
+          - project: sidon-ramsey
+            targets: SidonRamsey
+            tests: "bash projects/sidon-ramsey/scripts/trace/run_tests_trace.sh trace mut split"
           - project: stanley-wilf-1324
             targets: StanleyWilf1324 StanleyWilf1324Certs
             tests: "bash projects/stanley-wilf-1324/scripts/run_tests.sh"

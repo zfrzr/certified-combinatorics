@@ -1,0 +1,110 @@
+BUILD.txt -- big5d, first build ("b1"): how the binaries were made, what they were compared with, and their checksums.
+
+Build lines, from this folder (no other include path is needed):
+
+  g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5d pack_v3w_big5d.cpp
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DFINDRUN -o pack_192g_big5d pack_v3w_gbig5d.cpp
+
+The compare build (a test build: with --leafkernel check both leaf kernels decide every leaf of a packed row; REPORTS.txt, section 11):
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DPACKCHECK -o pack_192s_big5d_chk pack_v3w_big5d.cpp
+
+The leaf-file builds (they decide the leaves of a file and run no search; REPORTS.txt, section 9): the same sources with -DLEAFBENCH
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DLEAFBENCH -o pack_192s_big5d_leaf pack_v3w_big5d.cpp
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DLEAFBENCH -DPACKCHECK -o pack_192s_big5d_leaf_chk pack_v3w_big5d.cpp
+
+  not built by a task: g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DFINDRUN -DLEAFBENCH -o pack_192g_big5d_leaf pack_v3w_gbig5d.cpp
+
+The production binary for the four cloud processor types, one line per target:
+
+  not built by a task: g++ -O3 -march=skylake-avx512 -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5d_skylake-avx512 pack_v3w_big5d.cpp
+
+  not built by a task: g++ -O3 -march=icelake-server -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5d_icelake-server pack_v3w_big5d.cpp
+
+  not built by a task: g++ -O3 -march=graniterapids -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5d_graniterapids pack_v3w_big5d.cpp
+
+  not built by a task: g++ -O3 -march=znver4 -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5d_znver4 pack_v3w_big5d.cpp
+
+and for each target the three test builds of the first source: -DPACKCHECK (pack_192s_big5d_chk_<target>), -DLEAFBENCH (pack_192s_big5d_leaf_<target>),
+-DLEAFBENCH -DPACKCHECK (pack_192s_big5d_leaf_chk_<target>). No -DFINDRUN build was made for the targets (that source has the list kernels only).
+
+Compiler of the tested binaries: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux x86-64. The test host is a Zen 5 (Ryzen 9 9950X): -march=native
+resolves to znver4 there, and the four znver4 binaries are byte for byte the four host binaries (same checksums below).
+
+CPU variants. The sources switch on the compiler macros __AVX512F__, __AVX512VBMI__, __AVX2__ and __BMI2__ exactly as big5b and big5c do (see the
+table in the BUILD.txt of big5b). New in big5d: the packed leaf kernel is compiled in if and only if __AVX512F__, __AVX512DQ__, __AVX512BW__,
+__AVX512VL__ and __BMI2__ are all defined and neither -DFINDRUN nor -DWSTOCK is given. The host and the four targets define all five. A build
+for a processor without them (for example -march=znver3) has the list kernels only and says "(this build has no packed kernel)" in its
+kernel line; such a build was NOT made and NOT run for big5d. The program has no run-time test of the processor: a binary runs the same
+instructions wherever it runs.
+
+big5d against big5c. Changed: the two .cpp files and pair_famw_s.h; new: packrow.h; the other seven headers are byte for byte those of big5c
+(302 lines added, 6 removed). The kernel and its calls came as one patch; what a second reading
+added is marked BIG5D-R (113 lines added, 33 removed). A unit that the packed kernel does not
+take (every shape but 8 short classes of 13 points; --leafkernel lists; the -DFINDRUN build) prints with big5d what it prints with big5c,
+plus the "leaf kernel:" line on standard output and in the log.
+
+WHAT WAS COMPARED (all on the test host; the expected values were fixed before the runs; the checkers and their
+outputs are not part of this package). "Test switch" = PACKANY=1 (README.md).
+
+  A. The packed kernel against the list kernel and against big5c, search builds, board [123] with 10 classes (shape 3 x 13 + 7 x 12; with the
+     test switch the packed kernel decides 7 classes of 12 points in rows of 97 points). 59 checks, 0 failed (cmpD_b1.txt):
+       40 tasks, 1/10 of the rows: hot rows 17,873,310 leaves, 3,470,576,970 hits, 170 hand-overs; cold rows 3,452,959 leaves; all rows;
+       the four pairs of row and leaf switch; hot leaves alone; the dump form: the final lines, every log line, the leaf solver line and the
+       HS counts equal those of big5c (the "chain:" line differs between the kernels, as REPORTS.txt says);
+       compare build: 21,326,269 leaves decided by both kernels, 0 differ (answers, hand-overs, counts by level, node sums);
+       1, 6 and 8 threads: equal apart from the packing node count; the kernel line and the chain line too;
+       list limit lowered to 480 (more hand-overs): lists, packed and compare build equal to big5c;
+       no test switch, and --leafkernel lists: the output of big5c line by line (hot rows, all rows, a shape with four full sets);
+       the -DFINDRUN build: the output of big5c; [102] with 9 classes: the known split (hit line, split file) and a piece with 18,779
+       hand-overs as big5c; the four refusals of --leafkernel with status 2.
+  B. The default path, no test switch: 8 classes of 13 points, leaf-file builds on [133] (a leaf there is a row of 104 points without a partner
+     set). Leaf files of planted leaves (the union of 8 disjoint Sidon 13-sets of the list: feasible by construction) and near leaves (one
+     point swapped): 15, 70, 70 and 3,010 leaves. 29 checks, 0 failed (cmpP.py): list kernel, packed kernel, compare build and the leaf-file
+     build of big5c give the same answer on every leaf; every planted leaf is found by both kernels and its printed classes are a split of
+     the leaf (checked by a separate program); on every leaf without a split hits and hand-overs are equal leaf by leaf; the compare build
+     finds 0 differing leaves; 1, 6 and 8 threads equal; with hand-overs: 94 on one file, 364 on another.
+  C. The three target builds that differ from the host build (skylake-avx512, icelake-server, graniterapids), run on the test host, against
+     the host build, line by line with the times left out. 48 checks, 0 failed (cmpT_b1.txt): [123] without the test switch; [123] with it:
+     hot rows (17.9 million leaves), cold rows, --leafkernel lists, compare build; [133] default path: 3,010 leaves packed, 70 leaves compare
+     build, 2 leaves with 109 hand-overs; the known split of [102] with its split file; the log files.
+  D. Twelve test builds with one deliberate fault each in the packed kernel or its calls: see the test report; what they
+     say about the counts is in REPORTS.txt, section 11 (a wrong unpacking of a hand-over shows in the "leaf solver:" line and in the compare
+     build, not in pairs, hits or hand-overs).
+
+NOT COVERED by A to D, and where it is covered instead:
+  - rows of 118 points (the next bit to the cost field), the lists and costs of [146], memory at 8 threads: only slices of [146]
+    and the run itself. First such slice: tasks 0 to 29, 1/960 of the cold rows,
+    list to 545: 2,161,047 leaves, 17,416,591,829 hits, 2,110 hand-overs with the compare build, big5d and big5; no leaf differs.
+  - a split found through the packed kernel in the SEARCH build: no board small enough to test has a known split of a shape the kernel takes. The
+    found path after the kernel's answer is the same call for both kernels (yes() in pair_famw_s.h) and was run through the packed branch
+    only with a fault build that answers yes wrongly: HIT line, "HIT NOT CONFIRMED by the second solve", status 4, as it must.
+  - a build without AVX-512; five full sets; the list loaders (unchanged headers); any board above [133].
+
+Checksums (sha256) of the binaries built from this folder with the lines above on the test host; a build on another host or with another compiler
+differs. A binary is one of the tested ones only if its checksum is here.
+  d39a37b68e26a534227421fa1cb065cad63001e4807fb0c0dede5fdf89d186ce  pack_192s_big5d
+  7f8deb53700f0eadb230f6491b116445153c846135439895f0c276bf633a6527  pack_192g_big5d
+  f2e5188b9b1c333cc6f45e5b228c46ef4f57b00af6b69cb2ecc2466193e98d57  pack_192s_big5d_chk
+  0c509d8137e85527a77ef7ad295fb5248b8199814ba0959bcf7a8d40eb71ea49  pack_192s_big5d_leaf
+  8658745e3d867fec2e7fd02b0a10a0ee51f9199cde2399b54c589ce1462341ca  pack_192s_big5d_leaf_chk
+  3995ebdb48147003b9061d7a2b6e748923f69e92cd8ba66b91b7c1210f62614c  pack_192g_big5d_leaf
+  adfea0ccb62ff2ccf790b9dc6e2c197d43b92aca8876040cfa4e97d43f8669ca  pack_192s_big5d_skylake-avx512
+  73bd56eca51ffe517d64468d4fbc22d9b06168dee0b0fecbc0ca7a1e511cc879  pack_192s_big5d_chk_skylake-avx512
+  66aecf3ec2b0aadbd6c7ba7e6342be17bc9ab3cea187874bd6ecc7d6837963a4  pack_192s_big5d_leaf_skylake-avx512
+  ee3285abedb6fe51d18d0db85e72ed975ebf455ef9f6d6b221eaecea9e16c74b  pack_192s_big5d_leaf_chk_skylake-avx512
+  c04a6520782912c57a6ab87b5927c898f9654e137f533647f3eb64b6982b89fb  pack_192s_big5d_icelake-server
+  d168d75ab1ad26a980f4645963688fda63690f581d7613382804ada8e57fe03c  pack_192s_big5d_chk_icelake-server
+  32cc7085070f7f8d9d12534a632dcb628b2d7215574f8a18bb6988ff692d9056  pack_192s_big5d_leaf_icelake-server
+  2b14b1b41e97030f95d3c2bfc3819866bc58081cbe3dfb28fb1435af7e707e9c  pack_192s_big5d_leaf_chk_icelake-server
+  9f1d2b5121515f9f17bd7ff878bc6be804ac994aee643e086ddc6e3eacc4c06d  pack_192s_big5d_graniterapids
+  28b0ab5561448da25b102a40ed3fc368d19bed6fcf1bb24f46618c6d64f08d20  pack_192s_big5d_chk_graniterapids
+  e1d4a98c2cdc058834377867c1b17d018f279a62a321ccd851bdde981583d371  pack_192s_big5d_leaf_graniterapids
+  be9be315af7d62a674c454a843015291f9f1ba54c9755ebc26d3159a77b64d8f  pack_192s_big5d_leaf_chk_graniterapids
+  d39a37b68e26a534227421fa1cb065cad63001e4807fb0c0dede5fdf89d186ce  pack_192s_big5d_znver4
+  f2e5188b9b1c333cc6f45e5b228c46ef4f57b00af6b69cb2ecc2466193e98d57  pack_192s_big5d_chk_znver4
+  0c509d8137e85527a77ef7ad295fb5248b8199814ba0959bcf7a8d40eb71ea49  pack_192s_big5d_leaf_znver4
+  8658745e3d867fec2e7fd02b0a10a0ee51f9199cde2399b54c589ce1462341ca  pack_192s_big5d_leaf_chk_znver4

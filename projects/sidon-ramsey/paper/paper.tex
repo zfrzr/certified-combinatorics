@@ -1,0 +1,1258 @@
+% Uses e-jc.sty (unmodified, from https://www.combinatorics.org/files/e-jc.sty).
+% Commands and checksums for every computation in this paper are in ../REPRODUCIBILITY.md.
+\documentclass[12pt]{article}
+\def\cleverefoptions{capitalise,nameinlink}
+\usepackage[amsmath,cleveref]{e-jc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf]{caption}
+
+% Preprint: no dateline, no copyright line and a plain page-number footer.
+\makeatletter
+\def\the@dateline{}
+\renewcommand{\ps@plain}{\renewcommand{\@oddfoot}{\hfil\footrm\thepage\hfil}\renewcommand{\@evenfoot}{\@oddfoot}}
+\pagestyle{plain}
+\makeatother
+% MSC2020: 11B13 additive bases incl. Sidon sets; 05D10 Ramsey theory; 05B10 difference sets;
+% 68R05 combinatorics in computer science.
+\MSC{11B13, 05D10, 05B10, 68R05}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SR}{\operatorname{SR}}
+\newcommand{\iv}[1]{[#1]}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\mask}{\mu}
+\newcommand{\refl}{\rho}
+\newcommand{\Live}{\mathcal{L}}
+\newcommand{\Full}{\mathcal{S}}
+\newcommand{\Min}{\mathrm{Min}}
+\newcommand{\Max}{\mathrm{Max}}
+\newcommand{\rec}[1]{\textsf{#1}}
+\newcommand{\tb}[1]{{\bfseries\boldmath #1}}
+\newcommand{\proc}[1]{\textup{\textsc{#1}}}
+\setlength{\emergencystretch}{2em}
+
+% ---------------------------------------------------------------------------------------------
+% Computed values for [103] (from the trace MANIFEST and the merged check).
+\newcommand{\cBytes}{$59{,}193{,}540$}          % certificate size in bytes (about 57 MB, 20 files)
+\newcommand{\cTasks}{$42{,}761$}             % total tasks (trace MANIFEST)
+\newcommand{\cNodes}{$25{,}900{,}893$}          % total packing nodes (about 25.9 million)
+\newcommand{\cLeaves}{$30{,}083{,}133{,}082$} % total leaves (trace MANIFEST)
+\newcommand{\cRows}{%                       % per profile: profile & sizes & tasks & nodes & leaves
+$(5)$ & $8\times12+7$ & $1{,}645$ & $1{,}237{,}453$ & $0$\\
+$(4,1)$ & $7\times12+11+8$ & $3{,}101$ & $9{,}229{,}629$ & $0$\\
+$(3,2)$ & $7\times12+10+9$ & $3{,}101$ & $9{,}229{,}629$ & $0$\\
+$(3,1,1)$ & $6\times12+11+11+9$ & $5{,}333$ & $2{,}657{,}151$ & $27{,}995$\\
+$(2,2,1)$ & $6\times12+11+10+10$ & $5{,}333$ & $2{,}657{,}151$ & $27{,}995$\\
+$(2,1,1,1)$ & $5\times12+3\times11+10$ & $9{,}128$ & $332{,}127$ & $445{,}738{,}836$\\
+$(1,1,1,1,1)$ & $4\times12+5\times11$ & $15{,}120$ & $557{,}753$ & $29{,}637{,}338{,}256$\\}
+\newcommand{\cCheckCPU}{$2{,}000$}       % checker CPU-hours for [103] (sum over all parts + merge)
+\newcommand{\cSearchCPU}{$810$}      % total search CPU-hours for k=9
+% ---------------------------------------------------------------------------------------------
+
+\title{The Sidon--Ramsey numbers \texorpdfstring{$\SR(9)$}{SR(9)}, \texorpdfstring{$\SR(10)$}{SR(10)} and \texorpdfstring{$\SR(11)$}{SR(11)}}
+\author{Zachary Frazier}
+\authortext{}{Independent Researcher, Seattle, WA, USA
+  (\email{zach@zacharyfrazier.org}; ORCID \href{https://orcid.org/0009-0007-7212-9769}{0009-0007-7212-9769}).}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A Sidon set is a set of integers whose pairwise differences are all distinct. Up to translation it is a
+Golomb ruler. The Sidon--Ramsey number $\SR(k)$ is the least $n$ such that $\{1,\dots,n\}$ cannot be
+partitioned into $k$ Sidon sets. We get lower bounds by exhibiting partitions and upper bounds by an
+exhaustive computer search, made feasible by pruning rules. When the search is small enough, it writes a
+certificate that an independent checker verifies.
+
+Rold\'an-Pensado, Raggi and Garibay recently showed $103\le\SR(9)\le109$, $119\le\SR(10)\le132$ and
+$134\le\SR(11)\le158$. Stevens and Yang have announced $\SR(8)=83$, and Yang has announced
+$\SR(9)=103$, using searches that produce no certificate. None of these results has been refereed yet.
+We give a certified proof that $\SR(9)=103$. The checker shares no code with the search, and we prove
+that if it accepts the certificate, the result holds. We also prove $\SR(10)=122$, using a new partition
+of $\{1,\dots,121\}$ and a search based on a cost-ordered rule due to Stevens. That search writes no
+certificate. A weaker bound of $\SR(10)\le125$ is certified. In the same way we prove $\SR(11)=146$, with a
+new partition of $\{1,\dots,145\}$ and a search that writes no certificate. The partitions, the basic
+checking algorithm and the search rules are verified in Lean~4.
+\end{abstract}
+
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+A \emph{Sidon set} is a set of integers in which the positive differences $b-a$ ($a<b$) of its elements
+are all distinct (equivalently, the sums of any two, not necessarily distinct, elements are distinct).
+Asymptotically, a Sidon subset of $\{1,\dots,n\}$ has at most $(1+o(1))\sqrt n$
+elements~\cite{ErdosTuran1941}, so a partition of $\{1,\dots,n\}$ into $k$ Sidon sets is impossible once
+$n\ge(1+o(1))k^2$. The Sidon--Ramsey number $\SR(k)$ asks for the exact threshold for each $k$.
+Write $\iv n=\{1,\dots,n\}$. A \emph{$k$-split} of $\iv n$ is a partition of $\iv n$ into at most $k$
+Sidon sets, which we call its \emph{classes}. Allowing fewer than $k$ classes changes nothing for
+$n\ge k$: a point can be moved from a class with two or more points into a new class of its own, and
+both classes stay Sidon.
+
+\begin{definition}
+For $k\ge1$, $\SR(k)$ is the least positive integer $n$ such that $\iv n$ has no $k$-split.
+\end{definition}
+
+A $k$-split of $\iv{n+1}$ restricts to a $k$-split of $\iv n$, because a subset of a Sidon set is
+Sidon. Hence
+\begin{equation}\label{eq:monotone}
+  \iv{N}\text{ has a $k$-split}\implies \SR(k)\ge N+1,\qquad
+  \iv{N}\text{ has no $k$-split}\implies \SR(k)\le N .
+\end{equation}
+
+Espinosa-Garc\'ia, Montejano, Rold\'an-Pensado and Su\'arez~\cite{EMRS2024} proved that
+$k^2-O(k^{1.525})\le\SR(k)\le k^2+1.996\,k^{3/2}+O(k)$. \Cref{tab:history} lists the exact values and
+bounds for $k\ge6$. The upper bounds of Rold\'an-Pensado, Raggi and Garibay~\cite{RRG2026} combine slack
+counting, an enumeration of rigid sets and integer weights from linear programs, all checked in exact
+arithmetic. Their lower bound $\SR(9)\ge103$ comes from the partition of $\iv{102}$ reproduced in
+\cref{app:split102}. Stevens~\cite{Stevens2026} records that M.~Rakhmanov obtained $\SR(8)=83$
+independently. Yang~\cite{Yang2026} prints the source code of his search in the paper. The computation is
+not formalised and writes no certificate. Our proofs use none of the results announced since~\cite{RRG2026}.
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r@{\hspace{6pt}}r@{}c@{}l@{\hspace{8pt}}ll>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+$k$ & \multicolumn{3}{c}{result} & reference & year & method\\
+\midrule
+$\le5$ & & \multicolumn{2}{l}{exact values} & Liang et al.~\cite{LLXX2013} & 2013 & exhaustive search\\
+\midrule
+$6$ &  & $\SR(6)$ & ${}=51$ & Espinosa-Garc\'ia, Pellicer~\cite{EP2026} & 2026 & exhaustive search\\
+\midrule
+$7$ &  & $\SR(7)$ & ${}=66$ & Espinosa-Garc\'ia, Pellicer~\cite{EP2026} & 2026 & exhaustive search\\
+\midrule
+$8$ &  & $\SR(8)$ & ${}\le86$ & Espinosa-Garc\'ia, Pellicer~\cite{EP2026} & 2026 & search\\
+ & $82\le{}$ & $\SR(8)$ & ${}\le86$ & Rold\'an-Pensado et al.~\cite{RRG2026}$^*$ & 2026 & partition, LP-weighted counting\\
+ &  & $\SR(8)$ & ${}=83$ & Stevens~\cite{Stevens2026}$^*$ & 2026 & uncertified search\\
+ &  & $\SR(8)$ & ${}=83$ & Yang~\cite{Yang2026}$^*$ & 2026 & uncertified search\\
+\midrule
+$9$ &  & $\SR(9)$ & ${}\le111$ & Espinosa-Garc\'ia, Pellicer~\cite{EP2026} & 2026 & search\\
+ & $103\le{}$ & $\SR(9)$ & ${}\le109$ & Rold\'an-Pensado et al.~\cite{RRG2026}$^*$ & 2026 & partition, LP-weighted counting\\
+ &  & $\SR(9)$ & ${}\le108$ & Shmalo~\cite{Shmalo2026}$^*$ & 2026 & no split of $\iv{108}$ into $12$-sets\\
+ &  & $\SR(9)$ & ${}=103$ & Yang~\cite{Yang2026}$^*$ & 2026 & uncertified search\\
+ &  & \tb{$\SR(9)$} & \tb{${}=103$} & \tb{this paper$^*$} & \tb{2026} & \tb{search, checked certificate}\\
+\midrule
+$10$ & $119\le{}$ & $\SR(10)$ & ${}\le132$ & Rold\'an-Pensado et al.~\cite{RRG2026}$^*$ & 2026 & partition, LP-weighted counting\\
+ &  & \tb{$\SR(10)$} & \tb{${}\le125$} & \tb{this paper$^*$} & \tb{2026} & \tb{search, checked certificate}\\
+ &  & \tb{$\SR(10)$} & \tb{${}=122$} & \tb{this paper$^*$} & \tb{2026} & \tb{new partition, uncertified search}\\
+\midrule
+$11$ & $134\le{}$ & $\SR(11)$ & ${}\le158$ & Rold\'an-Pensado et al.~\cite{RRG2026}$^*$ & 2026 & partition, LP-weighted counting\\
+ &  & \tb{$\SR(11)$} & \tb{${}=146$} & \tb{this paper$^*$} & \tb{2026} & \tb{new partition, uncertified search}\\
+\bottomrule
+\end{tabular}
+\caption{Values and bounds of $\SR(k)$, by $k$ and year. Rows in bold are the results of this paper. $^*$: not refereed.}
+\label{tab:history}
+\end{table}
+
+\begin{theorem}\label{thm:main}
+$\SR(9)=103$.
+\end{theorem}
+
+\begin{theorem}\label{thm:ten}
+$\SR(10)=122$.
+\end{theorem}
+
+\begin{theorem}\label{thm:eleven}
+$\SR(11)=146$.
+\end{theorem}
+
+The lower bound in \cref{thm:main} is the partition of~\cite{RRG2026}. The partition of $\iv{121}$ that
+gives the lower bound in \cref{thm:ten} is new (\cref{app:split121}). The upper bound in \cref{thm:main}
+and the bound $\SR(10)\le125$ are proved by a search that writes a certificate, which an independent
+program verifies. We prove that its acceptance implies the bound. The upper bound in \cref{thm:ten} is
+proved by a search for $\iv{122}$ with faster leaf rules that writes no certificate, so it also rests on
+the correctness of the search program. \Cref{thm:eleven} rests on a new partition of $\iv{145}$ and a
+search that likewise writes no certificate.
+
+The search rests on a counting argument. For $86\le n\le106$ the largest Sidon subset of $\iv n$ has $12$
+elements (\cref{sec:prelim}). Nine such sets hold at most $108$ points, so in a partition of $\iv{103}$
+into nine Sidon sets at least four classes have exactly $12$ elements. Each of them is a translate of a
+$12$-mark Golomb ruler, and $\iv{103}$ contains only $79{,}808$ such translates. The search therefore
+chooses these classes first, as whole sets, and only then asks whether the remaining points can be split
+into the smaller classes. This approach follows Rold\'an-Pensado, Raggi and
+Garibay~\cite[Sections~2.3, 4 and~5.5]{RRG2026}.
+
+\Cref{sec:prelim} collects facts about Golomb rulers. \Cref{sec:reduction} describes the search, its
+pruning rules and its certificate. The exact rules, and the proofs that they never discard a partition,
+are in \cref{app:rules}. \Cref{sec:heuristic} gives a heuristic count of splits that predicts each
+known value. \Cref{sec:results} reports the computations for nine, ten and eleven classes and the
+formal verification in Lean~4.
+
+%======================================================================
+\section{Preliminaries}\label{sec:prelim}
+%======================================================================
+
+A \emph{Golomb ruler} with $r\ge1$ marks is a Sidon set of $r$ nonnegative integers whose least element is
+$0$. Its \emph{length} is its largest element, and $G(r)$ is the least length of an $r$-mark Golomb
+ruler. For a finite nonempty set $A\subset\mathbb Z$, write $\spn A=\max A-\min A$.
+
+Translation preserves differences, so an $r$-mark ruler of length $\ell\le n-1$ can be placed at any of
+$n-\ell$ positions in $\iv n$, and every $r$-element Sidon subset of $\iv n$ arises this way. In
+particular, every $r$-element Sidon set has span at least $G(r)$, and $\iv n$ contains one if and only if
+$G(r)\le n-1$.
+
+The values of $G(r)$ below are classical. Dimitromanolakis~\cite[Tables~2.1--2.2 and
+Section~2.5]{Dimitromanolakis2002} gives their history and the optimal rulers. Robinson~\cite{Robinson1979}
+determined $G(12)=85$ and $G(13)=106$, Shearer~\cite{Shearer1990} determined $G(14)=127$ (and $G(15)$,
+$G(16)$), and the code of~\cite{RRG2026} recomputes them for $r\le16$.
+\begin{center}
+\begin{tabular}{l*{14}{c}}
+\toprule
+$r$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14\\
+$G(r)$ & 0 & 1 & 3 & 6 & 11 & 17 & 25 & 34 & 44 & 55 & 72 & 85 & 106 & 127\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+So the largest Sidon subset of $\iv n$ has $12$ elements for $86\le n\le106$ and $13$ elements for
+$107\le n\le127$. This explains the method, but the certified proofs do not rely on the table. The
+checker finds the largest size, and every Sidon set it needs, by its own search
+(\cref{sec:rulers,sec:cert}). It finds size $12$ for $n=103$ and $13$ for $125\le n\le127$. Our
+enumerator, which uses no value of $G$, also confirms $G(12)=85$ and $G(13)=106$, and the checker's run
+for $n=127$ confirms $G(14)\ge127$.
+
+%======================================================================
+\section{The search}\label{sec:reduction}
+%======================================================================
+
+Fix $k$, the number of classes, and $n$, and let $M$ be the largest size of a Sidon subset of $\iv n$.
+If $kM<n$ then $\iv n$ has no $k$-split. Otherwise the search decides whether $\iv n$ has a $k$-split.
+This section describes it in outline. \Cref{app:rules} states every rule exactly and proves that none
+of them discards a partition.
+
+\subsection{Full classes and profiles}\label{sec:overview-profiles}
+
+Each class of a $k$-split has at most $M$ elements, so the amounts by which the classes fall short of
+$M$ add up to the \emph{slack} $kM-n$. For $n=103$ and $k=9$ we have $M=12$ and slack $5$. We call the
+classes of size $M$ \emph{full} and the others \emph{short}. The shortfalls of the short classes form a
+partition of the slack, which we call the \emph{profile} of the split. For slack $5$ there are seven profiles, from
+$(5)$ (one class of $7$ points and eight full classes) to $(1,1,1,1,1)$ (five classes of $11$ points and
+four full classes). The search treats each profile separately, and in each it knows how many full
+classes there are and the sizes of the short ones.
+
+The full classes are rigid. A Sidon $M$-subset of $\iv n$ is a translate of an $M$-mark Golomb ruler of
+length at most $n-1$, and there are few of these: for $n=103$, $36{,}110$ rulers with $79{,}808$
+placements in $\iv{103}$ (\cref{tab:rulers}). They are listed by a backtracking search that places marks
+from left to right and skips any mark that would repeat a difference. It uses no tabulated value of $G$.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l*{7}{r}}
+\toprule
+length & 85 & 90 & 91 & 92 & 93 & 94 & 95\\
+rulers & 2 & 2 & 10 & 18 & 46 & 82 & 214\\
+\midrule
+length & 96 & 97 & 98 & 99 & 100 & 101 & 102\\
+rulers & $416$ & $744$ & $1{,}518$ & $2{,}996$ & $4{,}974$ & $9{,}558$ & $15{,}530$\\
+\bottomrule
+\end{tabular}
+\caption{The number $c_\ell$ of $12$-mark Golomb rulers of length $\ell\le102$ (both reflections
+counted). There are none of length $86$--$89$. In total there are $36{,}110$ such rulers, with
+$\sum_\ell c_\ell\,(103-\ell)=79{,}808$ placements in $\iv{103}$.}
+\label{tab:rulers}
+\end{table}
+
+\subsection{Choosing the full classes}\label{sec:overview-tree}
+
+The search chooses the full classes one at a time from the list of Sidon $M$-subsets of $\iv n$, each
+disjoint from those already chosen. A partition does not order its classes, so to meet each partition
+only once the full classes are chosen in increasing order of span, with ties broken by a fixed order of
+the sets. Once all full classes are chosen, what is left is a \emph{leaf}: a set of uncovered points,
+which must be split into Sidon sets of the short sizes.
+
+Most branches are cut by one observation about disjoint sets, shown in \cref{fig:spans}. Suppose $N$
+more full classes are to be chosen. They are disjoint, so their minima are $N$ different points and
+their maxima are $N$ different points. Their total span is the sum of their maxima minus the sum of
+their minima, so it is at most the sum of the $N$ largest maxima minus the sum of the $N$ smallest
+minima among the sets still available. It is also at least the sum of the $N$ shortest spans available
+at $N$ different minima. If the lower bound exceeds the upper bound, the branch is cut. Since the
+classes are chosen in increasing order of span, the next one has at most an $N$-th of the total span,
+which limits the choices at every step.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.11cm,y=0.5cm]
+\draw[->] (0,0) -- (106,0) node[right] {$\iv n$};
+\foreach \x in {1,103} \draw (\x,0.15) -- (\x,-0.15) node[below] {\small $\x$};
+\draw[very thick] (6,1) -- (78,1);  \fill (6,1) circle (2pt); \fill (78,1) circle (2pt);
+\draw[very thick] (14,2) -- (95,2); \fill (14,2) circle (2pt); \fill (95,2) circle (2pt);
+\draw[very thick] (21,3) -- (101,3);\fill (21,3) circle (2pt); \fill (101,3) circle (2pt);
+\foreach \y/\l in {6/y_1,14/y_2,21/y_3} \draw[dashed,gray] (\y,0) -- (\y,3.4) node[above,black] {\small $\l$};
+\foreach \z/\l in {78/z_1,95/z_2,101/z_3} \draw[dashed,gray] (\z,0) -- (\z,3.4) node[above,black] {\small $\l$};
+\end{tikzpicture}
+\caption{Three disjoint full classes, drawn from minimum to maximum. Their minima $y_1,y_2,y_3$ are
+distinct points, and so are their maxima $z_1,z_2,z_3$, so their total span
+$(z_1+z_2+z_3)-(y_1+y_2+y_3)$ is at most the sum of the three largest available maxima minus the sum of
+the three smallest available minima.}
+\label{fig:spans}
+\end{figure}
+
+The same idea gives the other rules. There must be at least $N$ sets available, with at least $N$
+different minima and $N$ different maxima. A point that no available set covers must go into a short
+class, so if there are more such points than the short classes hold, the branch is cut. Joining the
+minimum of each available set to its maximum gives a bipartite graph in which the $N$ classes to be
+chosen are $N$ edges with no common endpoint. If fewer than $N$ points touch every edge, the branch is
+cut. In the last two or three levels the search lists the remaining full classes directly, with the
+same bounds, instead of one level at a time. Finally, the reflection $x\mapsto n+1-x$ maps splits to
+splits, so the search keeps only one of each pair of mirror-image first classes, which halves the work.
+
+\subsection{Leaves}\label{sec:overview-leaves}
+
+At a leaf of $\iv{103}$ between $7$ and $55$ points are left. The search lists the Sidon subsets of these
+points of the sizes still needed and looks for a partition among them, always covering next the point
+that lies in the fewest candidate sets. When every short class has at least two points, a faster
+procedure picks the class of smallest span first and bounds its span by the minima and maxima of the
+remaining points, as in \cref{fig:spans}. Stevens~\cite{Stevens2026} uses the same ordering argument with
+weights in place of spans. For $\iv{125}$ the search also gives each point a weight that grows towards
+the ends of $\iv n$: the short classes must carry a certain least weight, and leaves without enough
+weight left are refuted.
+
+\subsection{Certificates}\label{sec:overview-cert}
+
+For the certified results the proof does not rely on the search program. The search writes a
+\emph{certificate}, one record for each node of the search tree at which it stops or branches, stating
+which rule cuts the node, that the leaf has no solution, or which children it has. A separate
+\emph{checker} of about $1{,}000$ lines reads the certificate, computes the Sidon sets and rulers it needs
+by its own search, verifies every record and decides every leaf itself. It shares no code with the
+search, uses no tabulated value of $G$ and no floating point. A certificate is divided by profile and by
+first full class, so its parts can be checked separately and the results merged (\cref{app:parts}).
+
+\begin{proposition}\label[proposition]{thm:checker}
+Let $1\le n\le127$ and $1\le k\le16$. If the checker accepts a certificate for $n$ and $k$, then $\iv n$
+has no $k$-split.
+\end{proposition}
+
+The proof is in \cref{app:rules}. It rests on the soundness of each rule, on the checker implementing
+them as stated, and on the compiler, operating system and hardware. It does not rest on the search
+program, on the values of $G$, or on any table computed by another program.
+
+%======================================================================
+\section{A heuristic count of splits}\label{sec:heuristic}
+%======================================================================
+
+
+The following estimate is used in no proof. Fix $n$, sizes $s_1,\dots,s_k$ with sum $n$, and the costs
+$w$ of \cref{app:cost}, and let $W=w(\iv n)$. For a size $s$ and a cost $c$ let $\varphi_s(c)$ be the proportion
+of Sidon sets among the $s$-subsets of $\iv n$ of cost $c$. If, given its size and cost, a class of a
+uniformly random partition of $\iv n$ into classes of sizes $s_1,\dots,s_k$ were Sidon independently
+of the other classes, the expected number of $k$-splits with these class sizes would be
+\[
+  E(s_1,\dots,s_k)=P(s_1,\dots,s_k)\,\mathbb E\Bigl[\prod_{i=1}^k\varphi_{s_i}(C_i)\Bigr],
+\]
+where $P$ is the number of such partitions and $C_1,\dots,C_k$ are the costs of their classes, which
+always sum to $W$. We evaluate the expectation by treating the $C_i$ as normal variables conditioned on
+their sum, with the counts of Sidon sets by cost taken exactly for the largest sizes and by an unbiased
+sampling count otherwise. Nothing is fitted. For $k=7$ the estimate gives $5{,}088$ splits of $\iv{64}$
+with sizes $10+6\times9$ and $12.3$ of $\iv{65}$ with sizes $2\times10+5\times9$, against $5{,}942$ and $12$
+found by complete searches of these two shapes. The $12$ splits of $\iv{65}$ are $6$ up to reflection.
+Espinosa-Garc\'ia and Pellicer~\cite[Section~4]{EP2026} list five of them and conjecture that these five
+and their reflections are all the $7$-splits of $\iv{65}$ with sizes $2\times10+5\times9$. The partition of $\iv{65}$ in \cref{tab:split65} is neither one of their five nor a reflection of one.
+Its two $10$-element classes have spans $62$ and $63$, whereas each of their five partitions has a
+$10$-element class of span $55$. So the conjecture is false.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cll}
+\toprule
+class & elements & size\\
+\midrule
+1 & $1, 5, 13, 23, 26, 28, 37, 56, 57, 63$ & 10\\
+2 & $2, 20, 21, 24, 33, 44, 50, 58, 60, 65$ & 10\\
+3 & $3, 4, 27, 30, 32, 39, 43, 49, 64$ & 9\\
+4 & $6, 15, 16, 22, 36, 40, 48, 51, 53$ & 9\\
+5 & $7, 14, 19, 25, 29, 38, 52, 54, 55$ & 9\\
+6 & $8, 11, 17, 34, 41, 45, 46, 59, 61$ & 9\\
+7 & $9, 10, 12, 18, 31, 35, 42, 47, 62$ & 9\\
+\bottomrule
+\end{tabular}
+\caption{A partition of $\iv{65}$ into seven Sidon sets that is not among those listed by Espinosa-Garc\'ia
+and Pellicer~\cite[Section~4]{EP2026}.}
+\label{tab:split65}
+\end{table}
+
+Summed over all sizes, the estimate is larger than $1$ on the last interval that has a $k$-split and
+smaller than $1$ on the first that has none, for every known value except $k=6$ (\cref{fig:heuristic}).
+For $k=6$ it is one step early: it gives $86$ for $\iv{49}$ but only $0.15$ for $\iv{50}$, which has a $6$-split.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.32cm,y=0.54cm,every node/.style={font=\scriptsize},
+  yes/.style={circle,draw,fill=black,inner sep=1.5pt},no/.style={circle,draw,fill=white,inner sep=1.5pt},
+  guess/.style={rectangle,draw,fill=black!30,inner sep=2pt}]
+\fill[black!5] (4.45,-6) rectangle (14.65,0);
+\draw (4.45,-6) rectangle (14.65,6);
+\fill[black!22] (12.64,4.77) -- (13.00,1.90) -- (13.36,-1.00) -- (13.36,-4.96) -- (13.00,-1.10) -- (12.64,1.72) -- cycle;
+\fill[black!22] (13.64,5.00) -- (14.00,1.15) -- (14.36,-2.30) -- (14.36,-4.80) -- (14.00,-0.77) -- (13.64,3.04) -- cycle;
+\draw[thick] (4.45,0) -- (14.65,0);
+\draw[black!40] (11.5,-6) -- (11.5,6);
+\node[above] at (8,6) {$\SR(k)$ known};
+\node[above] at (13.05,6) {predicted};
+\foreach \e in {-4,-2,2,4} \draw (4.45,\e) -- ++(-2pt,0) node[left] {$10^{\e}$};
+\draw (4.45,0) -- ++(-2pt,0) node[left] {$1$};
+\foreach \k in {5,...,14} \node[below] at (\k,-6) {$\k$};
+\node[below] at (9.55,-6.75) {\small $k$};
+\node[rotate=90] at (3.45,0) {\small estimated number of $k$-splits of $\iv n$};
+\draw (4.84,2.61) node[yes,label=above:$35$] {} -- (5.16,-0.35) node[no,label=below:$36$] {};
+\draw (5.68,1.93) node[yes,label=above:$49$] {} -- (6,-0.82) node[yes,label=right:$50$] {} -- (6.32,-4.00) node[no,label=below:$51$] {};
+\draw (6.84,1.11) node[yes,label=above:$65$] {} -- (7.16,-1.70) node[no,label=below:$66$] {};
+\draw (7.84,0.54) node[yes,label=above:$82$] {} -- (8.16,-2.80) node[no,label=below:$83$] {};
+\draw (8.84,0.45) node[yes,label=above:$102$] {} -- (9.16,-2.23) node[no,label=below:$103$] {};
+\draw (9.84,2.34) node[yes,label=above:$121$] {} -- (10.16,-1.01) node[no,label=below:$122$] {};
+\draw (10.84,0.77) node[yes,label=above:$145$] {} -- (11.16,-1.82) node[no,label=below:$146$] {};
+\draw (11.84,2.35) -- (12.16,-0.96); \node[guess,label=above:$167$] at (11.84,2.35) {}; \node[guess,label=below:$168$] at (12.16,-0.96) {};
+\draw[dashed] (12.64,1.72) -- (12.64,4.77); \node[guess] at (12.64,1.72) {}; \node[guess] at (12.64,4.77) {};
+\draw[dashed] (13.00,-1.10) -- (13.00,1.90); \node[guess] at (13.00,-1.10) {}; \node[guess] at (13.00,1.90) {};
+\draw[dashed] (13.36,-4.96) -- (13.36,-1.00); \node[guess] at (13.36,-4.96) {}; \node[guess] at (13.36,-1.00) {};
+\node[above=2pt] at (12.82,4.77) {$191$--$192$}; \node[below=2pt] at (13.18,-4.96) {$192$--$193$};
+\draw[dashed] (13.64,3.04) -- (13.64,5.00); \node[guess] at (13.64,3.04) {}; \node[guess] at (13.64,5.00) {};
+\draw[dashed] (14.00,-0.77) -- (14.00,1.15); \node[guess] at (14.00,-0.77) {}; \node[guess] at (14.00,1.15) {};
+\draw[dashed] (14.36,-4.80) -- (14.36,-2.30); \node[guess] at (14.36,-4.80) {}; \node[guess] at (14.36,-2.30) {};
+\node[above=2pt] at (13.82,5.00) {$217$--$218$}; \node[below=2pt] at (14.18,-4.80) {$218$--$219$};
+\end{tikzpicture}
+\caption{The estimated number of $k$-splits of $\iv n$, summed over all class sizes, on a logarithmic scale. The
+labels are the values of $n$. Filled dots: $\iv n$ has a $k$-split. Open dots: it has none. For $k\le11$ the last two dots are
+$n=\SR(k)-1$ and $n=\SR(k)$, and for $k=6$ we also show $n=49$. Gray squares: the answer is not known. For $k=13$ and $k=14$ the squares are at
+$n=191,192,193$ and $n=217,218,219$. The bottom square of each dashed line leaves out the largest class size and the top one extrapolates its
+share. The shaded region covers the range between them, and neither edge is a bound. Its labels are the candidates for
+$\SR(k)-1$ (above) and $\SR(k)$ (below). The predictions for $k\ge12$ are guesses, not bounds.}
+\label{fig:heuristic}
+\end{figure}
+
+For $k=11$ the estimate gives about $1{,}900$ splits of $\iv{144}$, $5.9$ of $\iv{145}$ and $0.015$ of
+$\iv{146}$. We made it before any split of $\iv{141}$ or larger was known. It predicted $\SR(11)=146$,
+which \cref{thm:eleven} confirms, and it is the reason we focused the search for $k=11$ on $\iv{145}$
+and $\iv{146}$.
+
+For $k=12$ the estimate is about $220$ for $\iv{167}$ and $0.11$ for $\iv{168}$, which suggests
+$\SR(12)=168$. For $k=13$ and $k=14$ the largest class size is too rare to sample, so we can only
+bracket its share (\cref{fig:heuristic}). That suggests $\SR(13)$ is $192$ or $193$ and $\SR(14)$ is $218$ or $219$, with
+less confidence. The fit behind these ranges can be tested where the exact estimate is known. With the largest size
+counted exactly it is within a factor of $1.5$ for $k=10$ and $11$, but about $80$ times too low for $k=12$,
+and the extrapolated upper edge is $8$ to $40$ times too high there. Errors of this size leave the
+two candidates for $\SR(13)$ and $\SR(14)$ unchanged. From $k=15$ on the estimate needs exact counts of the largest Sidon sets.
+These are guesses, not bounds.
+
+%======================================================================
+\section{Computational results}\label{sec:results}
+%======================================================================
+
+\subsection{\texorpdfstring{$\SR(9)$}{SR(9)}}\label{sec:nine}
+
+The computations ran on a desktop computer with a $16$-core AMD Ryzen~9 processor and on cloud
+machines. All searches for $k=9$, including writing the certificates, took about \cSearchCPU\
+CPU-hours. For $n=103$ and $k=9$ the search wrote a certificate of \cBytes\ bytes, in $20$ files, and
+\cref{tab:103} shows it by profile. Most of the work lies in the leaves of the profiles with many short
+classes: the profile $(1,1,1,1,1)$ alone has almost $3\times10^{10}$ leaves.
+
+The checker, using \ref{it:table} for the sizes $11$ (with $L=102$) and $10$ (with $L=86$), finds
+that the largest Sidon subset of $\iv{103}$ has $12$ elements, finds the $79{,}808$ Sidon $12$-subsets
+counted in \cref{tab:rulers}, and builds its own tables of all $50{,}622{,}058$ $11$-mark rulers of
+length at most $102$ and all $25{,}969{,}484$ $10$-mark rulers of length at most $86$. It accepts the
+certificate: it decides all \cLeaves\ leaves itself, verifies every root, and finds every one of the
+\cTasks\ tasks covered. The check was divided into parts, the heaviest tasks into sub-ranges of their
+leaves, and the results were merged by a final run of the checker (\cref{app:parts}). It took about
+\cCheckCPU\ CPU-hours.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrr}
+\toprule
+profile & class sizes & tasks & nodes & leaves\\
+\midrule
+\cRows
+\midrule
+total       &                           & \cTasks & \cNodes & \cLeaves\\
+\bottomrule
+\end{tabular}
+\caption{The certificate for $\iv{103}$, $k=9$, by profile. Tasks: children of the root. Nodes:
+nodes of the packing tree visited by the search, not counting those inside \rec{clique} and \rec{enum}
+records. Leaves: leaves of the packing tree in the certificate, each decided by the checker. Profiles
+with the same number of full classes and the same $\sum_jT_j$ have the same tree (rule P4 uses only
+$\sum_jT_j$), but their leaves are decided for different class sizes.}
+\label{tab:103}
+\end{table}
+
+\begin{proof}[Proof of \cref{thm:main}]
+The partition of $\iv{102}$ in \cref{app:split102} and~\eqref{eq:monotone} give $\SR(9)\ge103$. The
+final run of the checker accepts the certificate for $n=103$, $k=9$, together with the done records
+written by the runs of the checker on the parts of the same certificate files. By \cref{thm:checker} and \cref{app:parts},
+$\iv{103}$ has no $9$-split, and~\eqref{eq:monotone} gives $\SR(9)\le103$.
+\end{proof}
+
+The search program's own leaf procedure also found no $9$-split of $\iv{103}$. In addition, a
+certificate for $\iv{104}$ ($44{,}494$ tasks, $16{,}197{,}203{,}200$ leaves), checked in a single run by
+a version of the checker without \cref{lem:sf}, was accepted after about $340$ CPU-hours. By
+\eqref{eq:monotone} this also follows from the result for $\iv{103}$.
+
+
+Since the outcome of the search is negative, we tested both programs on instances with known
+answers. We tested the checker against a brute-force search on certificates for $k=2,3,4$ and every
+$n\le\SR(k)$, and on $36$ single profiles, $28$ of them feasible, with and without the tables of
+\ref{it:table}. It accepts the certificates for $\iv{36}$, $\iv{51}$ and $\iv{66}$ ($k=5,6,7$) and
+rejects those for $\iv{35}$, $\iv{50}$ and $\iv{65}$, each at a leaf that has a solution. For
+$\iv{65}$ this holds with every leaf procedure and table option. For $\iv{102}$ we took the task that
+contains the reflected split of \cref{app:split102} and let the checker decide only the leaf of that
+split, and it rejects the task. It also rejects all $101$ corrupted certificates that we produced, run with one and with three threads. They are of ten
+kinds: a child dropped or added, a wrong vertex cover, a wrong record kind, a leaf replaced by a
+pruning record, a wrong leaf count or hash, truncation, and a missing or misnumbered task. These tests
+give the same answers when \cref{lem:sf} is used for every leaf with at least two classes, and when
+the tables of \ref{it:table} are cut at small lengths. The search program itself reproduces
+$\SR(k)$ for $k\le4$ against brute force. Finally, a second enumerator of Sidon sets, written
+separately, gives the same Sidon $12$-subsets of $\iv{105}$ and the same numbers of $11$-mark rulers of
+each length up to $104$ as the enumerator used by the search, and finds no $13$-element Sidon subset of
+$\iv{104}$.
+
+\subsection{\texorpdfstring{$\SR(10)$}{SR(10)}}\label{sec:ten}
+
+For $k=10$ and $120\le n\le127$ the largest Sidon subset of $\iv n$ has $M=13$ elements, and the
+slack is $130-n$. The partition of $\iv{121}$ in \cref{app:split121} was found by the search of
+\cref{sec:124} for $n=121$ and the profile with one $13$-element class, run as a search for a partition
+that stops at the first one found and takes the tasks in decreasing order of an estimate of the number of
+partitions they contain. The estimate sums, over the final steps of a task, the proportion of Sidon sets
+among the sets of $\iv{121}$ with the size and cost of the remaining set. Each class of the partition is a
+Sidon set, as one checks from the differences, and together they partition $\iv{121}$.
+
+For $n=125$ the slack is $5$, and there are seven profiles, as for $\iv{103}$ and $k=9$. The search
+wrote a certificate for $\iv{125}$, and the checker accepts it: using \ref{it:table} for the sizes
+$12$ with $L=118$ and $11$ with $L=104$, it finds $305{,}430$ Sidon $13$-subsets of $\iv{125}$, builds its
+own tables of all $41{,}043{,}764$ $12$-mark rulers of length at most $118$ and all $93{,}321{,}496$ $11$-mark
+rulers of length at most $104$, finds the $410$ light $12$-sets of \cref{lem:floor} (with $c=140$), decides
+all $652{,}940{,}835{,}567$ leaves and finds all $132{,}248$ tasks covered. The check was divided into $260$
+parts and merged by one run (\cref{app:parts}). Earlier, $\iv{126}$ (slack $4$) was checked and merged in
+one run in the same way, and $\iv{127}$ (slack $3$, whose $63$\,GB certificate exceeded the memory of a
+single merge) was merged in two runs covering all three profiles, both without \cref{lem:floor}. These
+results also follow from the one for $\iv{125}$ by~\eqref{eq:monotone}. \Cref{tab:ten} gives the sizes.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrl}
+\toprule
+$n$ & profiles & tasks & nodes & leaves & search & check & verification\\
+\midrule
+$127$ & $3$ & $115{,}853$ & $4{,}763{,}383{,}803$ & $22{,}025{,}258$ & $395$ & $478$ & certificate checked\\
+$126$ & $5$ & $133{,}007$ & $892{,}002{,}164$ & $96{,}932{,}650{,}751$ & $204$ & $192$ & certificate checked\\
+$125$ & $7$ & $132{,}248$ & $452{,}587{,}262$ & $652{,}940{,}835{,}567$ & $482$ & $688$ & certificate checked\\
+$124$ & $11$ & $135{,}983$ & $316{,}985{,}031$ & $1{,}622{,}720{,}685{,}222$ & $41$ & -- & search only\\
+$123$ & $15$ & $126{,}218$ & $109{,}925{,}305$ & $148{,}944{,}559{,}209$ & $87$ & -- & search only\\
+$122$ & $22$ & $117{,}029$ & $49{,}264{,}373$ & $19{,}345{,}950{,}998$ & $2{,}199$ & -- & search only\\
+\bottomrule
+\end{tabular}
+\caption{The computations for $k=10$. Search and check: CPU-hours, counting desktop thread-hours and cloud vCPU-hours alike. For $\iv{122}$, the profile with sizes $2\times13+8\times12$ was searched by pairs of $13$-sets
+(\cref{sec:124}), but its tasks, nodes and leaves are counted here in the packing tree. For $\iv{124}$, $\iv{123}$ and $\iv{122}$ the leaves are
+decided by the rules of \cref{sec:124}, and no certificate was written.}
+\label{tab:ten}
+\end{table}
+
+The partition of $\iv{121}$ in \cref{app:split121} and~\eqref{eq:monotone} give $\SR(10)\ge122$. The
+final run of the checker accepts the certificate for $n=125$, $k=10$, together with the done records of
+the runs on its parts. By \cref{thm:checker} and \cref{app:parts}, $\iv{125}$ has no $10$-split, and~\eqref{eq:monotone} gives
+$\SR(10)\le125$.
+
+\subsection{\texorpdfstring{$\SR(10)$}{SR(10)}: searches for \texorpdfstring{$\iv{124}$}{[124]}, \texorpdfstring{$\iv{123}$}{[123]} and \texorpdfstring{$\iv{122}$}{[122]}}\label{sec:124}
+
+For $n=124$ the slack is $6$ and there are eleven profiles. The certificate-writing search of
+\cref{sec:reduction} would need, by sampling, between $10^5$ and $10^6$ CPU-hours, almost all in the
+profile $(1,1,1,1,1,1)$, whose leaves ask for a partition of $72$ points into six Sidon $12$-sets. We
+searched $\iv{124}$ with the packing tree of \cref{sec:reduction} and faster leaf rules, without writing a certificate.
+
+The leaves are decided by the cost-ordered rule of Stevens~\cite[Section~3]{Stevens2026}. Each point
+of $\iv n$ gets an integer cost, large near the ends and small in the middle (\cref{app:cost}). If $m$
+classes of one size are still to be found among points of total cost $W$, the cheapest of them costs at
+most $W/m$. So it is enough to try as the next class the Sidon sets of cost at most $W/m$, from a list
+sorted by cost, and to look for the other classes only after it in the list. Points near the ends are
+expensive, so few sets can come first. The rule extends to classes of two sizes, with lower bounds on
+the costs of the smaller ones. When the bound passes the end of the list, the leaf goes to the
+exhaustive procedure of \cref{sec:overview-leaves}. In that procedure, a smallest short class whose size
+occurs only once is never chosen: it is what remains at the end. In the profile $(1,1,1,1,1,1)$ of
+$\iv{124}$ the weight floor of \cref{sec:overview-leaves} is also used. The rules are stated exactly in
+\cref{app:cost} and proved in Lean (\cref{sec:eight}). None of them loses a partition.
+
+The search finds no partition of $\iv{124}$ in any of the eleven profiles (\cref{tab:ten}). It took
+$41$ CPU-hours, and $27{,}010$ nodes went past the end of the list and were decided by the exhaustive
+leaf procedure. The same search, without the weight floor and with the rule for smaller classes extended
+to two smaller sizes (\cref{app:cost}), finds no partition of $\iv{123}$ (slack $7$, fifteen profiles).
+It took $87$ CPU-hours, most of them in the profiles with class sizes $3\times13+7\times12$ and
+$4\times13+5\times12+11$, and about $8\times10^6$ nodes went to the exhaustive procedure.
+
+Since no certificate was written, these results rest on the search program. The rules themselves are
+proved in Lean (\cref{sec:eight}). The following tests support the claim that the program implements
+them correctly and that its lists are complete. On $\iv{82}$ with $k=8$, the cost rule, in both its plain form and the form that shares work between leaves (\cref{app:cost}), run on all
+$1{,}276{,}604$ leaves of profile $(1,1,1,1,1,1)$, find exactly the six $8$-splits of that profile up to
+reflection, and no others. On $\iv{64}$ with $k=7$, the rules for one and two smaller classes find
+the same $9$ feasible leaves as the search's exhaustive leaf procedure. On leaves from splits of
+$\iv{81}$ ($k=8$), $\iv{102}$ ($k=9$) and $\iv{120}$ ($k=10$), on several thousand leaves built around
+planted partitions at $n=124$ and $900$ families at $n=118$ (finding all $6{,}262$ planted solutions),
+and on $20{,}000$ real leaves each of $\iv{103}$, $\iv{125}$ and $\iv{126}$, the new rules agree with
+that procedure. In addition, the hardest profile of $\iv{124}$ ($(1,1,1,1,1,1)$, $36{,}799$ tasks) was
+repeated with a separately written GPU leaf step, and the profile $3\times13+7\times12$ of $\iv{123}$
+($29{,}691$ tasks) with a separately written last step. Both matched the leaf count of every task and
+found no partition. These repeats share the packing code and cost rule with the first runs, so they are
+not independent proofs.
+
+For $n=122$ (slack $8$, twenty-two profiles), the three profiles whose short classes have the two sizes
+$12$ and $11$ use the cost rule for two sizes, with a second list of the Sidon $11$-subsets of cost at
+most $330$ (\cref{app:cost}).
+
+In the profile with sizes $2\times13+8\times12$, the search runs over disjoint pairs of $13$-sets
+directly and takes each pair once up to reflection. These rules were tested as before. On $\iv{82}$ with
+$k=8$ they find exactly the six $8$-splits of the profile $(1,1,1,1,1,1)$ up to reflection. On $\iv{64}$
+with $k=7$ they find the same $9$ feasible leaves as the exhaustive leaf procedure. On leaves of
+$\iv{122}$ built around planted partitions with classes of sizes $12$ and $11$, they find all $3{,}376$
+planted solutions.
+
+The search finds no partition of $\iv{122}$ in any of the twenty-two profiles. It took $2{,}199$
+CPU-hours, $1{,}842$ of them in the profile with sizes $2\times13+8\times12$. That profile has
+$66{,}556{,}267$ disjoint pairs of $13$-sets up to reflection (from $56{,}692$ Sidon $13$-subsets of
+$\iv{122}$), and a separate program confirmed this count. In all, $226{,}500{,}319$ nodes went to the
+exhaustive leaf procedure. This search was run once, by one program, and wrote no certificate.
+
+\begin{proof}[Proof of \cref{thm:ten}]
+The partition of $\iv{121}$ in \cref{app:split121} and~\eqref{eq:monotone} give $\SR(10)\ge122$. The
+search of this section finds no $10$-split of $\iv{122}$, and~\eqref{eq:monotone} gives
+$\SR(10)\le122$.
+\end{proof}
+
+\subsection{\texorpdfstring{$\SR(11)$}{SR(11)}}\label{sec:eleven}
+
+The previous bounds are $134\le\SR(11)\le158$~\cite{RRG2026}. We have $G(14)=127$ and $G(15)=151$, so
+for $128\le n\le151$ the largest Sidon subset of $\iv n$ has $14$ elements.
+
+\begin{proof}[Proof of the lower bound in \cref{thm:eleven}]
+\Cref{tab:split145} in \cref{app:split145} is an $11$-split of $\iv{145}$, and~\eqref{eq:monotone}
+gives $\SR(11)\ge146$.
+\end{proof}
+
+The partition was found by a separate program that chooses the classes of the largest size in order
+of cost and tries first the subproblems with the largest estimated number of splits
+(\cref{sec:heuristic}). Splits of $\iv{141}$ to $\iv{144}$ were found in the same way. The partition is
+easily checked by hand, and the Lean kernel checks it as well (\cref{sec:eight}).
+
+For the upper bound we search $\iv{146}$. Eleven classes of at most $14$ points hold $154$ points, so the
+slack is $8$ and there are $22$ profiles. No eight Sidon $14$-subsets of $\iv{146}$ are pairwise
+disjoint, so the ten profiles with eight or more full classes have no leaves. The five profiles with
+seven full classes have $14{,}870$ leaves each, and the exhaustive leaf procedure decides them. The
+other seven profiles, with three to six full classes, use the cost rule of \cref{sec:124}, with the
+costs rescaled to $\iv{146}$ and lists of the cheap Sidon sets of each smaller size.
+
+Two changes make this search feasible. First, the cost rule now handles any mix of class sizes. At each
+step it picks, for each size, how far down its list to look, and it branches on the listed sets up to
+those points. This is enough as long as the classes beyond those points would cost more, together, than
+the points that are left. Second, when few points and few classes are left, a direct search takes over
+from the lists. Both rules are stated in \cref{app:cost} and proved in Lean (\cref{sec:eight}).
+
+The search finds no $11$-split of $\iv{146}$. It took $2{,}943$ CPU-hours, $54\%$ of them in the profile
+with sizes $3\times14+8\times13$. In every profile, a separate program counted the families of disjoint
+$14$-sets that the search had to visit ($4{,}361{,}410{,}543{,}782$ in all), and the counts agree. Before
+the run, the rule for any mix of sizes agreed with the exhaustive leaf procedure on $17{,}700$ small
+leaves. Given the leaves of the known splits of $\iv{145}$, the search found them again with three to
+seven classes left, and on $\iv{141}$ to $\iv{144}$ with up to four. In the profile
+$3\times14+8\times13$, two separately written programs decided again a sample of $114$ leaves and
+$1{,}156{,}647$ leaves in $69$ groups, with the same answers. This search was run once, by one program
+family, and wrote no certificate. An earlier search, which took minutes, had shown that $\iv{156}$ has no
+$11$-split.
+
+\begin{proof}[Proof of the upper bound in \cref{thm:eleven}]
+The search of this section finds no $11$-split of $\iv{146}$, and~\eqref{eq:monotone} gives
+$\SR(11)\le146$.
+\end{proof}
+
+\paragraph{Open questions.} The upper bounds $\SR(10)\le122$ and $\SR(11)\le146$ each rest on one run of
+one program. A certificate that an independent checker can read, or a second search written separately,
+would put them on the same footing as $\SR(9)=103$. For twelve classes the known bounds are
+$155\le\SR(12)\le185$~\cite{RRG2026}, and the estimate of \cref{sec:heuristic} suggests
+$\SR(12)=168$.
+The searches get harder as $n$ comes down towards $\SR(k)$, so excluding the first interval without a
+split is always the most expensive step.
+
+\subsection{Formal verification}\label{sec:eight}
+
+Parts of the proof are also checked in Lean~4, using the core library only, with no \texttt{sorry} and
+only the standard axioms~\cite{Code}. The development defines $k$-splits as in \cref{sec:intro} and
+implements the basic checking procedure of \cref{sec:cert} as a Lean function that reads the same
+certificates. It uses the rules of \cref{sec:prunes,sec:reflection} and decides leaves by plain
+exhaustive search. We prove that if this function accepts a certificate, then $\iv n$ has no $k$-split.
+The faster parts of the C\texttt{++} checker are not in this function: the procedures of
+\cref{lem:filter,lem:floor,lem:sf}, the ruler tables \ref{it:table}, the shortcut for \rec{P2} records,
+the extra ruler-search bounds for ten classes and checking in parts. The Lean function also accepts only
+$n\le126$.
+
+The Lean kernel runs this function on the certificates for $\iv8$ with $k=2$ and $\iv{15}$ with $k=3$,
+so these two cases are checked end to end. It also checks the partitions of $\iv{121}$ and $\iv{145}$
+in \cref{app:split121,app:split145}, so the lower bounds $\SR(10)\ge122$ and $\SR(11)\ge146$ are
+kernel-checked. The certificates for $\iv{103}$ and $\iv{125}$ are far out of reach for the kernel. The
+$3\times10^{10}$ leaves of the first alone would take around $10^7$ CPU-hours. A compiled run of the
+verified function would take a few thousand CPU-hours, but it would trust the Lean compiler. Finding a
+certificate small enough for the kernel is an open problem.
+
+The rules used by the searches of \cref{sec:124,sec:eleven}, which write no certificate, are proved separately in
+the same development, for every $n$. These are the endpoint filter of \cref{lem:filter} and the
+lookahead for ten classes that follows it, the weight floor of \cref{lem:floor} with its leaf test, the
+procedure of \cref{lem:sf} (in both directions), the cost rule of \cref{app:cost} for one size, for two
+sizes and for any mix of sizes, the direct search for small remainders, and the two span bounds for the
+held-back smallest class. Each proof assumes that the lists
+of candidate sets are complete up to their caps. The proofs say nothing about the programs that
+implement the rules or about the completeness of their lists, and no search is replayed in Lean.
+
+\subsection*{Data availability}
+The certificates for $\iv{103}$ and $\iv{125}$, the checker's verdicts, the exact sources of the
+programs that wrote and checked them, and the logs of the searches for $\iv{103}$, $\iv{104}$,
+$\iv{122}$ to $\iv{125}$, $\iv{146}$ and $\iv{156}$ are archived at~\cite{Data}. The source code of the searches, the
+checker, the partitions and the Lean development are at~\cite{Code}, together with the commands that check
+the archived certificates. The other certificates mentioned in this paper are not archived, since their
+results follow from these two by~\eqref{eq:monotone}.
+
+\appendix
+
+%======================================================================
+\section{A partition of \texorpdfstring{$\iv{102}$}{[102]} into nine Sidon sets}\label[appendix]{app:split102}
+%======================================================================
+
+\Cref{tab:split102} lists the $9$-split of $\iv{102}$ that gives the lower bound $\SR(9)\ge103$
+of~\cite{RRG2026}, as published in their verification repository. The classes have sizes
+$12,12,12,12,11,11,11,11,10$. Each class is a Sidon set, as one checks by listing its at most $66$
+positive differences, and together the classes partition $\iv{102}$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cll}
+\toprule
+class & elements & size\\
+\midrule
+1 & $1, 4, 18, 20, 26, 38, 47, 73, 77, 78, 88, 101$ & 12\\
+2 & $2, 5, 25, 29, 30, 37, 43, 59, 74, 76, 85, 95$ & 12\\
+3 & $8, 15, 21, 31, 36, 60, 61, 63, 72, 80, 94, 98$ & 12\\
+4 & $11, 13, 17, 35, 40, 51, 54, 66, 79, 86, 87, 96$ & 12\\
+5 & $3, 9, 24, 53, 57, 64, 65, 67, 84, 89, 102$ & 11\\
+6 & $6, 27, 32, 34, 42, 45, 46, 69, 75, 91, 100$ & 11\\
+7 & $7, 12, 16, 33, 52, 55, 62, 68, 70, 82, 93$ & 11\\
+8 & $10, 14, 19, 39, 49, 50, 56, 71, 83, 97, 99$ & 11\\
+9 & $22, 23, 28, 41, 44, 48, 58, 81, 90, 92$ & 10\\
+\bottomrule
+\end{tabular}
+\caption{A partition of $\iv{102}$ into nine Sidon sets~\cite{RRG2026}.}
+\label{tab:split102}
+\end{table}
+
+
+%======================================================================
+\section{A partition of \texorpdfstring{$\iv{121}$}{[121]} into ten Sidon sets}\label[appendix]{app:split121}
+%======================================================================
+
+\Cref{tab:split121} lists a $10$-split of $\iv{121}$, which gives $\SR(10)\ge122$. The classes have sizes
+$13,12,12,12,12,12,12,12,12,12$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cll}
+\toprule
+class & elements & size\\
+\midrule
+1 & $1, 4, 12, 39, 41, 48, 63, 73, 89, 93, 94, 106, 112$ & 13\\
+2 & $2, 8, 30, 44, 54, 61, 69, 70, 81, 99, 102, 104$ & 12\\
+3 & $3, 6, 21, 35, 47, 51, 60, 87, 97, 98, 118, 120$ & 12\\
+4 & $5, 32, 36, 38, 52, 53, 77, 82, 95, 105, 114, 117$ & 12\\
+5 & $7, 13, 23, 24, 26, 50, 58, 65, 79, 83, 88, 119$ & 12\\
+6 & $9, 27, 28, 33, 43, 55, 64, 66, 96, 109, 113, 116$ & 12\\
+7 & $10, 20, 29, 31, 46, 62, 68, 75, 76, 80, 100, 103$ & 12\\
+8 & $11, 19, 37, 42, 57, 67, 74, 86, 107, 108, 110, 121$ & 12\\
+9 & $14, 15, 17, 25, 34, 49, 72, 78, 85, 90, 111, 115$ & 12\\
+10 & $16, 18, 22, 40, 45, 56, 59, 71, 84, 91, 92, 101$ & 12\\
+\bottomrule
+\end{tabular}
+\caption{A partition of $\iv{121}$ into ten Sidon sets.}
+\label{tab:split121}
+\end{table}
+
+%======================================================================
+\section{A partition of \texorpdfstring{$\iv{145}$}{[145]} into eleven Sidon sets}\label[appendix]{app:split145}
+%======================================================================
+
+\Cref{tab:split145} lists an $11$-split of $\iv{145}$, which gives $\SR(11)\ge146$. The classes have sizes
+$14,14,14,14,13,13,13,13,13,12,12$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cll}
+\toprule
+class & elements & size\\
+\midrule
+1 & $3, 17, 37, 44, 56, 59, 60, 69, 77, 105, 107, 131, 136, 142$ & 14\\
+2 & $4, 16, 25, 31, 36, 50, 78, 80, 81, 88, 104, 117, 121, 139$ & 14\\
+3 & $6, 24, 28, 41, 57, 64, 65, 67, 95, 109, 114, 120, 129, 141$ & 14\\
+4 & $7, 15, 34, 35, 39, 45, 76, 79, 92, 94, 101, 115, 127, 144$ & 14\\
+5 & $1, 5, 20, 21, 53, 66, 84, 87, 89, 96, 113, 124, 138$ & 13\\
+6 & $2, 14, 40, 48, 51, 83, 98, 102, 103, 112, 119, 125, 143$ & 13\\
+7 & $9, 10, 22, 38, 61, 63, 71, 93, 97, 108, 111, 128, 135$ & 13\\
+8 & $11, 18, 23, 26, 47, 49, 86, 90, 99, 100, 118, 134, 145$ & 13\\
+9 & $13, 27, 30, 43, 52, 62, 70, 85, 106, 126, 130, 132, 137$ & 13\\
+10 & $8, 19, 32, 42, 46, 54, 72, 75, 91, 116, 122, 123$ & 12\\
+11 & $12, 29, 33, 55, 58, 68, 73, 74, 82, 110, 133, 140$ & 12\\
+\bottomrule
+\end{tabular}
+\caption{A partition of $\iv{145}$ into eleven Sidon sets.}
+\label{tab:split145}
+\end{table}
+
+%======================================================================
+\section{The search in detail}\label[appendix]{app:rules}
+%======================================================================
+
+This appendix states the rules of \cref{sec:reduction} and proves that none of them discards a split.
+Fix a profile with short sizes $T_1,\dots,T_d$, so that there are $k-d$ full classes of size $M$, and let
+$\tau$ be the multiset of the nonzero $T_j$.
+
+Order the list $\Full$ of all Sidon $M$-subsets of $\iv n$ by span, breaking ties by
+$\mask(A)=\sum_{x\in A}2^x$, and write $A\prec B$ if $A$ comes first. A node of the search tree is a
+$\prec$-increasing sequence of disjoint sets from $\Full$. It leaves $N$ full classes to choose, the
+uncovered set $U$, and the \emph{live list} $\mathcal Q$ of the sets of $\Full$ that come after the
+chosen ones and avoid them. Its children add one set of $\mathcal Q$, and a node with $N=0$ is a
+\emph{leaf}. A \emph{completion} of a node is a choice of $N$ disjoint sets $A_1\prec\dots\prec A_N$
+from $\mathcal Q$ together with a split of the rest of $U$ into Sidon sets with sizes $\tau$. Every
+$k$-split with this profile is a completion of the root, and if a node has a completion, so does its
+child that adds $A_1$. A rule is \emph{sound} if it never removes a node that has a completion.
+
+Almost every rule below comes from three simple facts. Disjoint sets have different minima and different
+maxima. The shortest of several sets is no longer than their average. Each point lies in exactly one
+class.
+
+\subsection{Listing rulers}\label[subappendix]{sec:rulers}
+
+To list the $m$-mark Golomb rulers of length at most $L$, place marks from left to right, starting at
+$0$. Let $D$ be the set of differences used so far. A new mark $x$ above the last one must not repeat a
+difference in $D$. If $r$ marks are still to come after $x$, the $r$ gaps between them are distinct
+positive integers outside $D$, so they need at least the sum of the $r$ smallest such integers. The
+search stops trying larger $x$ once that sum added to $x$ exceeds $L$, and it skips $x$ if the test
+fails after the differences of $x$ are added to $D$. Every ruler passes both tests at every mark, so each
+is listed exactly once.
+
+For ten classes the checker first computes $G(1),\dots,G(M)$ with this search and then uses two
+shortcuts. The mark $x$ and the $r$ marks after it form an $(r+1)$-mark ruler, so $x+G(r+1)\le L$. And it
+looks for only one ruler of each mirror pair. For $m\ge3$ marks, the middle of a ruler (its middle mark,
+or the point halfway between its two middle marks) is never exactly at half its length, since that would
+repeat a difference. So exactly one of a ruler and its mirror image has its middle in the left half. The
+checker lists those, using the same bounds up to the middle, and adds their mirror images.
+
+\subsection{Pruning and the last levels}\label[subappendix]{sec:prunes}
+
+Let $\mathcal Q$ be a list of sets. For each point that is the minimum of a set in $\mathcal Q$, take the
+least span of such a set. The sum of the $r$ smallest of these values is $\lambda_r(\mathcal Q)$.
+Define $\lambda^+_r(\mathcal Q)$ in the same way with maxima.
+
+\begin{lemma}[disjoint endpoints]\label[lemma]{lem:filter}
+Let $A_1,\dots,A_r$ be disjoint nonempty finite sets of integers whose minima lie in a set $Y$ and whose
+maxima lie in a set $Z$. Then $Y$ and $Z$ have at least $r$ elements. Let $y_1<\dots<y_r$ be the $r$
+smallest elements of $Y$ and $z_1<\dots<z_r$ the $r$ largest of $Z$, and put
+\[
+  \beta_r(Y,Z)=\sum_{i=1}^r(z_i-y_i),\qquad \delta_r(Y,Z)=\min_{1\le i\le r}(z_i-y_i).
+\]
+\begin{enumerate}[label=(\alph*),nosep]
+\item The total span of $A_1,\dots,A_r$ is at most $\beta_r(Y,Z)$.
+\item For each $i$, some $A_j$ lies inside $[y_i,z_i]$. In particular the shortest $A_j$ has span at
+most $\delta_r(Y,Z)$.
+\item If all $A_j$ belong to a list $\mathcal Q$, their total span is at least $\lambda_r(\mathcal Q)$
+and at least $\lambda^+_r(\mathcal Q)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The $r$ minima are different elements of $Y$ and the $r$ maxima are different elements of $Z$. The total
+span is the sum of the maxima minus the sum of the minima, which gives (a). Each $A_j$ is at least as
+long as the shortest set of $\mathcal Q$ with the same minimum, which gives (c). For (b), number the
+sets by increasing minimum. Then $A_i,\dots,A_r$ all have minimum at least $y_i$. They have $r-i+1$
+different maxima, and only $r-i$ elements of $Z$ are larger than $z_i$, so one of them ends at $z_i$ or
+before.
+\end{proof}
+
+We write $\beta_r(\mathcal Q)$ and $\delta_r(\mathcal Q)$ when $Y$ and $Z$ are the minima and maxima of
+the sets in $\mathcal Q$, and $\beta_r(R)$ and $\delta_r(R)$ when $Y=Z=R$.
+
+At a node with $N\ge1$, the search may remove the node if
+\begin{description}[leftmargin=2.2em,style=nextline,nosep]
+\item[P1] $\mathcal Q$ has fewer than $N$ sets,
+\item[P2] $\mathcal Q$ has fewer than $N$ different minima or fewer than $N$ different maxima,
+\item[P3] $\lambda_N(\mathcal Q)>\beta_N(\mathcal Q)$,
+\item[P4] more than $\sum_jT_j$ points of $U$ lie in no set of $\mathcal Q$, or
+\item[P5] the graph with an edge from $\min A$ to $\max A$ for each $A\in\mathcal Q$ has a vertex
+cover with fewer than $N$ vertices.
+\end{description}
+When it branches, it keeps only the children $A$ with $N\spn A\le\beta_N(\mathcal Q)$ (the \emph{child
+rule}). All of this is sound. The future full classes $A_1\prec\dots\prec A_N$ of a completion are $N$
+disjoint sets of $\mathcal Q$, so P1--P3 fail by \cref{lem:filter}. Their edges share no endpoint, so a
+vertex cover needs $N$ vertices. A point that lies in no set of $\mathcal Q$ must be in a short class,
+and the short classes hold $\sum_jT_j$ points. Finally $A_1$ is the shortest of the $A_j$, so
+$N\spn A_1\le\beta_N(\mathcal Q)$.
+
+\paragraph{The last levels.} At a \rec{clique} or \rec{enum} record the checker reads no further records.
+It lists the leaves below the node itself, by choosing the last $N$ full classes from $\mathcal Q$ in
+order, under a budget $b$ for their total span. For \rec{clique} the budget is $\beta_N(\mathcal Q)$,
+and for \rec{enum} there is none.
+
+Suppose $r$ classes are still to be chosen. The next one is the shortest of them, so its span $s$ is at
+most $b/r$. The other $r-1$ classes then have total span at most $b-s$, and each is at least as long as
+$s$, so each has span at most $b-(r-1)s$. The checker drops every set that breaks these bounds, meets a
+chosen class, or comes before it in the order. For $r\ge3$ it also applies P2 and P3 to the sets that are
+left and lowers $b$ to their $\beta_r$. By \cref{lem:filter} the classes of a completion are never
+dropped, so every leaf that has a split is listed. For \rec{clique} it also drops at the start every set
+whose span, plus $N-1$ times the least span in $\mathcal Q$, exceeds $b$. This is sound for the same
+reason.
+
+\paragraph{Endpoint filter.} For ten classes the checker uses \cref{lem:filter} more fully. With $r\ge2$
+classes still to choose, it repeats the following until nothing changes. It lowers $b$ to
+$\beta_r(\mathcal Q)$ if that is smaller. It stops if $\lambda_r(\mathcal Q)$ or $\lambda^+_r(\mathcal Q)$
+exceeds $b$, or if the shortest set in $\mathcal Q$ is longer than $b/r$ or than $\delta_r(\mathcal Q)$.
+And it drops a set $C$ if fewer than $r-1$ minima or maxima of $\mathcal Q$ lie outside $C$, or if the
+span of $C$ exceeds $b$ minus the larger of $\lambda_{r-1}(\mathcal Q)$ and $\lambda^+_{r-1}(\mathcal Q)$.
+Each test is \cref{lem:filter}, applied to the $r$ classes of a completion, or to the $r-1$ classes other
+than $C$.
+
+Before it goes on with a chosen class $C$, the checker also looks one step ahead, at the minima and
+maxima outside $C$ of the sets after $C$. The other $r-1$ classes are at least as long as $C$. So it
+skips $C$ unless there are at least $r-1$ of each, $\beta_{r-1}\ge(r-1)\spn C$ and
+$\delta_{r-1}\ge\spn C$, and it lowers the budget to $\beta_{r-1}$ if that is smaller. Again this is
+\cref{lem:filter}, for these $r-1$ classes.
+
+\paragraph{Weight floor.} For $\iv{125}$, in the profiles where all $d\ge1$ short classes have size
+$t=M-1$, give $x\in\iv n$ the weight $w'(x)=\max(45-x,\,0,\,x-(n-44))$. It is zero in the middle and
+grows towards both ends. Call a Sidon $t$-set \emph{light} if its weight is less than a fixed $c$. Put
+$F(U,0)=0$. For $d\ge1$, put $F(U,d)=cd$ if $U$ contains no light set. Otherwise let $X$ be a lightest
+light set in $U$, let $p$ be a fixed point of $X$, and put $F(U,d)=w'(X)+F(U\setminus\{p\},d-1)$.
+
+\begin{lemma}[weight floor]\label[lemma]{lem:floor}
+Any $d$ disjoint Sidon $t$-sets inside $U$ weigh at least $F(U,d)$ together.
+\end{lemma}
+
+\begin{proof}
+Induction on $d$. If $U$ contains no light set, each of the $d$ sets weighs at least $c$. Otherwise at
+most one of them contains $p$. Set that one aside, or any one if none contains $p$. It weighs at least
+$w'(X)$, and the other $d-1$ lie in $U\setminus\{p\}$.
+\end{proof}
+
+At a \rec{clique} or \rec{enum} record with uncovered set $U$, the checker keeps only the leaves whose
+chosen full classes weigh at most $w'(U)-F(U,d)$, and it refutes every leaf $R$ with $w'(R)<F(R,d)$.
+Both steps are sound by \cref{lem:floor}.
+
+\subsection{Reflection}\label[subappendix]{sec:reflection}
+
+The map $\refl(x)=n+1-x$ keeps Sidon sets, sizes and spans, so it maps $k$-splits to $k$-splits with the
+same profile. At the root, the \emph{reflection rule} keeps a child $A$ only if
+$\mask(A)\le\mask(\refl(A))$. Take a split $P$ with a full class. Among the shortest full classes of $P$
+and of $\refl(P)$, let $A$ be the one with the least $\mask$. Its mirror image is one of the others, so
+$\mask(A)\le\mask(\refl(A))$, and $A$ is the first full class of $P$ or of $\refl(P)$. The rule acts only
+at the root, and every other rule keeps nodes with a completion, so one of $P$ and $\refl(P)$ survives
+all the rules.
+
+\subsection{Leaves}\label[subappendix]{sec:leaves}
+
+At a leaf the checker decides whether a set $R$ splits into Sidon sets with sizes $\tau$. It must never
+answer no when a split exists. To list the Sidon $t$-subsets of $R$ with least element $q$, it uses
+\begin{enumerate}[label=(L\arabic*),nosep]
+\item\label{it:search} the search of \cref{sec:rulers}, placing points of $R$ from $q$ upwards (with the
+bound $x+G(r+1)\le L$ for ten classes), or
+\item\label{it:table} a table ($t\ge4$) of all $t$-mark rulers of length at most $L$, grouped by length,
+second mark and second-to-last mark. It keeps the rulers that fit inside $R-q$. This is used only when no
+longer set is needed.
+\end{enumerate}
+The basic procedure answers no if $|R|$ is not the sum of $\tau$, and tests whether $R$ is Sidon if
+$\tau$ has one element. If there are at most three classes and some size occurs once, it tries every
+choice of the other classes from the lists and tests whether the rest is Sidon. Otherwise it picks a point
+of $R$ that lies in the fewest listed sets, tries each of them, and recurses on the rest. Every point lies
+in a class of any split, so no split is missed.
+
+When every size in $\tau$ is at least $2$, the checker may instead choose the classes in the order of
+\cref{app:rules}: by span, ties by $\mask$. With $m\ge2$ classes left, it tries each Sidon set
+$X\subseteq R$ with $|X|\in\tau$ that comes after the class chosen before it and whose span $b$ satisfies
+\[
+  b\le\delta_m(R),\qquad mb\le\beta_m(R),\qquad b\le\delta_{m-1}(R\setminus X),
+\]
+and recurses on $R\setminus X$ with $\tau\setminus\{|X|\}$. With one class left it tests whether $R$ is
+Sidon.
+
+\begin{lemma}[shortest first]\label[lemma]{lem:sf}
+If $R$ splits into Sidon sets with sizes $\tau$, all at least $2$, this procedure answers yes.
+\end{lemma}
+
+\begin{proof}
+Let $X$ be the first class of the split in this order, and $b$ its span. Every class has span at least
+$b$. \Cref{lem:filter} with $Y=Z=R$ gives $mb\le\beta_m(R)$ and $b\le\delta_m(R)$, and applied to the
+other classes inside $R\setminus X$ it gives $b\le\delta_{m-1}(R\setminus X)$. So $X$ is tried, and
+induction on $m$ finishes the proof.
+\end{proof}
+
+For nine classes this procedure replaces the exact cover when $|\tau|\ge4$. For ten classes it is used
+whenever $|\tau|\ge2$. In both cases every size must be at least $2$. Choosing the cheapest class first
+under a bound on the total cost is the argument that Stevens~\cite{Stevens2026} uses for the ten-mark
+classes in his proof of $\SR(8)=83$, with integer weights as costs. Here the cost of a class is its span.
+
+\subsection{Certificates and the checker}\label[subappendix]{sec:cert}
+
+A certificate has a \emph{root part} for each profile and a \emph{task part} for each child of the root
+that the checker keeps (a \emph{task}). Each part lists the records of its nodes in depth-first order
+(\cref{tab:records}). The search finds a small vertex cover for \rec{P5} from a maximum matching, and the
+checker only checks that the cover is one. Which nodes the search closes with \rec{clique} or \rec{enum}
+does not matter for soundness.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.76\textwidth}@{}}
+\toprule
+record & what the checker verifies\\
+\midrule
+\rec{leaf} & $N=0$, and the leaf procedure (with \cref{lem:floor} where it applies) answers no.\\
+\rec{P1}--\rec{P4} & $N\ge1$, and the rule holds for $\mathcal Q$ and $U$, which the checker computes.\\
+\rec{P5} $W$ & $N\ge1$, and $W$ is a vertex cover with fewer than $N$ vertices.\\
+\rec{clique} & not the root, $N\ge1$, P2 fails, and the listing of the last levels with
+$b=\beta_N(\mathcal Q)$ (and \cref{lem:floor} where it applies) refutes every leaf.\\
+\rec{enum} & the same as \rec{clique}, with no budget and no P2 test.\\
+\rec{branch} & $N\ge1$, P2 fails, and the records of the kept children (child rule, and reflection at
+the root) follow in order and are verified.\\
+\bottomrule
+\end{tabular}
+\caption{The kinds of record in a certificate. \rec{clique} and \rec{enum} records also store a leaf count
+and a hash, which the checker compares but does not rely on.}
+\label{tab:records}
+\end{table}
+
+The checker is a C\texttt{++17} program that shares no code with the search and uses no floating point.
+It rejects $n>127$ and $k>16$, and its source is part of~\cite{Code}. It reads from the certificate only
+$n$, $k$, the reflection flag and the threshold $c$ if one is used. It computes $M$ (and
+$G(1),\dots,G(M)$ for ten classes), $\Full$, the profiles, the ruler tables and the light sets itself. If
+$kM<n$ it accepts at once. Otherwise it verifies the root record of every profile, and for a \rec{branch}
+record at the root it requires one verified task part for each kept child. For ten classes it may accept
+a \rec{P2} record for a child without building the child's live list, when the sets after the child have
+fewer than $N-1$ minima or maxima outside it.
+
+\begin{proof}[Proof of \cref{thm:checker}]
+If $kM<n$ there is no $k$-split. Otherwise we show by induction on the records that the checker accepts
+no record of a node with a completion, except a \rec{branch} record at a root. Take a completion
+$A_1\prec\dots\prec A_N$. Rules P1--P5 and the \rec{P2} shortcut fail at the node. A \rec{leaf},
+\rec{clique} or \rec{enum} record would reach the leaf $U\setminus(A_1\cup\dots\cup A_N)$, which has a
+split, so by \cref{lem:filter,lem:floor,lem:sf} it is neither skipped nor refuted. So the record is
+\rec{branch}. The child rule keeps $A_1$, and that child has a completion and was accepted, which
+contradicts the induction.
+
+Now suppose $\iv n$ has a $k$-split $P$. The root of its profile has a completion, so its record is
+\rec{branch}, and $P$ has a full class. By \cref{sec:reflection}, one of $P$ and $\refl(P)$ has a first
+full class $A$ that passes the reflection rule and the child rule. Then $A$ is a task with a completion
+whose task part was accepted, a contradiction.
+\end{proof}
+
+%======================================================================
+\section{The cost rule in detail}\label[appendix]{app:cost}
+%======================================================================
+
+This appendix states the leaf rules of \cref{sec:124,sec:eleven}. Any leaf they do not refute goes to the
+shortest-first procedure of \cref{lem:sf}, and to the exact cover if that takes too long.
+
+\paragraph{Costs.} Following Stevens~\cite[Section~3]{Stevens2026}, give $x\in\iv n$ the cost
+$w(x)=u_{j(x)}$, where
+\[
+  j(x)=\Bigl\lfloor\frac{40\min(x-1,\,n-x)}{\lfloor(n-1)/2\rfloor}+\frac12\Bigr\rfloor
+\]
+and $u_0,\dots,u_{40}$ are
+\begin{center}\small
+100, 97, 92, 89, 84, 80, 75, 72, 68, 64, 60, 57, 54, 52, 48, 45, 42, 39, 37, 34, 31,\\
+29, 27, 25, 24, 22, 19, 17, 16, 14, 12, 10, 8, 7, 5, 4, 3, 3, 2, 1, 0.
+\end{center}
+The cost $w(S)$ of a set is the sum of the costs of its points, and sets are ordered by cost, ties by
+$\mask$. For the main short size $t$, the list $\mathcal K$ holds all Sidon $t$-subsets of $\iv n$ of cost
+at most $K$, where $K=460$ for $n=124$ and $K=510$ for $n=123$ and $122$. It is built from the tables
+\ref{it:table} and a separate search for longer sets.
+
+\paragraph{One size.} To split $R$ into $m$ Sidon $t$-sets, test $R$ directly if $m=1$. Otherwise the
+$m$ classes have integer costs that add up to $w(R)$, so the cheapest costs at most
+$\lfloor w(R)/m\rfloor$. If that bound exceeds $K$, the leaf goes to the shortest-first procedure.
+Otherwise the rule tries each set $X\in\mathcal K$ inside $R$ that comes after the class chosen before it
+and costs at most the bound, and recurses on $R\setminus X$ with $m-1$ classes. Leaves that share all but
+their last two full classes share the work of filtering $\mathcal K$ to their uncovered points. This
+changes no answer.
+
+\paragraph{Two sizes.} When there are also smaller classes of size $r$, the rule first subtracts a proved
+lower bound on their total cost from $w(R)$. Once only classes of size $r$ remain, it tests one directly
+and sends two or more to the shortest-first procedure. For the three profiles of $\iv{122}$ with short
+sizes $12$ and $11$ there is also a list $\mathcal K'$ of all Sidon $11$-sets of cost at most $K'=330$.
+The rule keeps lower bounds $\ell_{12}$ and $\ell_{11}$ on the cost of the remaining classes of each size,
+since every later class costs at least as much as the one just chosen. With $a\ge1$ classes of size $12$
+and $b\ge1$ of size $11$ left, it refutes $R$ if $a\ell_{12}+b\ell_{11}>w(R)$. Otherwise the cheapest
+$12$-class costs at most $\lfloor(w(R)-b\ell_{11})/a\rfloor$, and if that is at most $K$ the rule tries
+it from $\mathcal K$. If not, either some $12$-class costs at most $K$, and these are tried from
+$\mathcal K$, or every $12$-class costs more than $K$. In that second case the rule raises $\ell_{12}$ to
+$K+1$ and tries the cheapest $11$-class from $\mathcal K'$, up to $\lfloor(w(R)-a(K+1))/b\rfloor$. If
+that bound exceeds $K'$, the leaf goes to the shortest-first procedure.
+
+\paragraph{Held-back class.} Suppose that in \cref{lem:sf} the smallest size $h$ in $\tau$ occurs only
+once and $m=|\tau|\ge2$. That class is then never chosen. It is what is left at the end. Let
+$y_1<\dots<y_m$ and $z_1<\dots<z_m$ be the $m$ smallest and the $m$ largest points of $R$. Every class has
+span at least $G(h)$, and by \cref{lem:filter}(b) some class lies in each interval $[y_i,z_i]$. This gives
+three more bounds.
+\begin{enumerate}[label=(\roman*),nosep]
+\item Every $z_i-y_i$ is at least $G(h)$, or there is no split.
+\item For $i<m$, at least two classes lie in $[y_i,z_{i+1}]$, by the count in the proof of
+\cref{lem:filter}(b). At most one of them is held back, so the first chosen class has span at most
+$z_{i+1}-y_i$.
+\item If $p<q$ and $z_p-y_q<G(h)$, no class fits in $[y_q,z_p]$, so the classes inside $[y_p,z_p]$ and
+inside $[y_q,z_q]$ are different. One of them is not held back, so the first chosen class has span at
+most $\max(z_p-y_p,\,z_q-y_q)$.
+\end{enumerate}
+
+\paragraph{Weight floor.} Profile $(1,1,1,1,1,1)$ of $\iv{124}$ also uses \cref{lem:floor}, with $t=12$
+and $c=140$ ($282$ light sets).
+
+\paragraph{Any mix of sizes.} The search of $\iv{146}$ uses a list for each smaller size $s$, sorted by
+cost and complete up to a cap $K_s$. Let a node have uncovered set $U$ and $a_s$ classes of size $s$
+left. For each size pick a position $i_s$ in its list, and let $\alpha_s(i_s)$ be the cost of the entry
+there, or $K_s+1$ past the end. If $\sum_sa_s\alpha_s(i_s)>w(U)$, then some class of every split of $U$
+is among the first $i_s$ entries of its list, since otherwise the classes would cost more than $w(U)$
+together. So the node branches on those entries, taking the sizes in a fixed order, and continues each
+list after the entry it chose. The positions can be chosen freely at every node. Positions that work
+exist exactly when $\sum_sa_s(K_s+1)>w(U)$. Otherwise the node is passed on whole.
+
+\paragraph{Small remainders.} A node passed on with at most $64$ points and few classes left is decided
+by a direct search. One class is tested directly, and two by placing the points one at a time. With
+three or more, let $a$ classes of the largest size be left and let $L$ be a lower bound on the total cost
+of the others. The cheapest class of the largest size costs at most $(w(U)-L)/a$. The search tries every
+listed set up to that cost, and also every Sidon subset of $U$ of that size whose cost lies between the
+cap of the list and that bound.
+It finds those by splitting $U$ into a lower and an upper half: Sidon sets $P$ and $Q$ in the two halves
+form a Sidon set exactly when they share no difference and no distance between a point of $P$ and a
+point of $Q$ is a difference of $P$ or of $Q$. All other nodes go to the exhaustive leaf procedure.
+
+%======================================================================
+\section{Checking in parts}\label[appendix]{app:parts}
+%======================================================================
+
+The certificates of $\iv{103}$ and $\iv{125}$ to $\iv{127}$ were checked in several runs. Everything the
+checker computes at the root, the light sets and the order of the leaves depend only on $n$, $k$, the
+reflection flag, $c$ and the bytes of the certificate. A \emph{part run} makes all the root checks of
+\cref{sec:cert} and verifies some of the tasks, chosen by task and profile number modulo $m$. For each
+task it verifies, it writes a \emph{done record} with the profile, the task number, the length of the task
+part and its SHA-256 hash.\footnote{The earlier whole-task runs for $\iv{103}$ recorded the length and a
+$64$-bit FNV-1a hash instead. The final run accepts that format and checks the task header itself. All
+divided runs for $\iv{103}$ and all runs for $\iv{125}$ to $\iv{127}$ use SHA-256.} A heavy task can also
+be divided by its leaves. A \emph{divided run} makes every check on the task part, but decides only the
+leaves whose number in visit order is in one residue class modulo $m$. It records the residue and $m$.
+
+A final run reads the certificate and the done records and repeats all the root checks. It checks each
+task part itself or matches it with done records of the same profile, task number, length and hash. It
+rejects duplicate task parts, done records that match nothing or disagree, a mix of whole and divided
+records for one task, and divided records that do not cover each residue modulo one $m$ exactly once.
+Then it checks that every task has a part, as in \cref{sec:cert}.
+
+Assume that every done record was written by a run with the same $n$, $k$, reflection flag and $c$, and
+that no two different task parts have the same hash. Then every task that the final run did not check
+itself was checked on the same bytes, either whole or by $m$ divided runs that together decided every
+leaf exactly once. So acceptance by the final run means the same as acceptance by a single run, and
+\cref{thm:checker} applies.
+
+\subsection*{Use of AI tools}
+AI coding agents (Anthropic's Claude and Google's Gemini) helped, under the author's direction, to
+write the code, run the computations and draft this manuscript. The author reviewed and edited the
+content and takes full responsibility for it. \Cref{thm:main} and the bound $\SR(10)\le125$ do not depend on trusting these agents: they rest on
+the lemmas proved here and on the checker of \cref{sec:cert}. The upper bound of \cref{thm:ten} rests in
+addition on the search program. The rule of \cref{sec:124} that holds back the smallest class was
+proposed by Gemini. The checker was
+also written with AI assistance, which is why it is kept short, shares no code with the search, and
+was tested against corrupted certificates.
+
+\subsection*{Acknowledgements}
+We thank E.~Rold\'an-Pensado, M.~Raggi and T.~Garibay for publishing their verification code. Our
+search follows their method, and our lower bound for $k=9$ is their partition of~$\iv{102}$. We thank
+S.~Stevens, whose proof that $\SR(8)=83$ contains the ordering arguments of \cref{lem:sf} and of the cost rule in \cref{sec:124}.
+
+% BIBLIOGRAPHY (inlined .bbl; source: references.bib, style plain)
+\begin{thebibliography}{12}
+
+\bibitem{Dimitromanolakis2002}
+A.~Dimitromanolakis.
+\newblock Analysis of the {Golomb} ruler and the {Sidon} set problems, and
+  determination of large, near-optimal {Golomb} rulers.
+\newblock Diploma thesis, Technical University of Crete, 2002.
+
+\bibitem{ErdosTuran1941}
+P.~Erd{\H{o}}s and P.~Tur{\'a}n.
+\newblock On a problem of {Sidon} in additive number theory, and on some
+  related problems.
+\newblock {\em J. London Math. Soc.}, 16(4):212--215, 1941.
+
+\bibitem{EMRS2024}
+M.~A. Espinosa-Garc{\'i}a, A.~Montejano, E.~Rold{\'a}n-Pensado, and J.~D.
+  Su{\'a}rez.
+\newblock {Sidon--Ramsey} and {$B_h$}-{Ramsey} numbers.
+\newblock {\em Bol. Soc. Mat. Mex.}, 30(3):Art.~104, 2024.
+\newblock \doi{10.1007/s40590-024-00676-7}.
+
+\bibitem{EP2026}
+M.~A. Espinosa-Garc{\'i}a and D.~Pellicer.
+\newblock Update on {Sidon--Ramsey} numbers.
+\newblock {\em Discrete Appl. Math.}, 378:120--124, 2026.
+\newblock \doi{10.1016/j.dam.2025.07.002}.
+
+\bibitem{Code}
+Z.~Frazier.
+\newblock Search, checker and Lean development for the Sidon--Ramsey numbers, release
+  \texttt{sidon-ramsey/v1}.
+\newblock \url{https://github.com/zfrzr/certified-combinatorics/tree/sidon-ramsey/v1/projects/sidon-ramsey}, 2026.
+
+\bibitem{Data}
+Z.~Frazier.
+\newblock Certificates and run logs for ``The Sidon--Ramsey numbers $\mathrm{SR}(9)$,
+  $\mathrm{SR}(10)$ and $\mathrm{SR}(11)$''.
+\newblock Zenodo, 2026, \doi{10.5281/zenodo.25674826}.
+
+\bibitem{LLXX2013}
+M.~Liang, X.~Li, B.~Xiu, and X.~Xu.
+\newblock On {Sidon--Ramsey} numbers.
+\newblock {\em J. Comput. Theor. Nanosci.}, 10(4):884--887, 2013.
+\newblock \doi{10.1166/jctn.2013.2784}.
+
+\bibitem{Robinson1979}
+J.~P. Robinson.
+\newblock Optimum {Golomb} rulers.
+\newblock {\em IEEE Trans. Comput.}, C-28(12):943--944, 1979.
+\newblock \doi{10.1109/TC.1979.1675287}.
+
+\bibitem{RRG2026}
+E.~Rold{\'a}n-Pensado, M.~Raggi, and T.~Garibay.
+\newblock Bounds for {Sidon--Ramsey} and van der {Waerden} numbers, 2026.
+\newblock Preprint \arxiv{2611.41715}v2, 10 December 2026. Verification code:
+  \url{https://github.com/mraggi/sidon-ramsey-verification}. Not refereed.
+
+\bibitem{Shearer1990}
+J.~B. Shearer.
+\newblock Some new optimum {Golomb} rulers.
+\newblock {\em IEEE Trans. Inform. Theory}, 36(1):183--184, 1990.
+\newblock \doi{10.1109/18.50388}.
+
+\bibitem{Shmalo2026}
+Y.~Shmalo.
+\newblock Nine {Sidon} sets do not partition $\{1,\dots,108\}$.
+\newblock Preprint, version of 14 December 2026, \doi{10.5281/zenodo.25183403}. Not refereed.
+
+\bibitem{Stevens2026}
+S.~Stevens.
+\newblock The eighth {Sidon--Ramsey} number is 83.
+\newblock Supplement (\texttt{sr8/proof.pdf} and \texttt{sr8/README.md}, commit \texttt{7149da0}) to the
+  verification code of~\cite{RRG2026}, 13 December 2026,
+  \url{https://github.com/mraggi/sidon-ramsey-verification}. Not refereed.
+
+\bibitem{Yang2026}
+Y.-G. Yang.
+\newblock The eight- and nine-colour {Sidon--Ramsey} numbers.
+\newblock Preprint, Hexagon 2612.05269v2, 22 December 2026,
+  \url{https://hexagonmath.org/2612.05269}. Not refereed.
+
+\end{thebibliography}
+
+\end{document}
+

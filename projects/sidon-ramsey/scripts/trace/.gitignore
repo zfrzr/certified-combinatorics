@@ -1,0 +1,6 @@
+enum_sidon
+check_trace
+pack_v3
+*.trc
+data/
+check_trace_v

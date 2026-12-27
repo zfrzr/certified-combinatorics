@@ -1,0 +1,18 @@
+Build lines, from this folder (no other include path is needed):
+
+  g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -o pack_192s_big5 pack_v3w_big5.cpp
+  g++ -O3 -march=native -std=c++17 -pthread -DWBITS=192 -DFINDRUN -o pack_192g_big5 pack_v3w_gbig5.cpp
+
+Compiler of the tested binaries: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux x86-64.
+
+CPU variants. The sources switch on three compiler macros: __AVX512F__ (list scans of the family form), __AVX512VBMI__ (table scan of the leaf
+solver) and __BMI2__. With -march=native the binary therefore depends on the build host:
+  AVX-512F and VBMI (for example Zen 4 / Zen 5, Ice Lake and later)   both vector paths
+  AVX-512F without VBMI (Skylake-X, Cascade Lake)                     vector list scans, plain table scan     = -march=cascadelake
+  no AVX-512 (Zen 3 and older, client Intel)                          plain 64-bit code in both places        = -march=znver3
+The three variants must give the same counters and the same log lines (they differ in speed only). Compared on test units of [123] and on the
+known split of [102]: host build (AVX-512F and VBMI) against the -march=znver3 build: equal line by line.
+Checksums of the binaries built from this folder with the two lines above on the test host (AVX-512F and VBMI); a build on another host or with
+another compiler differs:
+  a61e71efb9b34ec0d4c2b188c89f2c160e2d49ea389d2b490ec22edf8d38bf33  pack_192s_big5
+  7b32b707ca94ea2eec29115158c8aa23ed32ad79dec5756b1deaa90136e0d1aa  pack_192g_big5
