@@ -25,8 +25,8 @@
 
 \newcommand{\SR}{\operatorname{SR}}
 \newcommand{\iv}[1]{[#1]}
-\newcommand{\twelvesplit}{166}
-\newcommand{\twelvelow}{167}
+\newcommand{\twelvesplit}{167}
+\newcommand{\twelvelow}{168}
 \newcommand{\spn}{\operatorname{span}}
 \newcommand{\mask}{\mu}
 \newcommand{\refl}{\rho}
@@ -415,7 +415,7 @@ For $k=6$ it is one step early: it gives $86$ for $\iv{49}$ but only $0.15$ for 
 \draw (8.84,0.45) node[yes,label=above:$102$] {} -- (9.16,-2.23) node[no,label=below:$103$] {};
 \draw (9.84,2.34) node[yes,label=above:$121$] {} -- (10.16,-1.01) node[no,label=below:$122$] {};
 \draw (10.84,0.77) node[yes,label=above:$145$] {} -- (11.16,-1.82) node[no,label=below:$146$] {};
-\draw (11.84,2.35) -- (12.16,-0.96); \node[guess,label=above:$167$] at (11.84,2.35) {}; \node[guess,label=below:$168$] at (12.16,-0.96) {};
+\draw (11.84,2.35) node[yes,label=above:$167$] {} -- (12.16,-0.96); \node[guess,label=below:$168$] at (12.16,-0.96) {};
 \draw[dashed] (12.64,1.72) -- (12.64,4.77); \node[guess] at (12.64,1.72) {}; \node[guess] at (12.64,4.77) {};
 \draw[dashed] (13.00,-1.10) -- (13.00,1.90); \node[guess] at (13.00,-1.10) {}; \node[guess] at (13.00,1.90) {};
 \draw[dashed] (13.36,-4.96) -- (13.36,-1.00); \node[guess] at (13.36,-4.96) {}; \node[guess] at (13.36,-1.00) {};
@@ -440,7 +440,7 @@ which \cref{thm:eleven} confirms, and it is the reason we focused the search for
 and $\iv{146}$.
 
 For $k=12$ the estimate is about $220$ for $\iv{167}$ and $0.11$ for $\iv{168}$, which suggests
-$\SR(12)=168$. For $k=13$ and $k=14$ the largest class size is too rare to sample, so we can only
+$\SR(12)=168$. The partition of $\iv{\twelvesplit}$ in \cref{app:split12} gives $\SR(12)\ge\twelvelow$. For $k=13$ and $k=14$ the largest class size is too rare to sample, so we can only
 bracket its share (\cref{fig:heuristic}). That suggests $\SR(13)$ is $192$ or $193$ and $\SR(14)$ is $218$ or $219$, with
 less confidence. The fit behind these ranges can be tested where the exact estimate is known. With the largest size
 counted exactly it is within a factor of $1.5$ for $k=10$ and $11$, but about $80$ times too low for $k=12$,
@@ -664,8 +664,9 @@ $14$-sets that the search had to visit ($4{,}361{,}410{,}543{,}782$ in all), and
 the run, the rule for any mix of sizes agreed with the exhaustive leaf procedure on $17{,}700$ small
 leaves. Given the leaves of the known splits of $\iv{145}$, the search found them again with three to
 seven classes left, and on $\iv{141}$ to $\iv{144}$ with up to four. In the profile
-$3\times14+8\times13$, two separately written programs decided again a sample of $114$ leaves and
-$1{,}156{,}647$ leaves in $69$ groups, with the same answers. This search was run once, by one program
+$3\times14+8\times13$, separately written programs decided again $1{,}105$ random leaves, all
+$8{,}443$ leaves with four to six cheap $14$-sets, where about $77\%$ of the expected splits would lie,
+and $1{,}156{,}647$ leaves in $69$ groups. None has a split. This search was run once, by one program
 family, and wrote no certificate. An earlier search, which took minutes, had shown that $\iv{156}$ has no
 $11$-split.
 
@@ -679,7 +680,7 @@ one program. A certificate that an independent checker can read, or a second sea
 would put them on the same footing as $\SR(9)=103$. For twelve classes the known bounds are
 $155\le\SR(12)\le185$~\cite{RRG2026}. The partition of $\iv{\twelvesplit}$ in \cref{app:split12}, found in
 the same way as that of $\iv{145}$ and checked by the Lean kernel, gives $\SR(12)\ge\twelvelow$. The
-estimate of \cref{sec:heuristic} suggests $\SR(12)=168$.
+estimate of \cref{sec:heuristic} suggests $\SR(12)=168$, which would follow if $\iv{168}$ has no split.
 The searches get harder as $n$ comes down towards $\SR(k)$, so excluding the first interval without a
 split is always the most expensive step.
 
@@ -1181,11 +1182,11 @@ S.~Stevens, whose proof that $\SR(8)=83$ contains the ordering arguments of \cre
 % BIBLIOGRAPHY (inlined .bbl; source: references.bib, style plain)
 %======================================================================
 % BEGIN k12 split (written by release/set_k12_split.py; do not edit by hand)
-\section{A partition of \texorpdfstring{$\iv{\twelvesplit}$}{[166]} into twelve Sidon sets}\label[appendix]{app:split12}
+\section{A partition of \texorpdfstring{$\iv{\twelvesplit}$}{[167]} into twelve Sidon sets}\label[appendix]{app:split12}
 %======================================================================
 
 \Cref{tab:split12} lists a $12$-split of $\iv{\twelvesplit}$, which gives $\SR(12)\ge\twelvelow$. The classes have sizes
-$14,14,14,14,14,14,14,14,14,14,13,13$.
+$15,14,14,14,14,14,14,14,14,14,13,13$.
 
 \begin{table}[ht]
 \centering\footnotesize
@@ -1193,18 +1194,18 @@ $14,14,14,14,14,14,14,14,14,14,13,13$.
 \toprule
 class & elements & size\\
 \midrule
-1 & $2, 23, 31, 32, 57, 80, 84, 94, 96, 99, 116, 127, 134, 140$ & 14\\
-2 & $3, 13, 14, 29, 63, 65, 68, 85, 92, 98, 106, 110, 129, 138$ & 14\\
-3 & $4, 6, 12, 24, 35, 74, 77, 81, 90, 107, 117, 122, 141, 166$ & 14\\
-4 & $5, 8, 9, 38, 47, 64, 82, 88, 101, 113, 128, 133, 135, 149$ & 14\\
-5 & $10, 27, 39, 53, 60, 62, 75, 78, 109, 115, 119, 120, 139, 147$ & 14\\
-6 & $11, 15, 30, 41, 42, 51, 76, 79, 93, 126, 132, 148, 150, 155$ & 14\\
-7 & $17, 25, 44, 45, 49, 55, 86, 89, 102, 104, 111, 125, 137, 154$ & 14\\
-8 & $19, 20, 33, 40, 59, 70, 95, 103, 112, 118, 130, 159, 161, 164$ & 14\\
-9 & $21, 36, 37, 50, 61, 69, 71, 91, 97, 114, 153, 156, 160, 165$ & 14\\
-10 & $22, 28, 54, 58, 67, 72, 83, 100, 121, 123, 124, 131, 143, 158$ & 14\\
-11 & $1, 16, 18, 43, 46, 52, 56, 87, 105, 144, 151, 152, 163$ & 13\\
-12 & $7, 26, 34, 48, 66, 73, 108, 136, 142, 145, 146, 157, 162$ & 13\\
+1 & $1, 5, 25, 31, 39, 66, 87, 102, 103, 105, 112, 134, 145, 157, 162$ & 15\\
+2 & $2, 29, 41, 44, 48, 50, 64, 88, 93, 101, 118, 119, 129, 151$ & 14\\
+3 & $4, 12, 13, 38, 61, 65, 75, 77, 80, 97, 108, 115, 121, 166$ & 14\\
+4 & $7, 8, 10, 16, 53, 72, 84, 94, 107, 114, 132, 143, 147, 164$ & 14\\
+5 & $9, 14, 18, 32, 45, 83, 98, 99, 109, 133, 139, 141, 158, 161$ & 14\\
+6 & $11, 15, 23, 24, 56, 58, 76, 79, 86, 125, 130, 136, 152, 167$ & 14\\
+7 & $17, 34, 46, 60, 67, 69, 82, 85, 116, 122, 126, 127, 146, 154$ & 14\\
+8 & $19, 22, 30, 37, 51, 73, 74, 90, 100, 131, 135, 140, 159, 165$ & 14\\
+9 & $20, 35, 47, 54, 55, 57, 78, 95, 106, 111, 120, 124, 150, 156$ & 14\\
+10 & $21, 26, 49, 59, 62, 70, 71, 89, 96, 113, 128, 142, 144, 148$ & 14\\
+11 & $3, 6, 27, 28, 36, 43, 63, 91, 104, 110, 149, 153, 163$ & 13\\
+12 & $33, 40, 42, 52, 68, 81, 92, 117, 123, 137, 138, 155, 160$ & 13\\
 \bottomrule
 \end{tabular}
 \caption{A partition of $\iv{\twelvesplit}$ into twelve Sidon sets.}
@@ -1242,8 +1243,8 @@ M.~A. Espinosa-Garc{\'i}a and D.~Pellicer.
 \bibitem{Code}
 Z.~Frazier.
 \newblock Search, checker and Lean development for the Sidon--Ramsey numbers, release
-  \texttt{sidon-ramsey/v3}.
-\newblock \url{https://github.com/zfrzr/certified-combinatorics/tree/sidon-ramsey/v3/projects/sidon-ramsey}, 2026.
+  \texttt{sidon-ramsey/v4}.
+\newblock \url{https://github.com/zfrzr/certified-combinatorics/tree/sidon-ramsey/v4/projects/sidon-ramsey}, 2026.
 
 \bibitem{Data}
 Z.~Frazier.
