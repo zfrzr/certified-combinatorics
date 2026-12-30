@@ -9,7 +9,8 @@ Trust levels:
 - **certified**: a certificate written by the search and accepted in full by the independent checker
   `scripts/trace/check_trace.cpp` (Proposition 4 of the paper);
 - **kernel**: checked by the Lean 4 kernel (`decide +kernel`; no `native_decide`, standard axioms only);
-- **search**: one run of one program, no certificate.
+- **search**: one run of one program, no certificate;
+- **search, repeated**: the same, and a second program written separately gave the same answer.
 
 ## 1. Results
 
@@ -25,17 +26,18 @@ Trust levels:
 | §5.3 | [123]: no 10-split | search | same | `search_logs_123/` |
 | Thm 3, upper | [122]: no 10-split, SR(10) <= 122 | search | `pack_v3.cpp` with `leaf_cost.h` and `pair_fam.h` | `search_logs_122/` |
 | Thm 4, lower | [145] splits into 11 sets (also [141]–[144]) | kernel | `Stats/SidonRamsey/Split141.lean` ... `Split145.lean`, `scripts/witness/found_n14?_k11.txt` | — |
-| §5.4, App. G | [167] splits into 12 sets, SR(12) >= 168 (also [165], [166]) | kernel | `Stats/SidonRamsey/Split165.lean` ... `Split167.lean`, `scripts/witness/found_n16?_k12.txt` | — |
+| §5.4, App. A | [167] splits into 12 sets, SR(12) >= 168 (also [165], [166]) | kernel | `Stats/SidonRamsey/Split165.lean` ... `Split167.lean`, `scripts/witness/found_n16?_k12.txt` | — |
 | §5.4 | [156]: no 11-split (earlier bound) | search | not part of this release | `search_logs_156/` |
 | Thm 4, upper | [146]: no 11-split, SR(11) <= 146 | search | `scripts/sr11/` (letters s, g, d, e; `rebuild_binaries.sh`) | `search_logs_146/` |
+| Thm 4, upper | [146] again, 21 of the 22 profiles (all but 3x14 + 8x13) | search, repeated | `scripts/sr11/second/` | results in `scripts/sr11/second/results/` |
 | §4 | split counts of [64] and [65], the [65] counterexample, the heuristic table | two programs for the counts; the heuristic is used in no proof | not part of this release | — |
 | §5.5 | checker soundness; [8] with k = 2 and [15] with k = 3 end to end | kernel | `Stats/SidonRamsey/*.lean`, `scripts/lean/trace_to_lean.py` | — |
-| §5.5, App. D, E | the search rules, for every n (the lists of rulers and long sets are assumed complete) | kernel | `Stats/SidonRamsey/Rules/`; `lake exe costruletest` | — |
+| §5.5, App. B, C | the search rules, for every n (the lists of rulers and long sets are assumed complete) | kernel | `Stats/SidonRamsey/Rules/`; `lake exe costruletest` | — |
 
 ## 2. Programs
 
 - `scripts/exact_cover/pack_v3.cpp`: the search (packing tree, pruning rules, reflection, certificate
-  writer). `leaf_cost.h` is the cost rule of Appendix E, with the cost vector, its rescaling and the caps
+  writer). `leaf_cost.h` is the cost rule of Appendix C, with the cost vector, its rescaling and the caps
   K = 460, 510 printed there. `pair_fam.h` holds the shared scans and the two-size rule. `long_sets.cpp`
   builds the lists of long-span sets used by the cost rule.
 - `scripts/trace/check_trace.cpp`: the checker. It shares no code with the search and computes the largest
@@ -50,7 +52,7 @@ Trust levels:
 Build the checker with `g++ -O3 -march=native -std=c++17 -pthread -o check_trace check_trace.cpp`, from the
 `code_<rev>/` folder named in the table for that certificate. The commands of the archived checks:
 
-- [103], in 40 parts and a merge (Appendix F of the paper):
+- [103], in 40 parts and a merge (Appendix B of the paper):
   `check_trace --tab 11 --tab 10:86 --part j --nparts 40 --done-out part_j.done <all traces>` for j = 0..39, then
   `check_trace --tab 11 --tab 10:86 --done-in part_0.done ... --done-in part_39.done <all traces>`
   (output: `check_103/merge.log`; the done files that it read are in `check_103/done/`). Heavy parts and

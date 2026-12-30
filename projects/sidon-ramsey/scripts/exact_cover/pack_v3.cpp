@@ -742,7 +742,7 @@ static void tChunk(char type, long long id, u128 s1, const string& body) {   // 
   lock_guard<mutex> g(traceMu); fwrite(c.data(), 1, c.size(), traceF); fflush(traceF);
 }
 static long long wPrune = 0, wLeaf = 0; static bool pairDirect = true; static const int MAXD = 64; static const int CMAX = 32768; static int cliqueMax = 32768, cliqueNF = 5, preNF = 2, lvlPrune = 3;
-// Clique rules (proofs: Appendix D of the paper); none of these changes the set of leaves:
+// Clique rules (proofs: Appendix B of the paper); none of these changes the set of leaves:
 //   --fep 0|1|2   forced-endpoint filter: off / at clique roots (default) / at clique roots and at every level
 //   --look L      endpoint lookahead in the clique levels: 0 off, 1 distinct-endpoint test on suffix masks, 2 also the
 //                 span budget and bottleneck tests

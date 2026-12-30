@@ -1,8 +1,9 @@
 # The search behind SR(11) = 146
 
 Section 5.4 of the paper: [146] has no split into 11 Sidon sets. The search is `../exact_cover/pack_v3.cpp`
-widened to boards of up to 191 points, with the leaf rules of Appendix E (one size, two sizes, any mix of
-sizes, small remainders). It ran once, on 22 class-size profiles in 891 units, and wrote no certificate.
+widened to boards of up to 191 points, with the leaf rules of Appendix C (one size, two sizes, any mix of
+sizes, small remainders). It ran once, on 22 class-size profiles in 891 units, and wrote no certificate. `second/` holds a second,
+separately written search of 21 of these profiles.
 
 ## Files
 

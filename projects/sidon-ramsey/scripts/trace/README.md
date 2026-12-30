@@ -95,7 +95,7 @@ above still describes every record. What changed in how the checker gets there:
   depend on the thread count (start-up at n = 127: 869,342 sets, 183 CPU-s, 52 s wall on 4 threads).
 * Clique records: the same leaves are enumerated (count and hash must still match), but lists are first
   reduced by tests that only remove sets lying in no clique of the required size and span sum: the
-  forced-endpoint filter to its fixed point (proof: Appendix D of the paper;
+  forced-endpoint filter to its fixed point (proof: Appendix B of the paper;
   the checker's version also applies per-minimum / per-maximum span sums and the bottleneck bound), the
   endpoint lookahead on suffix masks (rule 3), and re-compaction of child lists into dense contexts.
 * A `2` record at a branch child is accepted without building the child's list when the minima or the

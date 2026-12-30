@@ -6,9 +6,10 @@ year = 2026
 headline = "SR(9) = 103 (certified), SR(10) = 122, SR(11) = 146, SR(12) >= 168"
 lake_targets = ["SidonRamsey"]
 axioms = "projects/sidon-ramsey/Axioms.lean"
-lean_modules = ["Stats.SidonRamsey.Statement", "Stats.SidonRamsey.Check", "Stats.SidonRamsey.Root", "Stats.SidonRamsey.Small", "Stats.SidonRamsey.Split121", "Stats.SidonRamsey.Split141", "Stats.SidonRamsey.Split142", "Stats.SidonRamsey.Split143", "Stats.SidonRamsey.Split144", "Stats.SidonRamsey.Split145", "Stats.SidonRamsey.Split165", "Stats.SidonRamsey.Split166", "Stats.SidonRamsey.Split167", "Stats.SidonRamsey.Rules.CostRule", "Stats.SidonRamsey.Rules.Limits", "Stats.SidonRamsey.Rules.Direct", "Stats.SidonRamsey.Rules.TwoClass", "Stats.SidonRamsey.Rules.SmallNode", "Stats.SidonRamsey.Rules.Endpoints", "Stats.SidonRamsey.Rules.Floor", "Stats.SidonRamsey.Rules.ShortestFirst"]
-paths = ["projects/sidon-ramsey", "projects/sidon-ramsey/paper", "projects/sidon-ramsey/scripts", "projects/sidon-ramsey/scripts/exact_cover", "projects/sidon-ramsey/scripts/lean", "projects/sidon-ramsey/scripts/sr11", "projects/sidon-ramsey/scripts/sr11/inputs", "projects/sidon-ramsey/scripts/sr11/inputs/sums", "projects/sidon-ramsey/scripts/trace", "projects/sidon-ramsey/scripts/witness"]
+lean_modules = ["Stats.SidonRamsey.Statement", "Stats.SidonRamsey.Check", "Stats.SidonRamsey.Root", "Stats.SidonRamsey.Small", "Stats.SidonRamsey.ClassCheck", "Stats.SidonRamsey.Split121", "Stats.SidonRamsey.Split141", "Stats.SidonRamsey.Split142", "Stats.SidonRamsey.Split143", "Stats.SidonRamsey.Split144", "Stats.SidonRamsey.Split145", "Stats.SidonRamsey.Split165", "Stats.SidonRamsey.Split166", "Stats.SidonRamsey.Split167", "Stats.SidonRamsey.Rules.CostRule", "Stats.SidonRamsey.Rules.Limits", "Stats.SidonRamsey.Rules.Direct", "Stats.SidonRamsey.Rules.TwoClass", "Stats.SidonRamsey.Rules.SmallNode", "Stats.SidonRamsey.Rules.Endpoints", "Stats.SidonRamsey.Rules.Floor", "Stats.SidonRamsey.Rules.ShortestFirst"]
+paths = ["projects/sidon-ramsey", "projects/sidon-ramsey/paper", "projects/sidon-ramsey/scripts", "projects/sidon-ramsey/scripts/exact_cover", "projects/sidon-ramsey/scripts/lean", "projects/sidon-ramsey/scripts/sr11", "projects/sidon-ramsey/scripts/sr11/inputs", "projects/sidon-ramsey/scripts/sr11/inputs/sums", "projects/sidon-ramsey/scripts/sr11/second", "projects/sidon-ramsey/scripts/sr11/second/results", "projects/sidon-ramsey/scripts/trace", "projects/sidon-ramsey/scripts/witness"]
 
 [ids]
-tag = "sidon-ramsey/v4"
+tag = "sidon-ramsey/v5"
+hexagon = "2612.09091"
 zenodo = "10.5281/zenodo.25674826"

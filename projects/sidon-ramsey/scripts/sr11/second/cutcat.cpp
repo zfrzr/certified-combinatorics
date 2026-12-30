@@ -1,0 +1,14 @@
+// cutcat.cpp -- the part of a list file (cat_sets) up to cost K, sorted by the four points of least weight (the points that other cheap sets use most), so that a reader can skip blocks: cutcat in K out
+// usage: [PASSES=p] cutcat in K out        with p passes over the input only a part of the sets is in memory at a time
+#include <bits/stdc++.h>
+#include <sys/mman.h>
+using namespace std; typedef uint64_t u;
+static const int U42[42] = {100,97,92,89,84,80,75,72,68,64,60,57,54,52,48,45,42,39,37,34,31,29,27,25,24,22,19,17,16,14,12,10,8,7,5,4,3,3,2,1,0,0};
+int main(int ac, char** v) {
+  if (ac != 4) return 2; FILE* f = fopen(v[1], "rb"); if (!f) return 2; unsigned char h[16]; if (fread(h, 1, 16, f) != 16) return 2; const int s = h[4], n = h[5], K = atoi(v[2]), half = (n - 1) / 2; long long N; memcpy(&N, h + 8, 8); vector<int> w(n + 1), rk(n + 1), o; for (int x = 1; x <= n; x++) { w[x] = U42[(int)floor(min(x - 1, n - x) * 40.0 / half + 0.5)]; o.push_back(x); }
+  stable_sort(o.begin(), o.end(), [&](int a, int b) { return w[a] < w[b]; }); for (int i = 0; i < n; i++) rk[o[i]] = i;
+  const int P = getenv("PASSES") ? atoi(getenv("PASSES")) : 1; h[6] = K & 255; h[7] = K >> 8; FILE* g = fopen(v[3], "wb"); if (!g) return 2; fwrite(h, 1, 16, g); long long M = 0, blocks = 0; vector<int> cut(P + 1, 0); cut[P] = n;
+  if (P > 1) { vector<long long> c(n, 0); vector<unsigned char> b(16 << 20); size_t m; long long all = 0; while ((m = fread(b.data(), 16, 1 << 20, f)) > 0) for (size_t q = 0; q < m; q++) { const unsigned char* e = b.data() + 16 * q; if ((e[0] | e[1] << 8) > K) continue; int k = n; for (int j = 0; j < s; j++) k = min(k, rk[e[2 + j]]); c[k]++; all++; } long long a = 0; int p = 1; for (int k = 0; k < n && p < P; k++) { a += c[k]; if (a >= all * p / P) cut[p++] = k + 1; } for (; p < P; p++) cut[p] = n; }
+  struct R { u key; unsigned char e[16]; }; vector<unsigned char> b(16 << 20); for (int p = 0; p < P; p++) { vector<R> r; size_t m; fseek(f, 16, SEEK_SET); while ((m = fread(b.data(), 16, 1 << 20, f)) > 0) for (size_t q = 0; q < m; q++) { const unsigned char* e = b.data() + 16 * q; if ((e[0] | e[1] << 8) > K) continue; R x; memcpy(x.e, e, 16); int k[16]; for (int j = 0; j < s; j++) k[j] = rk[e[2 + j]]; partial_sort(k, k + 4, k + s); if (k[0] < cut[p] || k[0] >= cut[p + 1]) continue; x.key = (u)k[0] << 24 | (u)k[1] << 16 | (u)k[2] << 8 | (u)k[3]; r.push_back(x); }
+  stable_sort(r.begin(), r.end(), [](const R& a, const R& c) { return a.key < c.key; }); M += (long long)r.size(); for (auto& x : r) fwrite(x.e, 1, 16, g); for (size_t i = 0; i < r.size(); i++) blocks += !i || r[i].key != r[i - 1].key; }
+  memcpy(h + 8, &M, 8); fseek(g, 0, SEEK_SET); fwrite(h, 1, 16, g); if (fclose(g)) return 2; printf("%s: %d-sets of cost <= %d: %lld of %lld records, %lld blocks\n", v[3], s, K, M, N, blocks); return 0; }

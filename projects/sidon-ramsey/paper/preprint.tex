@@ -1,25 +1,31 @@
-% Uses e-jc.sty (unmodified, from https://www.combinatorics.org/files/e-jc.sty).
-% Commands and checksums for every computation in this paper are in ../REPRODUCIBILITY.md.
+% Hexagon preprint: plain article class, same text as paper.tex (the E-JC version). Keep the two in step.
 \documentclass[12pt]{article}
-\def\cleverefoptions{capitalise,nameinlink}
-\usepackage[amsmath,cleveref]{e-jc}
+\usepackage[a4paper,margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage{mathtools}
 \usepackage{booktabs,array}
 \usepackage{enumitem}
 \usepackage{tikz}
 \usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,citecolor=black,linkcolor=black,urlcolor=blue]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
 
-% Preprint: no dateline, no copyright line and a plain page-number footer.
-\makeatletter
-\def\the@dateline{}
-\renewcommand{\ps@plain}{\renewcommand{\@oddfoot}{\hfil\footrm\thepage\hfil}\renewcommand{\@evenfoot}{\@oddfoot}}
-\pagestyle{plain}
-\makeatother
-% MSC2020: 11B13 additive bases incl. Sidon sets; 05D10 Ramsey theory; 05B10 difference sets;
-% 68R05 combinatorics in computer science.
-\MSC{11B13, 05D10, 05B10, 68R05}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\renewcommand{\leq}{\leqslant}
+\renewcommand{\geq}{\geqslant}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}
 
 \numberwithin{equation}{section}
 
@@ -58,9 +64,9 @@ $(1,1,1,1,1)$ & $4\times12+5\times11$ & $15{,}120$ & $557{,}753$ & $29{,}637{,}3
 % ---------------------------------------------------------------------------------------------
 
 \title{The Sidon--Ramsey numbers \texorpdfstring{$\SR(9)$}{SR(9)}, \texorpdfstring{$\SR(10)$}{SR(10)} and \texorpdfstring{$\SR(11)$}{SR(11)}}
-\author{Zachary Frazier}
-\authortext{}{Independent Researcher, Seattle, WA, USA
-  (\email{zach@zacharyfrazier.org}; ORCID \href{https://orcid.org/0009-0007-7212-9769}{0009-0007-7212-9769}).}
+\author{Zachary Frazier\thanks{Independent Researcher, Seattle, WA, USA
+  (\texttt{zach@zacharyfrazier.org}; ORCID \href{https://orcid.org/0009-0007-7212-9769}{0009-0007-7212-9769}).}}
+\date{}
 
 \begin{document}
 
@@ -83,6 +89,8 @@ certificate. A weaker bound of $\SR(10)\le125$ is certified. In the same way we 
 new partition of $\{1,\dots,145\}$ and a search that writes no certificate. A partition of
 $\{1,\dots,\twelvesplit\}$ into twelve Sidon sets gives $\SR(12)\ge\twelvelow$. The partitions, the basic
 checking algorithm and the search rules are verified in Lean~4.
+
+\medskip\noindent\textbf{Mathematics Subject Classifications:} 11B13, 05D10, 05B10, 68R05
 \end{abstract}
 
 
@@ -116,7 +124,7 @@ $k^2-O(k^{1.525})\le\SR(k)\le k^2+1.996\,k^{3/2}+O(k)$. \Cref{tab:history} lists
 bounds for $k\ge6$. The upper bounds of Rold\'an-Pensado, Raggi and Garibay~\cite{RRG2026} combine slack
 counting, an enumeration of rigid sets and integer weights from linear programs, all checked in exact
 arithmetic. Their lower bound $\SR(9)\ge103$ comes from the partition of $\iv{102}$ reproduced in
-\cref{app:split102}. Stevens~\cite{Stevens2026} records that M.~Rakhmanov obtained $\SR(8)=83$
+\cref{tab:split102}. Stevens~\cite{Stevens2026} records that M.~Rakhmanov obtained $\SR(8)=83$
 independently. Yang~\cite{Yang2026} prints the source code of his search in the paper. The computation is
 not formalised and writes no certificate. Our proofs use none of the results announced since~\cite{RRG2026}.
 
@@ -172,7 +180,7 @@ $\SR(11)=146$.
 \end{theorem}
 
 The lower bound in \cref{thm:main} is the partition of~\cite{RRG2026}. The partition of $\iv{121}$ that
-gives the lower bound in \cref{thm:ten} is new (\cref{app:split121}). The upper bound in \cref{thm:main}
+gives the lower bound in \cref{thm:ten} is new (\cref{tab:split121}). The upper bound in \cref{thm:main}
 and the bound $\SR(10)\le125$ are proved by a search that writes a certificate, which an independent
 program verifies. We prove that its acceptance implies the bound. The upper bound in \cref{thm:ten} is
 proved by a search for $\iv{122}$ with faster leaf rules that writes no certificate, so it also rests on
@@ -440,7 +448,7 @@ which \cref{thm:eleven} confirms, and it is the reason we focused the search for
 and $\iv{146}$.
 
 For $k=12$ the estimate is about $220$ for $\iv{167}$ and $0.11$ for $\iv{168}$, which suggests
-$\SR(12)=168$. The partition of $\iv{\twelvesplit}$ in \cref{app:split12} gives $\SR(12)\ge\twelvelow$. For $k=13$ and $k=14$ the largest class size is too rare to sample, so we can only
+$\SR(12)=168$. The partition of $\iv{\twelvesplit}$ in \cref{tab:split12} gives $\SR(12)\ge\twelvelow$. For $k=13$ and $k=14$ the largest class size is too rare to sample, so we can only
 bracket its share (\cref{fig:heuristic}). That suggests $\SR(13)$ is $192$ or $193$ and $\SR(14)$ is $218$ or $219$, with
 less confidence. The fit behind these ranges can be tested where the exact estimate is known. With the largest size
 counted exactly it is within a factor of $1.5$ for $k=10$ and $11$, but about $80$ times too low for $k=12$,
@@ -490,7 +498,7 @@ $\sum_jT_j$), but their leaves are decided for different class sizes.}
 \end{table}
 
 \begin{proof}[Proof of \cref{thm:main}]
-The partition of $\iv{102}$ in \cref{app:split102} and~\eqref{eq:monotone} give $\SR(9)\ge103$. The
+The partition of $\iv{102}$ in \cref{tab:split102} and~\eqref{eq:monotone} give $\SR(9)\ge103$. The
 final run of the checker accepts the certificate for $n=103$, $k=9$, together with the done records
 written by the runs of the checker on the parts of the same certificate files. By \cref{thm:checker} and \cref{app:parts},
 $\iv{103}$ has no $9$-split, and~\eqref{eq:monotone} gives $\SR(9)\le103$.
@@ -508,7 +516,7 @@ $n\le\SR(k)$, and on $36$ single profiles, $28$ of them feasible, with and witho
 \ref{it:table}. It accepts the certificates for $\iv{36}$, $\iv{51}$ and $\iv{66}$ ($k=5,6,7$) and
 rejects those for $\iv{35}$, $\iv{50}$ and $\iv{65}$, each at a leaf that has a solution. For
 $\iv{65}$ this holds with every leaf procedure and table option. For $\iv{102}$ we took the task that
-contains the reflected split of \cref{app:split102} and let the checker decide only the leaf of that
+contains the reflected split of \cref{tab:split102} and let the checker decide only the leaf of that
 split, and it rejects the task. It also rejects all $101$ corrupted certificates that we produced, run with one and with three threads. They are of ten
 kinds: a child dropped or added, a wrong vertex cover, a wrong record kind, a leaf replaced by a
 pruning record, a wrong leaf count or hash, truncation, and a missing or misnumbered task. These tests
@@ -522,7 +530,7 @@ $\iv{104}$.
 \subsection{\texorpdfstring{$\SR(10)$}{SR(10)}}\label{sec:ten}
 
 For $k=10$ and $120\le n\le127$ the largest Sidon subset of $\iv n$ has $M=13$ elements, and the
-slack is $130-n$. The partition of $\iv{121}$ in \cref{app:split121} was found by the search of
+slack is $130-n$. The partition of $\iv{121}$ in \cref{tab:split121} was found by the search of
 \cref{sec:124} for $n=121$ and the profile with one $13$-element class, run as a search for a partition
 that stops at the first one found and takes the tasks in decreasing order of an estimate of the number of
 partitions they contain. The estimate sums, over the final steps of a task, the proportion of Sidon sets
@@ -561,7 +569,7 @@ decided by the rules of \cref{sec:124}, and no certificate was written.}
 \label{tab:ten}
 \end{table}
 
-The partition of $\iv{121}$ in \cref{app:split121} and~\eqref{eq:monotone} give $\SR(10)\ge122$. The
+The partition of $\iv{121}$ in \cref{tab:split121} and~\eqref{eq:monotone} give $\SR(10)\ge122$. The
 final run of the checker accepts the certificate for $n=125$, $k=10$, together with the done records of
 the runs on its parts. By \cref{thm:checker} and \cref{app:parts}, $\iv{125}$ has no $10$-split, and~\eqref{eq:monotone} gives
 $\SR(10)\le125$.
@@ -625,7 +633,7 @@ $\iv{122}$), and a separate program confirmed this count. In all, $226{,}500{,}3
 exhaustive leaf procedure. This search was run once, by one program, and wrote no certificate.
 
 \begin{proof}[Proof of \cref{thm:ten}]
-The partition of $\iv{121}$ in \cref{app:split121} and~\eqref{eq:monotone} give $\SR(10)\ge122$. The
+The partition of $\iv{121}$ in \cref{tab:split121} and~\eqref{eq:monotone} give $\SR(10)\ge122$. The
 search of this section finds no $10$-split of $\iv{122}$, and~\eqref{eq:monotone} gives
 $\SR(10)\le122$.
 \end{proof}
@@ -636,7 +644,7 @@ The previous bounds are $134\le\SR(11)\le158$~\cite{RRG2026}. We have $G(14)=127
 for $128\le n\le151$ the largest Sidon subset of $\iv n$ has $14$ elements.
 
 \begin{proof}[Proof of the lower bound in \cref{thm:eleven}]
-\Cref{tab:split145} in \cref{app:split145} is an $11$-split of $\iv{145}$, and~\eqref{eq:monotone}
+\Cref{tab:split145} in \cref{app:partitions} is an $11$-split of $\iv{145}$, and~\eqref{eq:monotone}
 gives $\SR(11)\ge146$.
 \end{proof}
 
@@ -663,22 +671,30 @@ with sizes $3\times14+8\times13$. In every profile, a separate program counted t
 $14$-sets that the search had to visit ($4{,}361{,}410{,}543{,}782$ in all), and the counts agree. Before
 the run, the rule for any mix of sizes agreed with the exhaustive leaf procedure on $17{,}700$ small
 leaves. Given the leaves of the known splits of $\iv{145}$, the search found them again with three to
-seven classes left, and on $\iv{141}$ to $\iv{144}$ with up to four. In the profile
-$3\times14+8\times13$, separately written programs decided again $1{,}105$ random leaves, all
-$8{,}443$ leaves with four to six cheap $14$-sets, where about $77\%$ of the expected splits would lie,
-and $1{,}156{,}647$ leaves in $69$ groups. None has a split. This search was run once, by one program
-family, and wrote no certificate. An earlier search, which took minutes, had shown that $\iv{156}$ has no
+seven classes left, and on $\iv{141}$ to $\iv{144}$ with up to four. The search wrote no certificate.
+
+A second program, written separately and sharing no code with the first, has searched $21$ of the $22$
+profiles, all except $3\times14+8\times13$. It took about $277$ CPU-hours and found no split. It also
+relies on the cost rule for any mix of sizes (\cref{app:cost}), but it uses the rule from the first class
+on and treats all sizes alike, while the first program chooses the $14$-element classes first. As a test,
+it found all $5{,}942$ splits of $\iv{64}$ with sizes $10+6\times9$, and all $5{,}060$ partitions that we
+planted in $\iv{146}$, $230$ for each profile.
+
+Only the first program has searched the whole profile $3\times14+8\times13$. There, separately written
+programs decided again $1{,}105$ random leaves and another $1{,}156{,}647$ leaves in $69$ groups. None has
+a split. By the estimate of \cref{sec:heuristic}, about $91\%$ of the expected splits of $\iv{146}$ would
+lie in the other $21$ profiles. An earlier search, which took minutes, had shown that $\iv{156}$ has no
 $11$-split.
 
 \begin{proof}[Proof of the upper bound in \cref{thm:eleven}]
-The search of this section finds no $11$-split of $\iv{146}$, and~\eqref{eq:monotone} gives
+The first search of this section finds no $11$-split of $\iv{146}$, and~\eqref{eq:monotone} gives
 $\SR(11)\le146$.
 \end{proof}
 
-\paragraph{Open questions.} The upper bounds $\SR(10)\le122$ and $\SR(11)\le146$ each rest on one run of
-one program. A certificate that an independent checker can read, or a second search written separately,
-would put them on the same footing as $\SR(9)=103$. For twelve classes the known bounds are
-$155\le\SR(12)\le185$~\cite{RRG2026}. The partition of $\iv{\twelvesplit}$ in \cref{app:split12}, found in
+\paragraph{Open questions.} The upper bound $\SR(10)\le122$ rests on one run of one program, and so does
+the profile $3\times14+8\times13$ in the proof of $\SR(11)\le146$. A certificate that an independent
+checker can read would put both bounds on the same footing as $\SR(9)=103$. For twelve classes the known bounds are
+$155\le\SR(12)\le185$~\cite{RRG2026}. The partition of $\iv{\twelvesplit}$ in \cref{tab:split12}, found in
 the same way as that of $\iv{145}$ and checked by the Lean kernel, gives $\SR(12)\ge\twelvelow$. The
 estimate of \cref{sec:heuristic} suggests $\SR(12)=168$, which would follow if $\iv{168}$ has no split.
 The searches get harder as $n$ comes down towards $\SR(k)$, so excluding the first interval without a
@@ -698,7 +714,7 @@ $n\le126$.
 
 The Lean kernel runs this function on the certificates for $\iv8$ with $k=2$ and $\iv{15}$ with $k=3$,
 so these two cases are checked end to end. It also checks the partitions of $\iv{121}$, $\iv{145}$ and $\iv{\twelvesplit}$
-in \cref{app:split121,app:split145,app:split12}, so the lower bounds $\SR(10)\ge122$, $\SR(11)\ge146$ and
+in \cref{tab:split121,tab:split145,tab:split12}, so the lower bounds $\SR(10)\ge122$, $\SR(11)\ge146$ and
 $\SR(12)\ge\twelvelow$ are kernel-checked. The certificates for $\iv{103}$ and $\iv{125}$ are far out of reach for the kernel. The
 $3\times10^{10}$ leaves of the first alone would take around $10^7$ CPU-hours. A compiled run of the
 verified function would take a few thousand CPU-hours, but it would trust the Lean compiler. Finding a
@@ -715,22 +731,44 @@ implement the rules or about the completeness of their lists, and no search is r
 
 \subsection*{Data availability}
 The certificates for $\iv{103}$ and $\iv{125}$, the checker's verdicts, the exact sources of the
-programs that wrote and checked them, and the logs of the searches for $\iv{103}$, $\iv{104}$,
+programs that wrote and checked them, and the logs of the first searches for $\iv{103}$, $\iv{104}$,
 $\iv{122}$ to $\iv{125}$, $\iv{146}$ and $\iv{156}$ are archived at~\cite{Data}. The source code of the searches, the
-checker, the partitions and the Lean development are at~\cite{Code}, together with the commands that check
-the archived certificates. The other certificates mentioned in this paper are not archived, since their
+checker, the partitions and the Lean development are at~\cite{Code}, together with the results of the second
+search for $\iv{146}$ and the commands that check the archived certificates. The other certificates mentioned in this paper are not archived, since their
 results follow from these two by~\eqref{eq:monotone}.
+
+\subsection*{Use of AI tools}
+AI coding agents (Anthropic's Claude and Google's Gemini) helped, under the author's direction, to
+write the code, run the computations and draft this manuscript. The author reviewed and edited the
+content and takes full responsibility for it. \Cref{thm:main} and the bound $\SR(10)\le125$ do not depend on trusting these agents: they rest on
+the lemmas proved here and on the checker of \cref{sec:cert}. The upper bounds of \cref{thm:ten,thm:eleven} rest on the
+search programs. The rule of \cref{sec:124} that holds back the smallest class was
+proposed by Gemini. The checker was
+also written with AI assistance, which is why it is kept short, shares no code with the search, and
+was tested against corrupted certificates.
+
+\subsection*{Acknowledgements}
+We thank E.~Rold\'an-Pensado, M.~Raggi and T.~Garibay for publishing their verification code. Our
+search follows their method, and our lower bound for $k=9$ is their partition of~$\iv{102}$. We thank
+S.~Stevens, whose proof that $\SR(8)=83$ contains the ordering arguments of \cref{lem:sf} and of the cost rule in \cref{sec:124}.
 
 \appendix
 
 %======================================================================
-\section{A partition of \texorpdfstring{$\iv{102}$}{[102]} into nine Sidon sets}\label[appendix]{app:split102}
+\section{Partitions}\label[appendix]{app:partitions}
 %======================================================================
 
-\Cref{tab:split102} lists the $9$-split of $\iv{102}$ that gives the lower bound $\SR(9)\ge103$
-of~\cite{RRG2026}, as published in their verification repository. The classes have sizes
-$12,12,12,12,11,11,11,11,10$. Each class is a Sidon set, as one checks by listing its at most $66$
-positive differences, and together the classes partition $\iv{102}$.
+\Cref{tab:split102,tab:split121,tab:split145,tab:split12} list the partitions behind the lower bounds.
+Each class is a Sidon set, as one checks by listing its positive differences, and together the classes of
+each table partition $\iv n$.
+
+The $9$-split of $\iv{102}$ in \cref{tab:split102} gives $\SR(9)\ge103$. It is the partition of Rold\'an-Pensado, Raggi and
+Garibay~\cite{RRG2026}, as published in their verification repository, with classes of sizes
+$12,12,12,12,11,11,11,11,10$. The other three partitions are new. The $10$-split of $\iv{121}$ gives
+$\SR(10)\ge122$, with sizes $13,12,12,12,12,12,12,12,12,12$. The $11$-split of $\iv{145}$ gives
+$\SR(11)\ge146$, with sizes $14,14,14,14,13,13,13,13,13,12,12$. The $12$-split of $\iv{\twelvesplit}$
+gives $\SR(12)\ge\twelvelow$, with sizes $15,14,14,14,14,14,14,14,14,14,13,13$. These three are checked
+by the Lean kernel (\cref{sec:eight}).
 
 \begin{table}[ht]
 \centering\small
@@ -749,17 +787,9 @@ class & elements & size\\
 9 & $22, 23, 28, 41, 44, 48, 58, 81, 90, 92$ & 10\\
 \bottomrule
 \end{tabular}
-\caption{A partition of $\iv{102}$ into nine Sidon sets~\cite{RRG2026}.}
+\caption{A partition of $\iv{102}$ into nine Sidon sets, due to Rold\'an-Pensado, Raggi and Garibay~\cite{RRG2026}, as published in their verification code. It gives $\SR(9)\ge103$.}
 \label{tab:split102}
 \end{table}
-
-
-%======================================================================
-\section{A partition of \texorpdfstring{$\iv{121}$}{[121]} into ten Sidon sets}\label[appendix]{app:split121}
-%======================================================================
-
-\Cref{tab:split121} lists a $10$-split of $\iv{121}$, which gives $\SR(10)\ge122$. The classes have sizes
-$13,12,12,12,12,12,12,12,12,12$.
 
 \begin{table}[ht]
 \centering\small
@@ -779,16 +809,9 @@ class & elements & size\\
 10 & $16, 18, 22, 40, 45, 56, 59, 71, 84, 91, 92, 101$ & 12\\
 \bottomrule
 \end{tabular}
-\caption{A partition of $\iv{121}$ into ten Sidon sets.}
+\caption{A new partition of $\iv{121}$ into ten Sidon sets. It gives $\SR(10)\ge122$.}
 \label{tab:split121}
 \end{table}
-
-%======================================================================
-\section{A partition of \texorpdfstring{$\iv{145}$}{[145]} into eleven Sidon sets}\label[appendix]{app:split145}
-%======================================================================
-
-\Cref{tab:split145} lists an $11$-split of $\iv{145}$, which gives $\SR(11)\ge146$. The classes have sizes
-$14,14,14,14,13,13,13,13,13,12,12$.
 
 \begin{table}[ht]
 \centering\small
@@ -809,8 +832,32 @@ class & elements & size\\
 11 & $12, 29, 33, 55, 58, 68, 73, 74, 82, 110, 133, 140$ & 12\\
 \bottomrule
 \end{tabular}
-\caption{A partition of $\iv{145}$ into eleven Sidon sets.}
+\caption{A new partition of $\iv{145}$ into eleven Sidon sets. It gives $\SR(11)\ge146$.}
 \label{tab:split145}
+\end{table}
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{cll}
+\toprule
+class & elements & size\\
+\midrule
+1 & $1, 5, 25, 31, 39, 66, 87, 102, 103, 105, 112, 134, 145, 157, 162$ & 15\\
+2 & $2, 29, 41, 44, 48, 50, 64, 88, 93, 101, 118, 119, 129, 151$ & 14\\
+3 & $4, 12, 13, 38, 61, 65, 75, 77, 80, 97, 108, 115, 121, 166$ & 14\\
+4 & $7, 8, 10, 16, 53, 72, 84, 94, 107, 114, 132, 143, 147, 164$ & 14\\
+5 & $9, 14, 18, 32, 45, 83, 98, 99, 109, 133, 139, 141, 158, 161$ & 14\\
+6 & $11, 15, 23, 24, 56, 58, 76, 79, 86, 125, 130, 136, 152, 167$ & 14\\
+7 & $17, 34, 46, 60, 67, 69, 82, 85, 116, 122, 126, 127, 146, 154$ & 14\\
+8 & $19, 22, 30, 37, 51, 73, 74, 90, 100, 131, 135, 140, 159, 165$ & 14\\
+9 & $20, 35, 47, 54, 55, 57, 78, 95, 106, 111, 120, 124, 150, 156$ & 14\\
+10 & $21, 26, 49, 59, 62, 70, 71, 89, 96, 113, 128, 142, 144, 148$ & 14\\
+11 & $3, 6, 27, 28, 36, 43, 63, 91, 104, 110, 149, 153, 163$ & 13\\
+12 & $33, 40, 42, 52, 68, 81, 92, 117, 123, 137, 138, 155, 160$ & 13\\
+\bottomrule
+\end{tabular}
+\caption{A new partition of $\iv{\twelvesplit}$ into twelve Sidon sets. It gives $\SR(12)\ge\twelvelow$.}
+\label{tab:split12}
 \end{table}
 
 
@@ -1057,6 +1104,31 @@ full class $A$ that passes the reflection rule and the child rule. Then $A$ is a
 whose task part was accepted, a contradiction.
 \end{proof}
 
+\subsection{Checking in parts}\label[subappendix]{app:parts}
+
+The certificates of $\iv{103}$ and $\iv{125}$ to $\iv{127}$ were checked in several runs. Everything the
+checker computes at the root, the light sets and the order of the leaves depend only on $n$, $k$, the
+reflection flag, $c$ and the bytes of the certificate. A \emph{part run} makes all the root checks of
+\cref{sec:cert} and verifies some of the tasks, chosen by task and profile number modulo $m$. For each
+task it verifies, it writes a \emph{done record} with the profile, the task number, the length of the task
+part and its SHA-256 hash.\footnote{The earlier whole-task runs for $\iv{103}$ recorded the length and a
+$64$-bit FNV-1a hash instead. The final run accepts that format and checks the task header itself. All
+divided runs for $\iv{103}$ and all runs for $\iv{125}$ to $\iv{127}$ use SHA-256.} A heavy task can also
+be divided by its leaves. A \emph{divided run} makes every check on the task part, but decides only the
+leaves whose number in visit order is in one residue class modulo $m$. It records the residue and $m$.
+
+A final run reads the certificate and the done records and repeats all the root checks. It checks each
+task part itself or matches it with done records of the same profile, task number, length and hash. It
+rejects duplicate task parts, done records that match nothing or disagree, a mix of whole and divided
+records for one task, and divided records that do not cover each residue modulo one $m$ exactly once.
+Then it checks that every task has a part, as in \cref{sec:cert}.
+
+Assume that every done record was written by a run with the same $n$, $k$, reflection flag and $c$, and
+that no two different task parts have the same hash. Then every task that the final run did not check
+itself was checked on the same bytes, either whole or by $m$ divided runs that together decided every
+leaf exactly once. So acceptance by the final run means the same as acceptance by a single run, and
+\cref{thm:checker} applies.
+
 %======================================================================
 \section{The cost rule in detail}\label[appendix]{app:cost}
 %======================================================================
@@ -1137,80 +1209,8 @@ It finds those by splitting $U$ into a lower and an upper half: Sidon sets $P$ a
 form a Sidon set exactly when they share no difference and no distance between a point of $P$ and a
 point of $Q$ is a difference of $P$ or of $Q$. All other nodes go to the exhaustive leaf procedure.
 
-%======================================================================
-\section{Checking in parts}\label[appendix]{app:parts}
-%======================================================================
-
-The certificates of $\iv{103}$ and $\iv{125}$ to $\iv{127}$ were checked in several runs. Everything the
-checker computes at the root, the light sets and the order of the leaves depend only on $n$, $k$, the
-reflection flag, $c$ and the bytes of the certificate. A \emph{part run} makes all the root checks of
-\cref{sec:cert} and verifies some of the tasks, chosen by task and profile number modulo $m$. For each
-task it verifies, it writes a \emph{done record} with the profile, the task number, the length of the task
-part and its SHA-256 hash.\footnote{The earlier whole-task runs for $\iv{103}$ recorded the length and a
-$64$-bit FNV-1a hash instead. The final run accepts that format and checks the task header itself. All
-divided runs for $\iv{103}$ and all runs for $\iv{125}$ to $\iv{127}$ use SHA-256.} A heavy task can also
-be divided by its leaves. A \emph{divided run} makes every check on the task part, but decides only the
-leaves whose number in visit order is in one residue class modulo $m$. It records the residue and $m$.
-
-A final run reads the certificate and the done records and repeats all the root checks. It checks each
-task part itself or matches it with done records of the same profile, task number, length and hash. It
-rejects duplicate task parts, done records that match nothing or disagree, a mix of whole and divided
-records for one task, and divided records that do not cover each residue modulo one $m$ exactly once.
-Then it checks that every task has a part, as in \cref{sec:cert}.
-
-Assume that every done record was written by a run with the same $n$, $k$, reflection flag and $c$, and
-that no two different task parts have the same hash. Then every task that the final run did not check
-itself was checked on the same bytes, either whole or by $m$ divided runs that together decided every
-leaf exactly once. So acceptance by the final run means the same as acceptance by a single run, and
-\cref{thm:checker} applies.
-
-\subsection*{Use of AI tools}
-AI coding agents (Anthropic's Claude and Google's Gemini) helped, under the author's direction, to
-write the code, run the computations and draft this manuscript. The author reviewed and edited the
-content and takes full responsibility for it. \Cref{thm:main} and the bound $\SR(10)\le125$ do not depend on trusting these agents: they rest on
-the lemmas proved here and on the checker of \cref{sec:cert}. The upper bound of \cref{thm:ten} rests in
-addition on the search program. The rule of \cref{sec:124} that holds back the smallest class was
-proposed by Gemini. The checker was
-also written with AI assistance, which is why it is kept short, shares no code with the search, and
-was tested against corrupted certificates.
-
-\subsection*{Acknowledgements}
-We thank E.~Rold\'an-Pensado, M.~Raggi and T.~Garibay for publishing their verification code. Our
-search follows their method, and our lower bound for $k=9$ is their partition of~$\iv{102}$. We thank
-S.~Stevens, whose proof that $\SR(8)=83$ contains the ordering arguments of \cref{lem:sf} and of the cost rule in \cref{sec:124}.
-
 % BIBLIOGRAPHY (inlined .bbl; source: references.bib, style plain)
 %======================================================================
-% BEGIN k12 split (written by release/set_k12_split.py; do not edit by hand)
-\section{A partition of \texorpdfstring{$\iv{\twelvesplit}$}{[167]} into twelve Sidon sets}\label[appendix]{app:split12}
-%======================================================================
-
-\Cref{tab:split12} lists a $12$-split of $\iv{\twelvesplit}$, which gives $\SR(12)\ge\twelvelow$. The classes have sizes
-$15,14,14,14,14,14,14,14,14,14,13,13$.
-
-\begin{table}[ht]
-\centering\footnotesize
-\begin{tabular}{cll}
-\toprule
-class & elements & size\\
-\midrule
-1 & $1, 5, 25, 31, 39, 66, 87, 102, 103, 105, 112, 134, 145, 157, 162$ & 15\\
-2 & $2, 29, 41, 44, 48, 50, 64, 88, 93, 101, 118, 119, 129, 151$ & 14\\
-3 & $4, 12, 13, 38, 61, 65, 75, 77, 80, 97, 108, 115, 121, 166$ & 14\\
-4 & $7, 8, 10, 16, 53, 72, 84, 94, 107, 114, 132, 143, 147, 164$ & 14\\
-5 & $9, 14, 18, 32, 45, 83, 98, 99, 109, 133, 139, 141, 158, 161$ & 14\\
-6 & $11, 15, 23, 24, 56, 58, 76, 79, 86, 125, 130, 136, 152, 167$ & 14\\
-7 & $17, 34, 46, 60, 67, 69, 82, 85, 116, 122, 126, 127, 146, 154$ & 14\\
-8 & $19, 22, 30, 37, 51, 73, 74, 90, 100, 131, 135, 140, 159, 165$ & 14\\
-9 & $20, 35, 47, 54, 55, 57, 78, 95, 106, 111, 120, 124, 150, 156$ & 14\\
-10 & $21, 26, 49, 59, 62, 70, 71, 89, 96, 113, 128, 142, 144, 148$ & 14\\
-11 & $3, 6, 27, 28, 36, 43, 63, 91, 104, 110, 149, 153, 163$ & 13\\
-12 & $33, 40, 42, 52, 68, 81, 92, 117, 123, 137, 138, 155, 160$ & 13\\
-\bottomrule
-\end{tabular}
-\caption{A partition of $\iv{\twelvesplit}$ into twelve Sidon sets.}
-\label{tab:split12}
-\end{table}
 % END k12 split
 
 \begin{thebibliography}{12}
@@ -1243,8 +1243,8 @@ M.~A. Espinosa-Garc{\'i}a and D.~Pellicer.
 \bibitem{Code}
 Z.~Frazier.
 \newblock Search, checker and Lean development for the Sidon--Ramsey numbers, release
-  \texttt{sidon-ramsey/v4}.
-\newblock \url{https://github.com/zfrzr/certified-combinatorics/tree/sidon-ramsey/v4/projects/sidon-ramsey}, 2026.
+  \texttt{sidon-ramsey/v5}.
+\newblock \url{https://github.com/zfrzr/certified-combinatorics/tree/sidon-ramsey/v5/projects/sidon-ramsey}, 2026.
 
 \bibitem{Data}
 Z.~Frazier.
@@ -1267,7 +1267,7 @@ J.~P. Robinson.
 \bibitem{RRG2026}
 E.~Rold{\'a}n-Pensado, M.~Raggi, and T.~Garibay.
 \newblock Bounds for {Sidon--Ramsey} and van der {Waerden} numbers, 2026.
-\newblock Preprint \arxiv{2611.41715}v2, 10 December 2026. Verification code:
+\newblock Preprint \arxiv{2611.41715}v2, December 2026. Verification code:
   \url{https://github.com/mraggi/sidon-ramsey-verification}. Not refereed.
 
 \bibitem{Shearer1990}

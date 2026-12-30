@@ -885,7 +885,7 @@ static long long wPrune = 0, wLeaf = 0; static bool pairDirect = true; static co
 static const int CMAX0 = 32768; static const int CMAX = CMAXBIG; static int preMax = CMAX0, famMax = CMAXBIG; static std::atomic<long long> bigCnt{0};   // BIG: CMAX0 = limit of the frozen build; preMax (--premax, test only) = limit of the early compact branch; famMax (--fammax) = limit of the family form at a node with two full sets left
 static int cliqueMax = 32768, cliqueNF = 5, preNF = 2, lvlPrune = 3;
 static long long chFill[2][12], chScan[2][12], chMissT = 0; static int chFromT = -1;   // BIG3: totals of the chain counters
-// Clique rules (proofs: Appendix D of the paper); none of these changes the set of leaves:
+// Clique rules (proofs: Appendix B of the paper); none of these changes the set of leaves:
 //   --fep 0|1|2   forced-endpoint filter: off / at clique roots (default) / at clique roots and at every level
 //   --look L      endpoint lookahead in the clique levels: 0 off, 1 distinct-endpoint test on suffix masks, 2 also the
 //                 span budget and bottleneck tests

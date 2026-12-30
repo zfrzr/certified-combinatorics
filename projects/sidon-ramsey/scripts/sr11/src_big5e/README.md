@@ -169,7 +169,7 @@ own leaf call (`leafFree`) beside the one-size path in `FamKernel::node()`; a ro
 
 ## Small nodes (`--smallnodes`), big5e part 1
 
-Part 1 and part 2 came as two patches with written proofs (Appendix E of the paper; Lean: `Rules/SmallNode.lean`, `Rules/Limits.lean`),
+Part 1 and part 2 came as two patches with written proofs (Appendix C of the paper; Lean: `Rules/SmallNode.lean`, `Rules/Limits.lean`),
 and each was read line by line. Nothing in them was changed here except one safeguard line in
 `FreeRule::node` that both readings of part 2 asked for (marked `BIG5E-M`: a list that becomes a root list is reset completely; no count changes).
 

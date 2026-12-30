@@ -1,8 +1,8 @@
 # The search
 
 `pack_v3.cpp` decides whether [n] = {1,...,n} splits into k Sidon sets, by the search of Section 3 and
-Appendix D of the paper. It chooses the full classes (largest possible size M) as whole sets in a fixed key
-order, prunes with the rules of Appendix D, and decides the remaining points at the leaves. With
+Appendix B of the paper. It chooses the full classes (largest possible size M) as whole sets in a fixed key
+order, prunes with the rules of Appendix B, and decides the remaining points at the leaves. With
 `--trace FILE` it writes the certificate that `../trace/check_trace.cpp` checks.
 
 **Credits.** The model (slack, profiles, full classes taken from Golomb rulers, the rest solved exactly) is
@@ -13,7 +13,7 @@ due to S. Stevens (`sr8/README.md` in that repository).
 | file | purpose |
 |---|---|
 | `pack_v3.cpp` | the search; its header lists every option |
-| `leaf_cost.h` | the cost rule of Appendix E: Stevens's cost vector, its rescaling and the caps K = 460, 510 |
+| `leaf_cost.h` | the cost rule of Appendix C: Stevens's cost vector, its rescaling and the caps K = 460, 510 |
 | `pair_fam.h` | shared scans over leaves with common sets, the two-size rule, the pair mode used for [122] |
 | `long_sets.cpp` | lists the long-span Sidon sets the cost rule needs  |
 | `rulers.cpp`, `rulers_fast.cpp` | all Golomb rulers with K marks and length at most L |
