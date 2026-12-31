@@ -7,6 +7,7 @@ Paper, partitions, search programs and Lean 4 proofs for:
 A *Sidon set* is a set of integers whose positive differences are all distinct. The Sidon–Ramsey number SR(k) is the
 least n such that [n] = {1, ..., n} cannot be partitioned into k Sidon sets.
 
+- **Preprint (Hexagon):** [hexagon:2612.13488v1](https://hexagonmath.org/2612.13488v1)
 - **Partitions and full run logs (Zenodo):** <https://doi.org/10.5281/zenodo.25731864>
 
 ## Results

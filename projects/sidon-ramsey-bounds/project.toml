@@ -11,4 +11,5 @@ paths = ["projects/sidon-ramsey-bounds/logs", "projects/sidon-ramsey-bounds/pape
 
 [ids]
 tag = "sidon-ramsey-bounds/v1"
+hexagon = "2612.13488v1"
 zenodo = "10.5281/zenodo.25731864"
