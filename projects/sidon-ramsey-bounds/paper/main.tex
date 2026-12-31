@@ -1,9 +1,11 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{amssymb}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
@@ -13,13 +15,14 @@
 \newcommand{\key}{\kappa}
 \setlength{\emergencystretch}{2em}
 
-\title{Bounds for the Sidon--Ramsey numbers $\SR(12)$ to $\SR(22)$}
-\author{Zachary Frazier\thanks{Independent Researcher, Seattle, WA, USA
-  (\texttt{zach@zacharyfrazier.org}; ORCID \href{https://orcid.org/0009-0007-7212-9769}{0009-0007-7212-9769}).}}
-\date{}
+\title[Bounds for the Sidon--Ramsey numbers]{Bounds for the Sidon--Ramsey numbers SR(12) to SR(22)}
+\author{Zachary Frazier}
+\thanks{Independent Researcher, Seattle, WA, USA. \texttt{zach@zacharyfrazier.org}.
+  \emph{ORCID:} \href{https://orcid.org/0009-0007-7212-9769}{\mbox{0009-0007-7212-9769}}}
+\subjclass[2020]{Primary 11B13; Secondary 05D10, 05B10, 68R05}
+\keywords{Sidon set, Golomb ruler, Sidon--Ramsey number}
 
 \begin{document}
-\maketitle
 
 \begin{abstract}
 A Sidon set is a set of integers whose positive differences are all distinct. The Sidon--Ramsey number
@@ -32,9 +35,9 @@ several very short Golomb rulers as classes, anneals the next classes and comple
 exactly. They are verified in Lean~4. We also show $\SR(12)\le171$ and $\SR(13)\le199$ by exhaustive
 searches that choose classes of all sizes in a single order. Together with an earlier partition this gives
 $168\le\SR(12)\le171$ and $190\le\SR(13)\le199$.
-
-\medskip\noindent\textbf{Mathematics Subject Classifications:} 11B13, 05D10, 05B10, 68R05
 \end{abstract}
+
+\maketitle
 
 \section{Introduction}\label{sec:intro}
 
@@ -83,6 +86,8 @@ None of the works cited in the table has been refereed.
 
 \begin{table}[ht]
 \centering
+\caption{Bounds for $\SR(k)$, $12\le k\le22$.}
+\label{tab:bounds}
 \begin{tabular}{rrrrr}
 \toprule
 & \multicolumn{2}{c}{lower bound} & \multicolumn{2}{c}{upper bound}\\
@@ -104,8 +109,6 @@ $k$ & earlier & this paper & earlier & this paper\\
 % END bounds
 \bottomrule
 \end{tabular}
-\caption{Bounds for $\SR(k)$, $12\le k\le22$.}
-\label{tab:bounds}
 \end{table}
 
 We observe that $\SR(k)\ge k^2$ for all $k\le19$.
@@ -141,6 +144,8 @@ a few inner elements left out. Table~\ref{tab:sizes} shows the fixed classes we 
 
 \begin{table}[ht]
 \centering
+\caption{The new $k$-splits of $[n]$. The entry $4\times16$ stands for four classes with $16$ points.}
+\label{tab:sizes}
 \begin{tabular}{rrll}
 \toprule
 $k$ & $n$ & sizes of the classes & fixed classes\\
@@ -158,8 +163,6 @@ $k$ & $n$ & sizes of the classes & fixed classes\\
 % END sizes
 \bottomrule
 \end{tabular}
-\caption{The new $k$-splits of $[n]$. The entry $4\times16$ stands for four classes with $16$ points.}
-\label{tab:sizes}
 \end{table}
 
 \subsection{Completing the partition}
@@ -245,6 +248,10 @@ rulers of length at most $170$. None has a split.
 
 \begin{table}[ht]
 \centering
+\caption{The four exhaustive searches for $12$-splits. A node is a choice of a class. The last two columns give the
+time in CPU hours for the search and for making the lists. The searches for $n\ge172$ ran on a $16$-core AMD Ryzen~9 9950X. The one for
+$n=171$ used the second program, and most of it ran on rented servers with slower processors.}
+\label{tab:search}
 \begin{tabular}{rrrrrrr}
 \toprule
 $n$ & $K$ & $\lfloor K/12\rfloor$ & $|\mathcal L|$ & nodes & search & lists\\
@@ -255,10 +262,6 @@ $172$ & $5{,}636$ & $469$ & $11{,}782{,}348$ & $886{,}520{,}976{,}166$ & $23$ & 
 $171$ & $5{,}836$ & $486$ & $28{,}042{,}724$ & $15{,}561{,}715{,}229{,}509$ & $819$ & $5.5$\\
 \bottomrule
 \end{tabular}
-\caption{The four exhaustive searches for $12$-splits. A node is a choice of a class. The last two columns give the
-time in CPU hours for the search and for making the lists. The searches for $n\ge172$ ran on a $16$-core AMD Ryzen~9 9950X. The one for
-$n=171$ used the second program, and most of it ran on rented servers with slower processors.}
-\label{tab:search}
 \end{table}
 
 \subsection{\texorpdfstring{The search for $13$ classes}{The search for 13 classes}}\label{sec:thirteen}
@@ -281,6 +284,9 @@ nodes, with three to seven classes to come. At these open nodes the list is too 
 
 \begin{table}[ht]
 \centering
+\caption{The two exhaustive searches for $13$-splits. The last column gives the time in CPU hours for the search, without the
+lists and the open nodes.}
+\label{tab:thirteen}
 \begin{tabular}{rrrrrrrr}
 \toprule
 $n$ & $K$ & $\lfloor K/13\rfloor$ & $L$ & $|\mathcal L|$ & nodes & open nodes & search\\
@@ -289,9 +295,6 @@ $200$ & $13{,}858$ & $1066$ & $1155$ & $3{,}155{,}580$ & $178{,}138{,}514{,}207$
 $199$ & $11{,}067$ & $851$ & $945$ & $6{,}580{,}814$ & $3{,}969{,}819{,}091{,}207$ & $3{,}348{,}181$ & $134$\\
 \bottomrule
 \end{tabular}
-\caption{The two exhaustive searches for $13$-splits. The last column gives the time in CPU hours for the search, without the
-lists and the open nodes.}
-\label{tab:thirteen}
 \end{table}
 
 For the open nodes we made the list of all Sidon sets with key at most $L+20$. It has $23{,}523{,}728$ members for $n=199$ and
@@ -462,8 +465,10 @@ Preprint, Hexagon 2612.05269v2, 2026.
 \section{Tables of the partitions}\label{app:tables}
 
 % BEGIN splits
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[189]$ into 13 Sidon sets, so $\SR(13)\ge190$.}
+\label{tab:split13}
 \begin{tabular}{l}
 \toprule
 $1, 6, 39, 54, 57, 64, 65, 99, 111, 130, 139, 143, 160, 166, 180, 182$ \\
@@ -481,12 +486,12 @@ $25, 38, 42, 61, 71, 76, 85, 87, 126, 151, 157, 158, 178$ \\
 $27, 28, 31, 55, 67, 86, 97, 115, 131, 138, 140, 148, 153$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[189]$ into 13 Sidon sets, so $\SR(13)\ge190$.}
-\label{tab:split13}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[218]$ into 14 Sidon sets, so $\SR(14)\ge219$. Only 7 of the sets are listed. The other 7 are their mirror images under $x\mapsto219-x$.}
+\label{tab:split14}
 \begin{tabular}{l}
 \toprule
 $1, 3, 11, 23, 54, 57, 83, 84, 90, 99, 131, 149, 154, 168, 189, 193, 206, 217$ \\
@@ -498,12 +503,12 @@ $6, 22, 52, 72, 78, 80, 109, 113, 132, 156, 177, 194, 195, 209$ \\
 $20, 34, 66, 69, 91, 100, 107, 124, 144, 163, 174, 184, 186, 192$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[218]$ into 14 Sidon sets, so $\SR(14)\ge219$. Only 7 of the sets are listed. The other 7 are their mirror images under $x\mapsto219-x$.}
-\label{tab:split14}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[247]$ into 15 Sidon sets, so $\SR(15)\ge248$.}
+\label{tab:split15}
 \begin{tabular}{l}
 \toprule
 $3, 21, 33, 35, 74, 87, 93, 96, 122, 130, 155, 172, 179, 195, 199, 200, 210, 246$ \\
@@ -523,12 +528,12 @@ $14, 49, 64, 80, 109, 110, 113, 131, 136, 150, 178, 189, 221, 233, 241$ \\
 $6, 7, 60, 83, 85, 92, 100, 103, 187, 191, 220, 226, 247$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[247]$ into 15 Sidon sets, so $\SR(15)\ge248$.}
-\label{tab:split15}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[276]$ into 16 Sidon sets, so $\SR(16)\ge277$.}
+\label{tab:split16}
 \begin{tabular}{l}
 \toprule
 $2, 13, 40, 65, 77, 86, 100, 116, 142, 145, 178, 185, 186, 233, 235, 239, 252, 257, 267$ \\
@@ -549,12 +554,12 @@ $12, 21, 50, 90, 124, 154, 165, 171, 172, 175, 187, 214, 237, 242, 273$ \\
 $1, 3, 44, 58, 83, 89, 137, 147, 166, 184, 193, 200, 244, 265$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[276]$ into 16 Sidon sets, so $\SR(16)\ge277$.}
-\label{tab:split16}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[301]$ into 17 Sidon sets, so $\SR(17)\ge302$.}
+\label{tab:split17}
 \begin{tabular}{l}
 \toprule
 $1, 34, 56, 72, 73, 98, 102, 121, 142, 152, 155, 179, 187, 215, 230, 271, 277, 289, 291$ \\
@@ -576,12 +581,12 @@ $3, 8, 15, 35, 99, 100, 117, 133, 175, 186, 212, 216, 241, 264, 279$ \\
 $26, 32, 41, 49, 109, 112, 122, 194, 210, 221, 242, 260, 261, 285, 297$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[301]$ into 17 Sidon sets, so $\SR(17)\ge302$.}
-\label{tab:split17}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[334]$ into 18 Sidon sets, so $\SR(18)\ge335$.}
+\label{tab:split18}
 \begin{tabular}{l}
 \toprule
 $6, 13, 85, 97, 99, 103, 118, 123, 140, 150, 153, 198, 199, 227, 238, 261, 269, 305, 321, 330$ \\
@@ -604,12 +609,12 @@ $8, 40, 50, 73, 74, 101, 144, 148, 161, 202, 217, 224, 233, 279, 281, 319$ \\
 $16, 17, 62, 100, 110, 142, 162, 220, 231, 254, 280, 285, 294, 297, 310$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[334]$ into 18 Sidon sets, so $\SR(18)\ge335$.}
-\label{tab:split18}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[361]$ into 19 Sidon sets, so $\SR(19)\ge362$.}
+\label{tab:split19}
 \begin{tabular}{l}
 \toprule
 $11, 31, 35, 72, 75, 114, 126, 144, 169, 182, 204, 214, 215, 231, 262, 267, 281, 288, 290, 296$ \\
@@ -633,12 +638,12 @@ $26, 56, 68, 91, 145, 155, 161, 202, 229, 236, 251, 268, 269, 282, 330, 351, 354
 $12, 19, 28, 66, 87, 102, 112, 198, 218, 221, 263, 271, 312, 323, 341, 342$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[361]$ into 19 Sidon sets, so $\SR(19)\ge362$.}
-\label{tab:split19}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[423]$ into 21 Sidon sets, so $\SR(21)\ge424$.}
+\label{tab:split21}
 \begin{tabular}{l}
 \toprule
 $2, 35, 41, 42, 44, 71, 79, 139, 144, 159, 187, 200, 211, 245, 266, 270, 292, 323, 341, 355, 405, 417$ \\
@@ -664,12 +669,12 @@ $59, 60, 86, 100, 131, 135, 137, 154, 167, 220, 254, 263, 278, 283, 311, 333, 37
 $20, 23, 39, 49, 63, 69, 179, 186, 234, 242, 269, 273, 284, 301, 362, 380$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[423]$ into 21 Sidon sets, so $\SR(21)\ge424$.}
-\label{tab:split21}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering\footnotesize
+\caption{A new partition of $[464]$ into 22 Sidon sets, so $\SR(22)\ge465$.}
+\label{tab:split22}
 \begin{tabular}{l}
 \toprule
 $1, 16, 18, 40, 84, 95, 96, 142, 148, 193, 229, 247, 254, 263, 267, 277, 296, 304, 336, 339, 367, 427, 432, 453$ \\
@@ -696,8 +701,6 @@ $19, 32, 56, 101, 144, 161, 173, 194, 235, 288, 334, 345, 353, 354, 409, 434, 44
 $23, 36, 54, 62, 94, 127, 131, 141, 183, 190, 224, 300, 302, 322, 325, 392, 445$ \\
 \bottomrule
 \end{tabular}
-\caption{A new partition of $[464]$ into 22 Sidon sets, so $\SR(22)\ge465$.}
-\label{tab:split22}
 \end{table}
 % END splits
 
