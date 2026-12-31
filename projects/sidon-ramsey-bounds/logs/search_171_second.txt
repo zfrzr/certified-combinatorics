@@ -1,0 +1,19 @@
+Second search for a partition of [171] into 12 Sidon sets (ex2.cpp built with -DBUND=1). Points per class at most 15, D = 240, lists to key 835.
+ex2 171 12 15 240 OPEN PART 200 16 L15 L14 L13 L12        # PART = 0 to 199
+weights: 100,97,92,89,84,80,75,72,68,64,60,57,54,52,48,45,42,39,37,34,31,29,27,25,24,22,19,17,16,14,12,10,8,7,5,4,3,3,2,1,0,0
+
+200 of 200 parts, 24713124507243 nodes, 45880 open nodes, no partition, CPU 1173.0 h. The parts are in search_171_second_parts.txt.
+The lists were made with cat_lists.cpp. They hold the same sets as the ones the first search read, which came from gencat.cpp and mix.cpp.
+
+--- the lists made again with gen2.cpp, in 1816 parts, and compared set by set with the ones the first search read
+15 points, cost <= 2000: 278570 sets, the same sets
+14 points, cost <= 595: 27780868 sets, the same sets
+13 points, cost <= 355: 39192 sets, the same sets
+12 points, cost <= 115: 0 sets, the same
+
+--- the open nodes of the two searches, up to the reflection x -> 172 - x
+first search:  45879 nodes, 45146 different
+second search: 45880 nodes, 45146 different, the same as in the first search. Only the number of repeats differs.
+by the number of classes left, first:  2: 1201, 3: 37853, 4: 6819, 5: 6
+by the number of classes left, second: 2: 1201, 3: 37854, 4: 6819, 5: 6
+Every open node of the second search is one of the first, where all of them were decided: no partition (search_171.txt).

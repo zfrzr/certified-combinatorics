@@ -1,0 +1,28 @@
+Search for a partition of [174] into 12 Sidon sets: second program (cat_lists.cpp, excl.cpp).
+
+--- list 15 <= 2000
+[174]: cost-bounded search: 1238976 Sidon 15-sets of cost <= 2000 written (1238976 by the cost table), least cost 590; 478704 rulers reached (of length <= 173), 1238976 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed:
+exit 0 wall 1058 s, CPU 9295 s (2.58 h), peak resident 0.01 GB
+--- list 14 <= 570
+[174]: cost-bounded search: 27237362 Sidon 14-sets of cost <= 570 written (27237362 by the cost table), least cost 382; 26173880 rulers reached (of length <= 173), 189210258 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed: 8:13219693 9:7599717773 10:58471145736 11:114441149421 12:51403679476 13:3184659182
+exit 0 wall 1807 s, CPU 15654 s (4.35 h), peak resident 0.01 GB
+--- list 13 <= 340
+[174]: cost-bounded search: 30724 Sidon 13-sets of cost <= 340 written (30724 by the cost table), least cost 277; 4728712 rulers reached (of length <= 173), 42548884 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed: 3:340000 4:27980000 5:46758 6:504193 7:81202262 8:761549139 9:19882084714 10:36976675373 11:16422201620 12:907065392
+exit 0 wall 466 s, CPU 4051 s (1.13 h), peak resident 0.01 GB
+--- list 12 <= 110
+[174]: cost-bounded search: 0 Sidon 12-sets of cost <= 110 written (0 by the cost table), least cost -1; 0 rulers reached (of length <= 173), 0 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed: 2:1060000 3:23620000 4:306440000 5:143748 6:972300 7:8733214 8:16198324 9:4320294 10:39210
+exit 0 wall 11 s, CPU 81 s (0.02 h), peak resident 0.01 GB
+--- cmpsets: the lists of both programs hold the same sets
+[174] 15-sets: 1238976 and 1238976, repeats 0 0: SAME SETS
+[174] 14-sets: 27237362 and 27237362, repeats 0 0: SAME SETS
+[174] 13-sets: 30724 and 30724, repeats 0 0: SAME SETS
+--- excl
+[174] k 12 D 230: U 8010, first bound 667, keys known to 800, 27902782 sets, least key 590
+nodes: 1:1369 2:587047 3:46820809 4:665637462 5:200890788 6:50094471 7:2837892 8:14823 9:9 10:0 11:0 12:0
+open:
+RESULT n 174 k 12 part 0/1 nodes 966884670 open 0 splits 0
+exit 0 wall 65 s, CPU 196 s (0.05 h), peak resident 3.59 GB

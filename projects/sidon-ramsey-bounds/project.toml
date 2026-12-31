@@ -1,0 +1,14 @@
+# Generated from the release manifest. What this project consists of in this repository.
+slug = "sidon-ramsey-bounds"
+title = "Bounds for the Sidon-Ramsey numbers SR(12) to SR(22)"
+authors = ["Zachary Frazier"]
+year = 2026
+headline = "SR(12) <= 171, 190 <= SR(13) <= 199, SR(14) >= 219, SR(15) >= 248, SR(16) >= 277, SR(17) >= 302, SR(18) >= 335, SR(19) >= 362, SR(21) >= 424, SR(22) >= 465"
+lake_targets = ["SidonRamseyBounds"]
+axioms = "projects/sidon-ramsey-bounds/Axioms.lean"
+lean_modules = ["Stats.SidonRamsey.ClassCheck", "Stats.SidonRamsey.Window", "Stats.SidonRamsey.Split189", "Stats.SidonRamsey.Split218", "Stats.SidonRamsey.Split247", "Stats.SidonRamsey.Split276", "Stats.SidonRamsey.Split301", "Stats.SidonRamsey.Split334", "Stats.SidonRamsey.Split361", "Stats.SidonRamsey.Split423", "Stats.SidonRamsey.Split464"]
+paths = ["projects/sidon-ramsey-bounds/logs", "projects/sidon-ramsey-bounds/paper", "projects/sidon-ramsey-bounds/partitions", "projects/sidon-ramsey-bounds/scripts/partitions", "projects/sidon-ramsey-bounds/scripts/upper"]
+
+[ids]
+tag = "sidon-ramsey-bounds/v1"
+zenodo = "10.5281/zenodo.25731864"

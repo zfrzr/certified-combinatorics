@@ -1,0 +1,257 @@
+Search for a partition of [172] into 12 Sidon sets: second program (cat_lists.cpp, excl.cpp), in 38 parts.
+
+--- list 15 <= 2000
+[172]: cost-bounded search: 464076 Sidon 15-sets of cost <= 2000 written (464076 by the cost table), least cost 599; 185506 rulers reached (of length <= 171), 464076 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed:
+exit 0 wall 549 s, CPU 6957 s (1.93 h), peak resident 0.01 GB
+--- list 14 <= 570
+[172]: cost-bounded search: 11536972 Sidon 14-sets of cost <= 570 written (11536972 by the cost table), least cost 387; 12147832 rulers reached (of length <= 171), 85532486 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed: 8:11401852 9:6393069523 10:47020132011 11:88299755402 12:35726433919 13:1904450098
+exit 0 wall 998 s, CPU 12544 s (3.48 h), peak resident 0.01 GB
+--- list 13 <= 340
+[172]: cost-bounded search: 13862 Sidon 13-sets of cost <= 340 written (13862 by the cost table), least cost 278; 2346622 rulers reached (of length <= 171), 20444076 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed: 3:480000 4:30460000 5:46995 6:509201 7:74652606 8:683425605 9:16771549081 10:29620294202 11:11957952681 12:573271819
+exit 0 wall 300 s, CPU 3525 s (0.98 h), peak resident 0.01 GB
+--- list 12 <= 110
+[172]: cost-bounded search: 0 Sidon 12-sets of cost <= 110 written (0 by the cost table), least cost -1; 0 rulers reached (of length <= 171), 0 sets of any cost seen
+subtrees cut by the cost bound, by number of marks placed: 2:1040000 3:23520000 4:287080000 5:132694 6:850954 7:7370167 8:12798702 9:3041939 10:21436
+exit 0 wall 7 s, CPU 77 s (0.02 h), peak resident 0.01 GB
+--- cmpsets: the lists of both programs hold the same sets
+[172] 15-sets: 464076 and 464076, repeats 0 0: SAME SETS
+[172] 14-sets: 11536972 and 11536972, repeats 0 0: SAME SETS
+[172] 13-sets: 13862 and 13862, repeats 0 0: SAME SETS
+--- excl, part 0
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:3106 2:85584 3:18174570 4:803863657 5:3195168168 6:921695321 7:192321572 8:13517298 9:69826 10:9 11:0 12:0
+open: 8:5 9:21
+RESULT n 172 k 12 part 0/38 nodes 5144899111 open 26 splits 0
+exit 0 wall 156 s, CPU 1712 s (0.48 h), peak resident 6.32 GB
+--- excl, part 1
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18129335 4:796112610 5:3094016408 6:883567029 7:185556685 8:12716075 9:61313 10:3 11:0 12:0
+open: 8:4 9:1
+RESULT n 172 k 12 part 1/38 nodes 4990245042 open 5 splits 0
+exit 0 wall 154 s, CPU 1679 s (0.47 h), peak resident 7.00 GB
+--- excl, part 2
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18189805 4:803334577 5:3191095208 6:911257515 7:192782796 8:13123882 9:61785 10:5 11:0 12:0
+open: 8:1 9:1
+RESULT n 172 k 12 part 2/38 nodes 5129931157 open 2 splits 0
+exit 0 wall 157 s, CPU 1718 s (0.48 h), peak resident 6.20 GB
+--- excl, part 3
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18203401 4:798540696 5:3045745632 6:807410503 7:167824699 8:10788058 9:47276 10:2 11:0 12:0
+open: 8:1 9:1
+RESULT n 172 k 12 part 3/38 nodes 4848645851 open 2 splits 0
+exit 0 wall 143 s, CPU 1572 s (0.44 h), peak resident 6.63 GB
+--- excl, part 4
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18220673 4:798233884 5:3051723568 6:834587125 7:174631681 8:11499878 9:53127 10:9 11:0 12:0
+open: 8:1 9:8 10:2
+RESULT n 172 k 12 part 4/38 nodes 4889035529 open 11 splits 0
+exit 0 wall 140 s, CPU 1579 s (0.44 h), peak resident 6.44 GB
+--- excl, part 5
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18170571 4:797063059 5:3076609084 6:830724290 7:172637042 8:11217901 9:50325 10:8 11:0 12:0
+open: 9:4 10:1
+RESULT n 172 k 12 part 5/38 nodes 4906557864 open 5 splits 0
+exit 0 wall 145 s, CPU 1598 s (0.44 h), peak resident 6.12 GB
+--- excl, part 6
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18175364 4:799926484 5:3171346004 6:892726203 7:187817924 8:12501663 9:57293 10:3 11:0 12:0
+open: 9:4
+RESULT n 172 k 12 part 6/38 nodes 5082636522 open 4 splits 0
+exit 0 wall 149 s, CPU 1638 s (0.45 h), peak resident 6.61 GB
+--- excl, part 7
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18212526 4:802026827 5:3213581769 6:904762100 7:190574204 8:12609485 9:57469 10:4 11:0 12:0
+open: 8:1 9:1
+RESULT n 172 k 12 part 7/38 nodes 5141909968 open 2 splits 0
+exit 0 wall 147 s, CPU 1648 s (0.46 h), peak resident 6.93 GB
+--- excl, part 8
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18198947 4:798150826 5:3124902114 6:841178948 7:174330288 8:11026955 9:47531 10:1 11:0 12:0
+open:
+RESULT n 172 k 12 part 8/38 nodes 4967921194 open 0 splits 0
+exit 0 wall 146 s, CPU 1605 s (0.45 h), peak resident 5.65 GB
+--- excl, part 9
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18227319 4:800464303 5:3115204781 6:832570792 7:171165486 8:10688051 9:47491 10:2 11:0 12:0
+open: 8:1 9:4
+RESULT n 172 k 12 part 9/38 nodes 4948453809 open 5 splits 0
+exit 0 wall 145 s, CPU 1609 s (0.45 h), peak resident 6.08 GB
+--- excl, part 10
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18237093 4:803039367 5:3121024904 6:799873490 7:161676101 8:9753690 9:40933 10:3 11:0 12:0
+open:
+RESULT n 172 k 12 part 10/38 nodes 4913731165 open 0 splits 0
+exit 0 wall 143 s, CPU 1602 s (0.44 h), peak resident 5.72 GB
+--- excl, part 11
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18243710 4:803901664 5:3126706601 6:836504357 7:172181329 8:11149609 9:51910 10:6 11:0 12:0
+open: 9:2
+RESULT n 172 k 12 part 11/38 nodes 4968824770 open 2 splits 0
+exit 0 wall 143 s, CPU 1608 s (0.45 h), peak resident 6.81 GB
+--- excl, part 12
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18193982 4:799107682 5:3082354622 6:827290177 7:170358039 8:11059235 9:50563 10:6 11:0 12:0
+open: 8:1 9:4 10:1
+RESULT n 172 k 12 part 12/38 nodes 4908499890 open 6 splits 0
+exit 0 wall 145 s, CPU 1620 s (0.45 h), peak resident 6.60 GB
+--- excl, part 13
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18278814 4:809255769 5:3248176766 6:927784519 7:195545669 8:13316392 9:64506 10:11 11:0 12:0
+open: 8:2 9:5 10:1
+RESULT n 172 k 12 part 13/38 nodes 5212508030 open 8 splits 0
+exit 0 wall 155 s, CPU 1711 s (0.48 h), peak resident 7.94 GB
+--- excl, part 14
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18265917 4:805817679 5:3187936810 6:919716461 7:194122002 8:13282215 9:64468 10:10 11:0 12:0
+open: 8:2 9:11
+RESULT n 172 k 12 part 14/38 nodes 5139291146 open 13 splits 0
+exit 0 wall 152 s, CPU 1702 s (0.47 h), peak resident 6.91 GB
+--- excl, part 15
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18252545 4:806330860 5:3182709617 6:887080096 7:186138379 8:12460029 9:59297 10:3 11:0 12:0
+open: 8:1 9:6
+RESULT n 172 k 12 part 15/38 nodes 5093116410 open 7 splits 0
+exit 0 wall 152 s, CPU 1676 s (0.47 h), peak resident 6.82 GB
+--- excl, part 16
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18193963 4:802997284 5:3176101027 6:919604569 7:194137889 8:13412606 9:66286 10:9 11:0 12:0
+open: 8:1 9:13
+RESULT n 172 k 12 part 16/38 nodes 5124599217 open 14 splits 0
+exit 0 wall 154 s, CPU 1680 s (0.47 h), peak resident 7.10 GB
+--- excl, part 17
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18181316 4:801032173 5:3127544949 6:876980631 7:183176319 8:12177689 9:56170 10:12 11:0 12:0
+open: 8:1
+RESULT n 172 k 12 part 17/38 nodes 5019234843 open 1 splits 0
+exit 0 wall 149 s, CPU 1658 s (0.46 h), peak resident 6.03 GB
+--- excl, part 18
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18204383 4:801653067 5:3074465022 6:811272059 7:167034223 8:10516935 9:45271 10:4 11:0 12:0
+open:
+RESULT n 172 k 12 part 18/38 nodes 4883276548 open 0 splits 0
+exit 0 wall 145 s, CPU 1604 s (0.45 h), peak resident 6.22 GB
+--- excl, part 19
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18214914 4:803519510 5:3076038461 6:789261067 7:160447601 8:9710980 9:39900 10:6 11:0 12:0
+open: 9:1
+RESULT n 172 k 12 part 19/38 nodes 4857318023 open 1 splits 0
+exit 0 wall 145 s, CPU 1608 s (0.45 h), peak resident 6.17 GB
+--- excl, part 20
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18182560 4:798240206 5:3000120702 6:764548716 7:155752353 8:9427887 9:38536 10:5 11:0 12:0
+open: 8:1
+RESULT n 172 k 12 part 20/38 nodes 4746396549 open 1 splits 0
+exit 0 wall 142 s, CPU 1584 s (0.44 h), peak resident 6.09 GB
+--- excl, part 21
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18168275 4:794418316 5:2927452427 6:714451513 7:143063164 8:8323581 9:32436 10:2 11:0 12:0
+open: 8:1
+RESULT n 172 k 12 part 21/38 nodes 4605995298 open 1 splits 0
+exit 0 wall 138 s, CPU 1536 s (0.43 h), peak resident 5.61 GB
+--- excl, part 22
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18195839 4:795135249 5:2918048159 6:718937657 7:143627091 8:8407427 9:33661 10:2 11:0 12:0
+open:
+RESULT n 172 k 12 part 22/38 nodes 4602470669 open 0 splits 0
+exit 0 wall 139 s, CPU 1534 s (0.43 h), peak resident 5.59 GB
+--- excl, part 23
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18199064 4:797812773 5:2980002185 6:749888214 7:150768170 8:8882796 9:35658 10:8 11:0 12:0
+open: 8:1 9:3
+RESULT n 172 k 12 part 23/38 nodes 4705674452 open 4 splits 0
+exit 0 wall 141 s, CPU 1554 s (0.43 h), peak resident 6.22 GB
+--- excl, part 24
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18224482 4:800270013 5:3005503703 6:754022578 7:151329869 8:8940764 9:35878 10:1 11:0 12:0
+open: 8:1
+RESULT n 172 k 12 part 24/38 nodes 4738412872 open 1 splits 0
+exit 0 wall 142 s, CPU 1568 s (0.44 h), peak resident 5.79 GB
+--- excl, part 25
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18211410 4:801475125 5:3046409892 6:805369314 7:165514925 8:10335210 9:44787 10:7 11:0 12:0
+open: 8:1 9:2
+RESULT n 172 k 12 part 25/38 nodes 4847446254 open 3 splits 0
+exit 0 wall 143 s, CPU 1600 s (0.44 h), peak resident 5.83 GB
+--- excl, part 26
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18204021 4:802591937 5:3107943479 6:850478358 7:176218793 8:11168846 9:48577 10:1 11:0 12:0
+open: 9:2
+RESULT n 172 k 12 part 26/38 nodes 4966739596 open 2 splits 0
+exit 0 wall 152 s, CPU 1648 s (0.46 h), peak resident 6.04 GB
+--- excl, part 27
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18223426 4:801962661 5:3055705677 6:802049142 7:165443186 8:10292857 9:44305 10:3 11:0 12:0
+open:
+RESULT n 172 k 12 part 27/38 nodes 4853806841 open 0 splits 0
+exit 0 wall 151 s, CPU 1613 s (0.45 h), peak resident 6.00 GB
+--- excl, part 28
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18242299 4:804082595 5:3077469582 6:818044396 7:169316975 8:10592480 9:45862 10:6 11:0 12:0
+open:
+RESULT n 172 k 12 part 28/38 nodes 4897879779 open 0 splits 0
+exit 0 wall 154 s, CPU 1639 s (0.46 h), peak resident 5.80 GB
+--- excl, part 29
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18242905 4:806590174 5:3165205914 6:844769309 7:173945318 8:10722832 9:45348 10:7 11:0 12:0
+open: 9:2
+RESULT n 172 k 12 part 29/38 nodes 5019607391 open 2 splits 0
+exit 0 wall 144 s, CPU 1585 s (0.44 h), peak resident 6.17 GB
+--- excl, part 30
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18209286 4:805345978 5:3160574277 6:841681085 7:172135502 8:10574368 9:44096 10:10 11:0 12:0
+open: 8:1
+RESULT n 172 k 12 part 30/38 nodes 5008650186 open 1 splits 0
+exit 0 wall 136 s, CPU 1540 s (0.43 h), peak resident 6.11 GB
+--- excl, part 31
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85584 3:18110386 4:794342562 5:3000378315 6:770417834 7:155490414 8:9275973 9:37693 10:5 11:0 12:0
+open:
+RESULT n 172 k 12 part 31/38 nodes 4748138766 open 0 splits 0
+exit 0 wall 121 s, CPU 1361 s (0.38 h), peak resident 6.19 GB
+--- excl, part 32
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85576 3:18121415 4:794143492 5:2975673692 6:740949324 7:146680774 8:8485384 9:33522 10:2 11:0 12:0
+open: 9:6
+RESULT n 172 k 12 part 32/38 nodes 4684173181 open 6 splits 0
+exit 0 wall 120 s, CPU 1333 s (0.37 h), peak resident 5.94 GB
+--- excl, part 33
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85572 3:18167638 4:798092403 5:3014435148 6:767739004 7:153781012 8:9224026 9:38677 10:6 11:0 12:0
+open: 8:1 9:5
+RESULT n 172 k 12 part 33/38 nodes 4761563486 open 6 splits 0
+exit 0 wall 117 s, CPU 1297 s (0.36 h), peak resident 5.42 GB
+--- excl, part 34
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85572 3:18131113 4:794400430 5:2959996167 6:744744439 7:148868324 8:8895610 9:36925 10:1 11:0 12:0
+open: 9:1
+RESULT n 172 k 12 part 34/38 nodes 4675158581 open 1 splits 0
+exit 0 wall 122 s, CPU 1334 s (0.37 h), peak resident 5.91 GB
+--- excl, part 35
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85572 3:18102302 4:791554345 5:2955824781 6:741279504 7:148084475 8:8774949 9:35758 10:5 11:0 12:0
+open: 9:1
+RESULT n 172 k 12 part 35/38 nodes 4663741691 open 1 splits 0
+exit 0 wall 120 s, CPU 1342 s (0.37 h), peak resident 5.35 GB
+--- excl, part 36
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85572 3:18119881 4:790855796 5:2894565410 6:701091577 7:138763849 8:8076624 9:32737 10:4 11:0 12:0
+open: 9:1
+RESULT n 172 k 12 part 36/38 nodes 4551591450 open 1 splits 0
+exit 0 wall 118 s, CPU 1309 s (0.36 h), peak resident 5.50 GB
+--- excl, part 37
+[172] k 12 D 230: U 8396, first bound 699, keys known to 800, 11782348 sets, least key 599
+nodes: 1:0 2:85572 3:18182117 4:800778393 5:3102303162 6:845145009 7:174100420 8:11546618 9:55280 10:8 11:0 12:0
+open: 8:3 9:9 10:1
+RESULT n 172 k 12 part 37/38 nodes 4952196579 open 13 splits 0
+exit 0 wall 128 s, CPU 1429 s (0.40 h), peak resident 6.94 GB
+--- together: 186200279710 nodes, 157 open nodes (search_172_second_open_nodes.txt), 0 splits, 16.6 CPU hours
+--- the open nodes: ./open_rulers 172 14 4 search_172_second_open_nodes.txt 15 r15.bin
+15 points: 464076 sets
+q 2: no 6, yes 0
+q 3: no 119, yes 0
+q 4: no 32, yes 0
+RESULT lines 157 nodes 482822382 big sets used 0 others made 1326

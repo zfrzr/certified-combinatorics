@@ -1,0 +1,26 @@
+Search for a partition of [173] into 12 Sidon sets: first program (gencat.cpp, mix.cpp).
+Lists: "K:c" asks for all Sidon sets with K points and cost at most c. Letter c after the number: low-cost sets only, without a count of all K-point sets.
+
+--- gencat, list [173] 15:2000
+[173] 15-sets: 760272, of cost <= 2000: 760272
+exit 0 wall 540 s, CPU 4492 s (1.25 h), peak resident 0.02 GB
+--- gencat, list [173] 14:570
+[173] 14-sets: 10609881746, of cost <= 570: 14814454
+exit 0 wall 3024 s, CPU 26341 s (7.32 h), peak resident 0.44 GB
+--- gencat, list [173] 13:340c
+[173] 13-sets of cost <= 340: 14234
+exit 0 wall 370 s, CPU 3221 s (0.89 h), peak resident 0.01 GB
+--- gencat, list [173] 12:110c
+[173] 12-sets of cost <= 110: 0
+exit 0 wall 0 s, CPU 0 s (0.00 h), peak resident 0.01 GB
+--- mix, full search
+15-sets: 760272 of 760272 in the list, cost <= 2000 (complete)
+14-sets: 14814454 of 10609881746 in the list, cost <= 570
+13-sets: 14234 of -1 in the list, cost <= 340
+12-sets: 0 of -1 in the list, cost <= 110
+[173] any12 offsets a:230 15 14 13 12: key total 5480, first key <= 456, lists complete to key 570 (15194450 sets), 4010 first classes, tasks 0..4010, sample 0/1
+nodes 1:2005 2:1312218 3:159300686 4:3806839586 5:17069377268 6:12748342307 7:1308533174 8:13790752 9:9237 10:2 11:0 12:0
+remainders (0 steps)
+sum 3.511e+10 nodes, 3.589e+11 entries read, 0 last tests, 376.3 s wall x 12 threads, 7.77e+06 nodes/s/thread
+RESULT COMPLETE, 0 splits up to reflection
+exit 0 wall 377 s, CPU 3434 s (0.95 h), peak resident 0.85 GB

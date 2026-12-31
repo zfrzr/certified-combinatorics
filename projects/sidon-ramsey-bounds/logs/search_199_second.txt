@@ -1,0 +1,25 @@
+Second search for a partition of [199] into 13 Sidon sets (ex2.cpp built with -DBUND=1). Points per class at most 16, D = 250, lists to key 945.
+ex2 199 13 16 250 OPEN PART 2000 4 L16 L15 L14 L13        # PART = 0 to 1999
+weights: 100,98,96,93,91,89,87,84,81,77,73,69,66,62,59,55,52,49,46,42,39,35,33,30,27,25,24,21,19,17,14,12,11,10,8,7,5,3,1,1,1,1
+
+2000 of 2000 parts, 5927263839120 nodes, 3349078 open nodes, no partition, CPU 224.3 h. The parts are in search_199_second_parts.txt.
+The lists are the files that the first search read.
+
+--- the lists made again with gen2.cpp, to key 965, in 14200 parts, and compared set by set with those of cat_lists.cpp
+16 points, cost <= 965: 377480 sets, the same sets (267204 of them to key 945)
+15 points, cost <= 715: 23091248 sets, the same sets (6307792 of them to key 945)
+14 points, cost <= 465: 55000 sets, the same sets (5818 of them to key 945)
+13 points, cost <= 215: 0 sets, the same
+
+--- the open nodes of the two searches, up to the reflection x -> 200 - x
+first search:  3348181 nodes, 3296328 different
+second search: 3349078 nodes, 3296328 different, the same as in the first search. Only the number of repeats differs.
+
+--- the open nodes of the second search without repeats (3338586), decided with dec2.cpp and the lists to key 965
+3 classes left: 17474 without a partition, 0 not settled
+4 classes left: 1436918 without a partition, 526 not settled
+5 classes left: 1812595 without a partition, 11836 not settled
+6 classes left: 43449 without a partition, 15760 not settled
+7 classes left: 0 without a partition, 28 not settled
+The nodes not settled leave 43897 cases, 42993 up to reflection. These are the cases that the longer lists left in the first search,
+where open_keys.cpp found no partition for any of them.

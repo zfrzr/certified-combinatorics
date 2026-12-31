@@ -1,0 +1,14 @@
+Search for a partition of [172] into 12 Sidon sets: first program (gencat.cpp, mix.cpp). Totals of the single run, made in 100 parts.
+
+--- lists, complete to key 570 (number of points: cost limit, number of sets), 8.3 CPU hours
+15: 2000, 464076 (all)      14: 570, 11536972      13: 340, 13862      12: 110, 0      together 11782348
+
+--- search: ./mix 172 THREADS any12 "a:230 15 14 13 12" c 100 r, for r = 0 to 99, all with exit status 0 and "0 splits"
+key total 5636, first key <= 469, 6212 first classes
+nodes 1:3106 2:3317534 3:704188685 4:31553915955 5:283916269994 6:457365762962 7:110022066536 8:2949947790 9:5503298 10:306 11:0 12:0
+together 886520976166 nodes, 23.0 CPU hours (levels 1 and 2 are the same in every part and are counted once)
+
+--- nodes past the lists: 160
+2 classes left: 7, 3 classes left: 120. Decided in the run, point by point. No split.
+4 classes left: 33, with key totals from 2284 to 2300. In this run they were written to a file (OPEN=FILE) and decided by ./mix open 172 THREADS FILE 15 230:
+DECIDED 33 lines, 0 with splits (0.06 CPU hours)

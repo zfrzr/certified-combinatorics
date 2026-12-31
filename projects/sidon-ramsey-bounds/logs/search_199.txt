@@ -1,0 +1,35 @@
+Search for a partition of [199] into 13 Sidon sets (cat_lists.cpp, excl.cpp, open_keys.cpp, open_rulers.cpp). Totals of the first run.
+Weights: scripts/upper/w13.txt. key = cost + 250 * (16 - points). The keys of a partition add up to 11067.
+
+--- lists, complete to key 945 (number of points: cost limit, number of sets)
+16: 945, 267204      15: 695, 6307792      14: 445, 5818      13: 195, 0      together 6580814
+--- lists, complete to key 965
+16: 965, 377480      15: 715, 23091248     14: 465, 55000     13: 215, 0      together 23523728
+
+--- search in 2000 parts, all with exit status 0
+RESULT nodes 3969819091207 open 3348181 splits 0      CPU 134.3 h
+four parts were run a second time, with lists taken from those of [200] and the rulers with 16 marks, both times with the same result:
+part 61/2000: nodes 2020742222, open 3694
+part 613/2000: nodes 2021519413, open 28
+part 1234/2000: nodes 1566666680, open 24
+part 1999/2000: nodes 1870658271, open 223
+
+--- the 3348181 open nodes with the lists to key 965 (q: number of classes left; "undecided": something is left after the listed sets)
+q 3: no 17518, yes 0, undecided 0
+q 4: no 1441560, yes 0, undecided 526
+q 5: no 1817345, yes 0, undecided 11875
+q 6: no 43546, yes 0, undecided 15783
+q 7: no 0, yes 0, undecided 28
+left over: 43895 different sets of points      CPU 4.4 h
+
+--- the 43895 sets of points, with the complete list of rulers with 16 marks and length at most 198 (open_keys)      CPU 10.7 h
+2 classes: 1, no split
+3 classes: 2747, no split
+4 classes: 35011, no split
+5 classes: 6118, no split
+6 classes: 18, no split
+--- 13358 of these again without costs (open_rulers): those with 2 or 3 classes, with 4 classes and more than 60 points, or with 5 classes and more than 75 points
+2 classes: 1, no split
+3 classes: 2747, no split
+4 classes: 9292, no split
+5 classes: 1318, no split

@@ -20,6 +20,9 @@ jobs:
           - project: sidon-ramsey
             targets: SidonRamsey
             tests: "bash projects/sidon-ramsey/scripts/trace/run_tests_trace.sh trace mut split"
+          - project: sidon-ramsey-bounds
+            targets: SidonRamseyBounds
+            tests: "bash projects/sidon-ramsey-bounds/partitions/check_all.sh && python3 projects/sidon-ramsey-bounds/partitions/test_verifier.py && bash projects/sidon-ramsey-bounds/scripts/partitions/test_partitions.sh && bash projects/sidon-ramsey-bounds/scripts/upper/test_search.sh"
           - project: stanley-wilf-1324
             targets: StanleyWilf1324 StanleyWilf1324Certs
             tests: "bash projects/stanley-wilf-1324/scripts/run_tests.sh"
